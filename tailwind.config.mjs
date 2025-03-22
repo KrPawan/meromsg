@@ -1,5 +1,3 @@
-const flowbite = require("flowbite-react/tailwind");
-
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -8,12 +6,12 @@ export default {
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     // Or if using `src` directory:
     "./src/**/*.{js,ts,jsx,tsx,mdx}",
-    flowbite.content(),
+    "./node_modules/flowbite/**/*.js", // Add this line to include Flowbite components
   ],
   theme: {
     extend: {},
   },
   plugins: [
-    flowbite.plugin(),
+    require('flowbite/plugin'), // Add Flowbite plugin
   ],
 };
