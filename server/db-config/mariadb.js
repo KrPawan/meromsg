@@ -22,6 +22,24 @@ export default class MariaDB {
     return result[0];
   }
 
+  async FetchByKey(key, value){
+    if (!key || !value) {
+      throw new Error('Invalid argument');
+    }
+
+    const result = await dbPool.query(`SELECT * FROM ${this.TableName} WHERE ${key} = ?`, [value]);
+    return result[0]; 
+  }
+
+  async FetchByQuery(query, params){
+    if (!query || !params || !Array.isArray(params)) {
+      throw new Error('Invalid argument');
+    }
+
+    const result = await dbPool.query(query, params);
+    return result[0]; 
+  }
+
   async FetchColumnsAsync(columns) {
     if (!Array.isArray(columns)) {
       throw new Error('Invalid argument');

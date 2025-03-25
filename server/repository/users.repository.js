@@ -6,6 +6,10 @@ class UserRepository {
     this.DB = new Database("users");
   }
 
+  async getUserByEmail(email){
+    return this.DB.FetchByKey('email', email);
+  }
+
   async getUserAsync(id) {
   }
 
@@ -26,4 +30,5 @@ class UserRepository {
   }
 }
 
-export default UserRepository = new UserRepository();
+const userRepositoryInstance = new UserRepository();
+export default userRepositoryInstance;

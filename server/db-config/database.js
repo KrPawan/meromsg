@@ -9,8 +9,12 @@ class Database extends MariaDB {
     return await super.FetchAsync();
   }
 
-  async FetchColumnsAsync(columns) {
-    return await super.FetchColumnsAsync(columns);
+  async FetchByKey(key, value) {
+    return await super.FetchByKey(key, value);
+  }
+
+  async FetchByQuery(query, params) {
+    return await super.FetchByQuery(query, params);
   }
 
   async CountAsync() {

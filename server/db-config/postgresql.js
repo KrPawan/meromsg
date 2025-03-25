@@ -22,6 +22,24 @@ export default class PostgreSQLDB {
     return result.rows;
   }
 
+  async FetchByKey(key, value){
+    if (!key || !value) {
+      throw new Error('Invalid argument');
+    }
+
+    const result = await dbPool.query(`SELECT * FROM ${this.TableName} WHERE ${key} = $1`, [value]);
+    return result.rows; 
+  }
+
+  async FetchByQuery(query, params){
+    if (!query || !params || !Array.isArray(params)) {
+      throw new Error('Invalid argument');
+    }
+
+    const result = await dbPool.query(query, params);
+    return result.rows; 
+  }
+
   async FetchColumnsAsync(columns) {
     if (!Array.isArray(columns)) {
       throw new Error('Invalid argument');

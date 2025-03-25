@@ -26,4 +26,5 @@ class StudentRepository {
   }
 }
 
-export default StudentRepository = new StudentRepository();
+const studentRepositoryInstance = new StudentRepository();
+export default studentRepositoryInstance;

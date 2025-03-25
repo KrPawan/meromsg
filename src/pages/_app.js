@@ -1,21 +1,55 @@
 import "@/styles/globals.css";
-import { HeaderComponent, SidebarComponent } from "../components";
-import { useEffect } from "react";
-import "flowbite"; // Import Flowbite CSS
+import { LayoutComponent } from "../components/layouts";
+import { useEffect, useState } from "react";
+import { SessionProvider } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/router";
+
+import FlowbiteScript from "@/components/scripts/flowbite.script";
 
 export default function App({ Component, pageProps }) {
 
-  useEffect(() => {
-    import("flowbite"); // Load Flowbite after hydration
-  }, []);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   return (
-    <div className="antialiased bg-gray-50 dark:bg-gray-900">
-      <HeaderComponent />
-      {/* <!-- Sidebar --> */}
-      <SidebarComponent />
-      <main className="p-4 md:ml-64 h-auto pt-20">
-      </main>
-    </div>
+    <>
+      <FlowbiteScript />
+      <SessionProvider>
+        <Auth setIsLoggedIn={setIsLoggedIn}>
+          {isLoggedIn ? (
+            <LayoutComponent>
+              <Component {...pageProps} />
+            </LayoutComponent>
+          ) : (
+            <Component {...pageProps} />
+          )}
+        </Auth>
+      </SessionProvider>
+    </>
   );
+}
+
+
+function Auth({ children, setIsLoggedIn }) {
+  // if `{ required: true }` is supplied, `status` can only be "loading" or "authenticated"
+  const { status } = useSession();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      setIsLoggedIn(false);
+      router.push("/sign-in");
+    } else if (status === "authenticated") {
+      setIsLoggedIn(true);
+      if (router.pathname == "/sign-in") {
+        router.push("/dashboard");
+      }
+    }
+  }, [status, setIsLoggedIn]);
+
+  if (status === "loading") {
+    return <div>Loading...</div>;
+  }
+
+  return children;
 }

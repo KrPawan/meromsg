@@ -1,0 +1,80 @@
+import NextAuth from "next-auth";
+import CredentialsProvider from "next-auth/providers/credentials";
+import { UserRepository } from "../../../../server/repository";
+
+export const authOptions = {
+    // Configure one or more authentication providers`
+    providers: [
+        CredentialsProvider({
+            // The name to display on the sign in form (e.g. 'Sign in with...')
+            id: "credentials",
+            name: "Credentials",
+            type: "credentials",
+            // The credentials is used to generate a suitable form on the sign in page.
+            // You can specify whatever fields you are expecting to be submitted.
+            // e.g. domain, username, password, 2FA token, etc.
+            // You can pass any HTML attribute to the <input> tag through the object.
+            credentials: {
+                username: { label: "Username", type: "text", placeholder: "jsmith" },
+                password: { label: "Password", type: "password" }
+            },
+            async authorize(credentials, req) {
+                // You need to provide your own logic here that takes the credentials
+                // submitted and returns either a object representing a user or value
+                // that is false/null if the credentials are invalid.
+                // e.g. return { id: 1, name: 'J Smith', email: 'jsmith@example.com' }
+                // You can also use the `req` object to obtain additional parameters
+                // (i.e., the request IP address)
+                const user = await UserRepository.getUserByEmail(credentials.email);
+                console.log(user)
+                console.log(user.length)
+                if (!user || user.length > 1) throw new Error('Invalid credentials');
+
+                return {
+                    id: user[0].id,
+                    name: user[0].name,
+                    email: user[0].email,
+                    phone: user[0].phone
+                };
+            }
+        })
+    ],
+    session: {
+        strategy: 'jwt'
+    },
+    pages: {
+        signIn: '/sign-in',
+    },
+    callbacks: {
+        async signIn({ user, account, profile, email, credentials }) {
+            return true
+        },
+        async redirect({ url, baseUrl }) {
+            console.log('redirect callback')
+            return baseUrl
+        },
+        async session({ session, user, token }) {
+            if (user) {
+                session.user.id = user.id;
+                session.user.name = user.name;
+                session.user.email = user.email;
+                session.user.phone = user.phone;
+            }
+
+            return session
+        },
+        async jwt({ token, user, account, profile, isNewUser }) {
+            if (user) {
+                token.id = user.id;
+                token.name = user.name;
+                token.email = user.email;
+                token.phone = user.phone;
+            }
+
+            return token
+        }
+    },
+    secret: process.env.NEXTAUTH_SECRET,
+}
+
+export default NextAuth(authOptions)
