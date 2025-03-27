@@ -1,5 +1,5 @@
 export default class BaseService {
-    async getAsync(url, body) {
+    async getAsync(url) {
         return await fetch(url, {
             method: 'GET',
             headers: { 'Content-Type': 'application/json' }
@@ -22,7 +22,7 @@ export default class BaseService {
         });
     }
 
-    async deleteAsync(url, body) {
+    async deleteAsync(url) {
         return await fetch(url, {
             method: 'DELETE',
             headers: { 'Content-Type': 'application/json' }

@@ -10,19 +10,19 @@ class StudentRepository {
   }
 
   async getAllStudentAsync() {
-    return await this.DB.FetchAsync();
+    return await this.DB.fetchAsync();
   }
 
   async addStudentAsync(model) {
-    return await this.DB.InsertAsync(model);
+    return await this.DB.insertAsync(model);
   }
 
   async updateStudentAsync(id, model) {
-    return await this.DB.UpdateAsync(id, model);
+    return await this.DB.updateAsync(id, model);
   }
 
   async deleteStudentAsync(id) {
-    return await this.DB.DeleteAsync(id);
+    return await this.DB.deleteAsync(id);
   }
 }
 

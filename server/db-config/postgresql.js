@@ -11,6 +11,7 @@ const dbPool = new Pool({
   port: process.env.DB_PORT,
 });
 
+// ################# NOT IN USE #################
 export default class PostgreSQLDB {
 
   constructor(TableName) {
@@ -75,8 +76,6 @@ export default class PostgreSQLDB {
     }
 
     columnList = columnList.toUpperCase();
-    console.log(`INSERT INTO ${this.TableName} (${columnList}) VALUES (${parameterList})`,
-      params);
     const result = await dbPool.query(
       `INSERT INTO ${this.TableName} (${columnList}) VALUES (${parameterList})`,
       params
@@ -87,7 +86,6 @@ export default class PostgreSQLDB {
 
   async UpdateAsync(id, model) {
     let columns = Object.keys(model);
-    console.log(this.Model)
     const primaryKey = 'id';
     if (!primaryKey) {
       throw new Error('Invalid primary key');

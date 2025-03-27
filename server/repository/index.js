@@ -1,4 +1,3 @@
-import StudentRepository from "./students.repository";
-import UserRepository from "./users.repository";
-
-export {UserRepository, StudentRepository }
+export { default as StudentRepository } from "./students.repository";
+export { default as UserRepository } from "./users.repository";
+export { default as ClassRepository } from "./class.repository";

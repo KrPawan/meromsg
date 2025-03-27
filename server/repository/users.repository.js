@@ -7,26 +7,26 @@ class UserRepository {
   }
 
   async getUserByEmail(email){
-    return this.DB.FetchByKey('email', email);
+    return this.DB.fetchByKey('email', email);
   }
 
   async getUserAsync(id) {
   }
 
   async getAllUsersAsync() {
-    return await this.DB.FetchAsync();
+    return await this.DB.fetchAsync();
   }
 
   async addUserAsync(model) {
-    return await this.DB.InsertAsync(model);
+    return await this.DB.insertAsync(model);
   }
 
   async updateUserAsync(id, model) {
-    return await this.DB.UpdateAsync(id, model);
+    return await this.DB.updateAsync(id, model);
   }
 
   async deleteUserAsync(id) {
-    return await this.DB.DeleteAsync(id);
+    return await this.DB.deleteAsync(id);
   }
 }
 

@@ -1,0 +1,26 @@
+import BaseService from "./base.service";
+
+class ClassService extends BaseService {
+    constructor() {
+        super();
+        this.baseUrl = '/api/class';
+    }
+
+    async getAllClasses() {
+        return await this.getAsync(this.baseUrl);
+    }
+
+    async saveClassAsync(model) {
+        return await this.postAsync(this.baseUrl, model);
+    }
+
+    async updateClassAsync(model) {
+        return await this.putAsync(this.baseUrl, model);
+    }
+
+    async deleteClassAsync(id) {
+        return await this.deleteAsync(this.baseUrl + `?id=${id}`);
+    }
+}
+
+export default ClassService = new ClassService();

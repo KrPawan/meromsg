@@ -25,7 +25,6 @@ export default async function handler(req, res) {
         break;
     }
 
-    console.log(req.method, result);
     res.status(statusCode).json(statusCode == 405 ? { 'error': 'Method not allowed' } : result);
   } catch (error) {
     console.log(error)

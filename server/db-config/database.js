@@ -1,36 +1,57 @@
 import MariaDB from "./mariadb";
 
 class Database extends MariaDB {
-  constructor(TableName) {
-    super(TableName);
+  constructor(TableName, Model) {
+    super(TableName, Model);
   }
 
-  async FetchAsync() {
-    return await super.FetchAsync();
+  async singleOrDefault(key, value) {
+    return await super.singleOrDefault(key, value);
   }
 
-  async FetchByKey(key, value) {
-    return await super.FetchByKey(key, value);
+  async fetchAsync(filters) {
+    return await super.fetchAsync(filters);
   }
 
-  async FetchByQuery(query, params) {
-    return await super.FetchByQuery(query, params);
+  async fetchByQuery(query, params) {
+    return await super.fetchByQuery(query, params);
   }
 
-  async CountAsync() {
-    return await super.CountAsync();
+  async countAsync() {
+    return await super.countAsync();
   }
 
-  async InsertAsync(model) {
-    return await super.InsertAsync(model);
+  async insertAsync(model) {
+    return await super.insertAsync(model);
   }
 
-  async UpdateAsync(id, model) {
-    return await super.UpdateAsync(id, model);
+  async insertBulkAsync(models) {
+    if (models && models.length == 0) return;
+    if (!models || !Array.isArray(models)) throw new Error("Invalid data: Expected a non-empty array.");
+    
+    return await super.insertBulkAsync(models);
   }
 
-  async DeleteAsync(id) {
-    return await super.DeleteAsync(id);
+  async updateAsync(id, model) {
+    return await super.updateAsync(id, model);
+  }
+
+  async updateBulkAsync(models){
+    if (models && models.length == 0) return;
+    if (!models || !Array.isArray(models)) throw new Error("Invalid data: Expected a non-empty array.");
+
+    return await super.updateBulkAsync(models);
+  }
+
+  async deleteAsync(id) {
+    return await super.deleteAsync(id);
+  }
+
+  async deleteBulkAsync(ids){
+    if (ids && ids.length == 0) return;
+    if (!ids || !Array.isArray(ids)) throw new Error("Invalid data: Expected a non-empty array.");
+    
+    return await super.deleteBulkAsync(ids);
   }
 }
 
