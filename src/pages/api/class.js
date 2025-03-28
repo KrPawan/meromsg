@@ -1,25 +1,30 @@
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth-options";
 import { ClassRepository } from "../../../server/repository";
-
 
 export default async function handler(req, res) {
 
+  const session = await getServerSession(req, res, authOptions);
+  if (!session || !session.user) res.status(401).json("Unaithorized");
+
   let result = null;
   let statusCode = 200;
+  const classRepository = new ClassRepository(session.user)
 
   try {
     switch (req.method) {
       case 'GET':
-        result = await ClassRepository.getAllClassesAsync();
+        result = await classRepository.getAllClassesAsync();
         break;
       case 'POST':
-        result = await ClassRepository.saveClassAsync(req.body);
+        result = await classRepository.saveClassAsync(req.body);
         break;
       case 'PUT':
-        result = await ClassRepository.updateClassAsync(req.body);
+        result = await classRepository.updateClassAsync(req.body);
         break;
       case 'DELETE':
         const { id } = req.query;
-        result = await ClassRepository.deleteClassAsync(id);
+        result = await classRepository.deleteClassAsync(id);
         break;
       default:
         statusCode = 405;

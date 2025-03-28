@@ -124,7 +124,7 @@ export default class MariaDB {
     if (ids && ids.length == 0) return;
     if (!ids || !Array.isArray(ids)) throw new Error("Invalid argument");
 
-    const result = await dbPool.query(`DELETE FROM ${this.TableName} WHERE ${this.Model.PrimaryKey} IN ?`, ids);
+    const result = await dbPool.query(`DELETE FROM ${this.TableName} WHERE ${this.Model.PrimaryKey} IN (?)`, ids);
     return result[0].affectedRows;
   }
 

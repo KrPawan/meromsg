@@ -28,4 +28,11 @@ export default class BaseService {
             headers: { 'Content-Type': 'application/json' }
         });
     }
+
+    async sendFileAsync(url, formData) {
+        return await fetch(url, {
+            method: 'POST',
+            body: formData
+        });
+    }
 }

@@ -4,6 +4,6 @@ export class Class {
 }
 
 export class Section {
-    static Columns = ['id', 'tenantid', 'identifier', 'classid', 'name', 'createdby', 'createdon', 'updatedby', 'updatedon'];
+    static Columns = ['id', 'tenantid', 'classid', 'name', 'createdby', 'createdon', 'updatedby', 'updatedon'];
     static PrimaryKey = 'id';
 }

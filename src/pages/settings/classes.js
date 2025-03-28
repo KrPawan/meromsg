@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ClassService } from "@/services";
 import { Modal } from "flowbite";
 import { DeleteConfirmationModal } from "@/components/modals";
+import { AddOrUpdateStudentComponent } from "@/components/shared";
 
 export default function Classes() {
 
@@ -69,6 +70,31 @@ export default function Classes() {
     modalRef.current.show();
   }
 
+  const showAddStudentModal = () => {
+    const modalElement = document.querySelector('#addStudentModal');
+    const modalOptions = {
+      // placement: 'bottom-right',
+      // backdrop: 'dynamic',
+      // backdropClasses: 'bg-gray-900/50 dark:bg-gray-900/80 fixed inset-0 z-40',
+      onHide: () => {
+        modalRef.current = null;
+        console.log('modal is hidden');
+      },
+      onShow: () => {
+        console.log('modal is shown');
+      },
+      onToggle: () => {
+        console.log('modal has been toggled');
+      }
+    }
+
+    if (!modalRef.current) {
+      modalRef.current = new Modal(modalElement, modalOptions);
+    }
+
+    modalRef.current.show();
+  }
+
   const closeModal = () => {
     if (modalRef.current) {
       modalRef.current.hide();
@@ -82,7 +108,7 @@ export default function Classes() {
 
   return (
     <>
-      <section className="bg-gray-50 py-8 antialiased dark:bg-gray-900 md:py-8">
+      <section className="bg-gray-50 p-4 py-8 antialiased dark:bg-gray-900 md:py-8">
         <div className="mx-auto max-w-screen-xl px-4 2xl:px-0">
           <div className="mb-4 items-end justify-between space-y-4 sm:flex sm:space-y-0 md:mb-8">
             <button type="button"
@@ -90,17 +116,18 @@ export default function Classes() {
               onClick={() => { showCreateOrUpdateClassModal(); }}>+ Add new class</button>
           </div>
           <div className="mb-4 grid gap-4 sm:grid-cols-2 md:mb-8 lg:grid-cols-3 xl:grid-cols-4">
-            {classList.map((cls, index) => <ClassCard key={index} currentClass={cls} setSelectedClass={setSelectedClass} showCreateOrUpdateClassModal={showCreateOrUpdateClassModal} showDeleteConfirmationModal={showDeleteConfirmationModal} />)}
+            {classList.map((cls, index) => <ClassCard key={index} currentClass={cls} setSelectedClass={setSelectedClass} showCreateOrUpdateClassModal={showCreateOrUpdateClassModal} showDeleteConfirmationModal={showDeleteConfirmationModal} showAddStudentModal={showAddStudentModal} />)}
           </div>
         </div>
       </section>
       <CreateOrUpdateClassModal selectedClass={selectedClass} closeModal={closeModal} />
       <DeleteConfirmationModal onYesSelected={deleteClass} onNoSelected={closeModal} closeModal={closeModal} />
+      <AddOrUpdateStudentComponent modalid="addStudentModal" closeModal={closeModal} />
     </>
   )
 }
 
-function ClassCard({ currentClass, setSelectedClass, showCreateOrUpdateClassModal, showDeleteConfirmationModal }) {
+function ClassCard({ currentClass, setSelectedClass, showCreateOrUpdateClassModal, showDeleteConfirmationModal, showAddStudentModal }) {
 
   const formatDateTime = (dateString) => {
     return new Intl.DateTimeFormat('en-US', {
@@ -116,18 +143,7 @@ function ClassCard({ currentClass, setSelectedClass, showCreateOrUpdateClassModa
         <a className="text-lg font-semibold leading-tight text-gray-900 dark:text-white">{currentClass.name}</a>
 
         <ul className="mt-2">
-          {/* <li className="flex items-center gap-2">
-            <svg className="h-4 w-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h6l2 4m-8-4v8m0-8V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v9h2m8 0H9m4 0h2m4 0h2v-4m0 0h-5m3.5 5.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm-10 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z" />
-                  </svg>
-            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Student count</p>
-            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{currentClass.students || 0}</p>
-          </li> */}
-
           <li className="flex items-center gap-2">
-            {/* <svg className="h-4 w-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <path stroke="currentColor" strokeLinecap="round" strokeWidth="2" d="M8 7V6c0-.6.4-1 1-1h11c.6 0 1 .4 1 1v7c0 .6-.4 1-1 1h-1M3 18v-7c0-.6.4-1 1-1h11c.6 0 1 .4 1 1v7c0 .6-.4 1-1 1H4a1 1 0 0 1-1-1Zm8-3.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z" />
-                  </svg> */}
             <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Total sections</p>
             <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{currentClass.sections.length}</p>
           </li>
@@ -141,29 +157,20 @@ function ClassCard({ currentClass, setSelectedClass, showCreateOrUpdateClassModa
           </li>
         </ul>
 
-        <div className="mt-5 flex items-center justify-between gap-4">
-          <button
-            type="button"
-            className="inline-flex items-center rounded-lg text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800"
-            onClick={() => { setSelectedClass(currentClass); showCreateOrUpdateClassModal(); }}
-          >
-            <svg className="-ms-2 me-2 h-5 w-5" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16.4745 5.40801L18.5917 7.52524M17.8358 3.54289L12.1086 9.27005C11.8131 9.56562 11.6116 9.94206 11.5296 10.3519L11 13L13.6481 12.4704C14.0579 12.3884 14.4344 12.1869 14.7299 11.8914L20.4571 6.16423C21.181 5.44037 21.181 4.26676 20.4571 3.5429C19.7332 2.81904 18.5596 2.81903 17.8358 3.54289Z" />
-              <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 15V18C19 19.1046 18.1046 20 17 20H6C4.89543 20 4 19.1046 4 18V7C4 5.89543 4.89543 5 6 5H9" />
-            </svg>
-            Edit
-          </button>
+        <div className="mt-5 flex items-center justify-end gap-4">
+          <svg onClick={showAddStudentModal} className="w-6 h-6 text-gray-600 dark:text-white cursor-pointer" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 12h4m-2 2v-4M4 18v-1a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Zm8-10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+          </svg>
+
+          <svg onClick={() => { setSelectedClass(currentClass); showCreateOrUpdateClassModal(); }} className="w-6 h-6 text-gray-600 dark:text-white cursor-pointer" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m14.304 4.844 2.852 2.852M7 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4.5m2.409-9.91a2.017 2.017 0 0 1 0 2.853l-6.844 6.844L8 14l.713-3.565 6.844-6.844a2.015 2.015 0 0 1 2.852 0Z" />
+          </svg>
+
           <span className="text-sm text-red-600 dark:hover:text-white">
-            <svg onClick={() => { setSelectedClass(currentClass); showDeleteConfirmationModal() }} className="me-1.5 h-4 w-4 ml-3 cursor-pointer" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-              <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1ZM6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7Z"></path>
+            <svg onClick={() => { setSelectedClass(currentClass); showDeleteConfirmationModal() }} className="w-5 h-5 cursor-pointer" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+              <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1ZM6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7Z" />
             </svg>
           </span>
-          {/* <button type="button" className="inline-flex items-center rounded-lg bg-primary-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-primary-800 focus:outline-none focus:ring-4  focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-                  <svg className="-ms-2 me-2 h-5 w-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                    <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4h1.5L8 16m0 0h8m-8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm.75-3H7.5M11 7H6.312M17 4v6m-3-3h6" />
-                  </svg>
-                  Edit
-                </button> */}
         </div>
       </div>
     </div>
@@ -223,8 +230,8 @@ function CreateOrUpdateClassModal({ selectedClass, closeModal }) {
     const id = e.target.value;
     setClasses((prev) => ({
       ...prev,
-      id: id,
-      name: classOptions.find((c) => c.id === id)?.name || "",
+      identifier: id,
+      name: prev.name ?? (classOptions.find((c) => c.id === id)?.name || ""),
     }));
   };
 
@@ -267,7 +274,7 @@ function CreateOrUpdateClassModal({ selectedClass, closeModal }) {
               <div className="grid gap-4 mb-8 sm:grid-cols-2">
                 <div>
                   <label htmlFor="category" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Class</label>
-                  <select id="category" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" value={classes.id} onChange={handleClassChange}>
+                  <select id="category" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" value={classes.identifier} onChange={handleClassChange}>
                     {classOptions.map((opt, index) => <option key={index} value={opt.id}>{opt.name}</option>)}
                   </select>
                 </div>
@@ -278,7 +285,7 @@ function CreateOrUpdateClassModal({ selectedClass, closeModal }) {
                 <div className="sm:col-span-2">
                   <div className="flex">
                     <span className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Sections</span>
-                    <a className="text-sm font-medium text-blue-600 dark:text-blue-500 ml-3 cursor-pointer" onClick={addSection}>+ Add new</a>
+                    <a className="text-sm font-medium text-primary-600 dark:text-primary-500 ml-3 cursor-pointer" onClick={addSection}>+ Add new</a>
                   </div>
                 </div>
                 {classes.sections.map((sec, index) =>
@@ -297,7 +304,7 @@ function CreateOrUpdateClassModal({ selectedClass, closeModal }) {
                   <input type="number" name="price" id="price" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="$2999" required="" />
                 </div> */}
               </div>
-              <button onClick={saveOrUpdateClass} className="inline-flex items-center rounded-lg text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800">
+              <button onClick={saveOrUpdateClass} className="inline-flex items-center rounded-lg text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
                 {/* <svg className="mr-1 -ml-1 w-6 h-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clipRule="evenodd"></path></svg> */}
                 {selectedClass ? 'Update class' : 'Save class'}
               </button>

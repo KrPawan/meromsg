@@ -1,13 +1,15 @@
+import Constants from "../db-config/constants";
 import Database from "../db-config/database";
+import { User } from "../models/user.model";
 
 class UserRepository {
 
   constructor() {
-    this.DB = new Database("users");
+    this.DB = new Database("users", User);
   }
 
-  async getUserByEmail(email){
-    return this.DB.fetchByKey('email', email);
+  async getUserByEmail(email) {
+    return this.DB.fetchAsync({ 'email': { [Constants.EQUALS]: email } });
   }
 
   async getUserAsync(id) {

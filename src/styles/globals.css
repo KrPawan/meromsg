@@ -10,3 +10,7 @@
 @tailwind utilities;
 
 /* Optional: Customize global styles here */
+
+.pt-60{
+    padding-top: 60px;
+}

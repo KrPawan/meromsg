@@ -2,16 +2,17 @@ import Constants from "../db-config/constants";
 import Database from "../db-config/database";
 import { Class, Section } from "../models/class.model";
 
-class ClassRepository {
+export default class ClassRepository {
 
-  constructor() {
+  constructor(user) {
     this.classDB = new Database("classes", Class);
     this.sectionDB = new Database("sections", Section);
+    this.user = user;
   }
 
   async getAllClassesAsync() {
-    const classes = await this.classDB.fetchAsync({ 'tenantid': { [Constants.EQUALS]: 'ac74e03f-09e2-11f0-a234-0242ac130002' } });
-    const sections = await this.sectionDB.fetchAsync({ 'tenantid': { [Constants.EQUALS]: 'ac74e03f-09e2-11f0-a234-0242ac130002' } });
+    const classes = await this.classDB.fetchAsync({ 'tenantid': { [Constants.EQUALS]: this.user.tenantid } });
+    const sections = await this.sectionDB.fetchAsync({ 'tenantid': { [Constants.EQUALS]: this.user.tenantid } });
 
     classes.forEach(cls => {
       cls.sections = sections.filter(sec => sec.classid == cls.id);
@@ -22,17 +23,21 @@ class ClassRepository {
 
   async saveClassAsync(model) {
     const classModel = {
-      identifier: model.id,
+      identifier: model.identifier,
       name: model.name,
-      tenantid: 'ac74e03f-09e2-11f0-a234-0242ac130002',
+      tenantid: this.user.tenantid,
+      createdby: this.user.id,
+      updatedby: this.user.id,
     }
 
     const classId = await this.classDB.insertAsync(classModel);
     const sections = model.sections.map(sec => {
       return {
-        tenantid: 'ac74e03f-09e2-11f0-a234-0242ac130002',
+        tenantid: this.user.tenantid,
         classid: classId,
-        name: sec.name
+        name: sec.name,
+        createdby: this.user.id,
+        updatedby: this.user.id,
       }
     });
 
@@ -42,24 +47,27 @@ class ClassRepository {
   async updateClassAsync(model) {
     const existingSections = await this.sectionDB.fetchAsync({
       [Constants.AND]:
-      [
-        { 'tenantid': { [Constants.EQUALS]: 'ac74e03f-09e2-11f0-a234-0242ac130002' } },
-        { 'classid': { [Constants.EQUALS]: model.id } }
-      ]
+        [
+          { 'tenantid': { [Constants.EQUALS]: this.user.tenantid } },
+          { 'classid': { [Constants.EQUALS]: model.id } }
+        ]
     });
 
     const newSections = model.sections.filter(sec => !sec.id || sec.id == 0);
     const updatedSections = model.sections.filter(sec => existingSections.some(es => es.id == sec.id));
     const deletedSections = existingSections.filter(sec => !model.sections.some(es => es.id == sec.id));
 
-    newSections.forEach(sec =>{
-      sec.tenantid = 'ac74e03f-09e2-11f0-a234-0242ac130002';
+    newSections.forEach(sec => {
+      sec.tenantid = this.user.tenantid;
       sec.classid = model.id;
+      sec.updatedby = this.user.id;
     })
 
-    updatedSections.forEach(sec =>{
-      delete(sec.createdon);
-      delete(sec.updatedon);
+    model.updatedby = this.user.id;
+
+    updatedSections.forEach(sec => {
+      delete (sec.createdon);
+      delete (sec.updatedon);
     });
 
     await this.sectionDB.insertBulkAsync(newSections);
@@ -72,6 +80,3 @@ class ClassRepository {
     return await this.classDB.deleteAsync(id);
   }
 }
-
-const classRepositoryInstance = new ClassRepository();
-export default classRepositoryInstance;

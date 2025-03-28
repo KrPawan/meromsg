@@ -5,7 +5,7 @@ import { SessionProvider } from "next-auth/react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/router";
 
-import FlowbiteScript from "@/components/scripts/flowbite.script";
+import { FlowbiteScript } from "@/lib";
 
 export default function App({ Component, pageProps }) {
 

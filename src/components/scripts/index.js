@@ -1,1 +1,0 @@
-export { default as FlowbiteScript } from './flowbite.script';
