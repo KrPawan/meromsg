@@ -1,38 +1,48 @@
 export default class BaseService {
     async getAsync(url) {
-        return await fetch(url, {
+        const data = await fetch(url, {
             method: 'GET',
             headers: { 'Content-Type': 'application/json' }
         });
+
+        return await data.json();
     }
 
     async postAsync(url, body) {
-        return await fetch(url, {
+        const data = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body)
         });
+
+        return await data.json();
     }
 
     async putAsync(url, body) {
-        return await fetch(url, {
+        const data = await fetch(url, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body)
         });
+
+        return await data.json();
     }
 
     async deleteAsync(url) {
-        return await fetch(url, {
+        const data = await fetch(url, {
             method: 'DELETE',
             headers: { 'Content-Type': 'application/json' }
         });
+
+        return await data.json();
     }
 
     async sendFileAsync(url, formData) {
-        return await fetch(url, {
+        const data = await fetch(url, {
             method: 'POST',
             body: formData
         });
+
+        return await data.json();
     }
 }

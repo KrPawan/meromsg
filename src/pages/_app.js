@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/router";
 
 import { FlowbiteScript } from "@/lib";
+import { ToasterProvider } from "@/components/contexts/toaster.context";
 
 export default function App({ Component, pageProps }) {
 
@@ -15,15 +16,17 @@ export default function App({ Component, pageProps }) {
     <>
       <FlowbiteScript />
       <SessionProvider>
-        <Auth setIsLoggedIn={setIsLoggedIn}>
-          {isLoggedIn ? (
-            <LayoutComponent>
+        <ToasterProvider>
+          <Auth setIsLoggedIn={setIsLoggedIn}>
+            {isLoggedIn ? (
+              <LayoutComponent>
+                <Component {...pageProps} />
+              </LayoutComponent>
+            ) : (
               <Component {...pageProps} />
-            </LayoutComponent>
-          ) : (
-            <Component {...pageProps} />
-          )}
-        </Auth>
+            )}
+          </Auth>
+        </ToasterProvider>
       </SessionProvider>
     </>
   );

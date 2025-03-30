@@ -7,6 +7,7 @@ export default function FileUploadComponent({ headerTitle, modalid, closeModal }
         formData.append('file', file, file.name);
 
         await FileUploadService.uploadFile(formData);
+        closeModal();
     }
 
     return (

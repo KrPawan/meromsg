@@ -38,7 +38,11 @@ export const authOptions = {
         })
     ],
     session: {
-        strategy: 'jwt'
+        strategy: 'jwt',
+        maxAge: 60 * 60
+    },
+    jwt: {
+        maxAge: 60 * 60
     },
     pages: {
         signIn: '/sign-in',

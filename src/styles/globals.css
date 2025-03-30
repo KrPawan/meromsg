@@ -11,6 +11,16 @@
 
 /* Optional: Customize global styles here */
 
-.pt-60{
+main{
     padding-top: 60px;
+}
+
+@media (max-width: 640px){
+    main{
+        padding-top: 100px;
+    }
+}
+
+#toast-success{
+    z-index: 100;
 }

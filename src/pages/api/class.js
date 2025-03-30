@@ -5,11 +5,12 @@ import { ClassRepository } from "../../../server/repository";
 export default async function handler(req, res) {
 
   const session = await getServerSession(req, res, authOptions);
-  if (!session || !session.user) res.status(401).json("Unaithorized");
+  if (!session || !session.user) res.status(401).json("Unauthorized");
 
   let result = null;
   let statusCode = 200;
   const classRepository = new ClassRepository(session.user)
+  const { id } = req.query;
 
   try {
     switch (req.method) {
@@ -20,20 +21,19 @@ export default async function handler(req, res) {
         result = await classRepository.saveClassAsync(req.body);
         break;
       case 'PUT':
-        result = await classRepository.updateClassAsync(req.body);
+        result = await classRepository.updateClassAsync(id, req.body);
         break;
       case 'DELETE':
-        const { id } = req.query;
         result = await classRepository.deleteClassAsync(id);
         break;
       default:
         statusCode = 405;
+        result = { 'error': 'Method not allowed' };
         break;
     }
 
-    res.status(statusCode).json(statusCode == 405 ? { 'error': 'Method not allowed' } : result);
+    res.status(statusCode).json(result);
   } catch (error) {
-    console.log(error)
     res.status(500).json(error);
   }
 }

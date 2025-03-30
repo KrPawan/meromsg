@@ -5,14 +5,13 @@ import { Class, Section } from "../models/class.model";
 export default class ClassRepository {
 
   constructor(user) {
-    this.classDB = new Database("classes", Class);
-    this.sectionDB = new Database("sections", Section);
-    this.user = user;
+    this.classDB = new Database("classes", Class, user);
+    this.sectionDB = new Database("sections", Section, user);
   }
 
   async getAllClassesAsync() {
-    const classes = await this.classDB.fetchAsync({ 'tenantid': { [Constants.EQUALS]: this.user.tenantid } });
-    const sections = await this.sectionDB.fetchAsync({ 'tenantid': { [Constants.EQUALS]: this.user.tenantid } });
+    const classes = await this.classDB.fetchAsync();
+    const sections = await this.sectionDB.fetchAsync();
 
     classes.forEach(cls => {
       cls.sections = sections.filter(sec => sec.classid == cls.id);
@@ -25,45 +24,30 @@ export default class ClassRepository {
     const classModel = {
       identifier: model.identifier,
       name: model.name,
-      tenantid: this.user.tenantid,
-      createdby: this.user.id,
-      updatedby: this.user.id,
     }
 
     const classId = await this.classDB.insertAsync(classModel);
     const sections = model.sections.map(sec => {
       return {
-        tenantid: this.user.tenantid,
         classid: classId,
         name: sec.name,
-        createdby: this.user.id,
-        updatedby: this.user.id,
       }
     });
 
     await this.sectionDB.insertBulkAsync(sections);
+    return classId;
   }
 
-  async updateClassAsync(model) {
-    const existingSections = await this.sectionDB.fetchAsync({
-      [Constants.AND]:
-        [
-          { 'tenantid': { [Constants.EQUALS]: this.user.tenantid } },
-          { 'classid': { [Constants.EQUALS]: model.id } }
-        ]
-    });
+  async updateClassAsync(id, model) {
+    const existingSections = await this.sectionDB.fetchAsync({ 'classid': { [Constants.EQUALS]: id } });
 
     const newSections = model.sections.filter(sec => !sec.id || sec.id == 0);
     const updatedSections = model.sections.filter(sec => existingSections.some(es => es.id == sec.id));
     const deletedSections = existingSections.filter(sec => !model.sections.some(es => es.id == sec.id));
 
     newSections.forEach(sec => {
-      sec.tenantid = this.user.tenantid;
       sec.classid = model.id;
-      sec.updatedby = this.user.id;
     })
-
-    model.updatedby = this.user.id;
 
     updatedSections.forEach(sec => {
       delete (sec.createdon);
@@ -72,11 +56,12 @@ export default class ClassRepository {
 
     await this.sectionDB.insertBulkAsync(newSections);
     await this.sectionDB.updateBulkAsync(updatedSections);
-    await this.sectionDB.deleteBulkAsync(deletedSections.map(sec => sec.id));
+    await this.sectionDB.deleteBulkByIdsAsync(deletedSections.map(sec => sec.id));
     return await this.classDB.updateAsync(model.id, model);
   }
 
   async deleteClassAsync(id) {
+    await this.sectionDB.deleteBulkByFilterAsync({ "classid": { [Constants.EQUALS]: id } });
     return await this.classDB.deleteAsync(id);
   }
 }

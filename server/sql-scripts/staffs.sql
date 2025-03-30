@@ -1,0 +1,20 @@
+CREATE TABLE staffs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantid VARCHAR(64) NOT NULL,
+    firstname VARCHAR(100) NOT NULL,
+    lastname VARCHAR(100) NULL,
+    email VARCHAR(200) NULL,
+    phonenumber VARCHAR(20) NULL,
+    dateofbirth VARCHAR(20) NULL,
+    qualification VARCHAR(500) NULL,
+    experience VARCHAR(500) NULL,
+    dateofjoining VARCHAR(20) NULL,
+    specilization VARCHAR(500) NULL,
+    emergencycontact VARCHAR(100) NULL,
+    currentaddress VARCHAR(100) NULL,
+    permanentaddress VARCHAR(100) NULL,
+    createdby INT,
+    createdon DATETIME NOT NULL DEFAULT(NOW()),
+    updatedby INT,
+    updatedon DATETIME NOT NULL DEFAULT(NOW())
+);

@@ -1,59 +1,146 @@
-export default function AddUpdateStaffComponent({modalId}) {
-  return (
-    <div>
-      {/* <!-- Main modal --> */}
-      <div id={modalId} tabindex="-1" aria-hidden="true" className="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-end items-center w-full md:inset-0 h-modal md:h-full">
-        <div className="relative p-4 w-full max-w-2xl h-full md:h-auto">
-          {/* <!-- Modal content --> */}
-          <div className="relative p-4 bg-white rounded-lg shadow dark:bg-gray-800 sm:p-5">
-            {/* <!-- Modal header --> */}
-            <div className="flex justify-between items-center pb-4 mb-4 rounded-t border-b sm:mb-5 dark:border-gray-600">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                Add Product
-              </h3>
-              <button type="button" className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white" data-modal-toggle={modalId}>
-                <svg aria-hidden="true" className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd"></path></svg>
-                <span className="sr-only">Close modal</span>
-              </button>
-            </div>
-            {/* <!-- Modal body --> */}
-            <form action="#">
-              <div className="grid gap-4 mb-4 sm:grid-cols-2">
-                <div>
-                  <label for="name" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Name</label>
-                  <input type="text" name="name" id="name" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Type product name" required="" />
-                </div>
-                <div>
-                  <label for="brand" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Brand</label>
-                  <input type="text" name="brand" id="brand" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Product brand" required="" />
-                </div>
-                <div>
-                  <label for="price" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Price</label>
-                  <input type="number" name="price" id="price" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="$2999" required="" />
-                </div>
-                <div>
-                  <label for="category" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Category</label>
-                  <select id="category" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
-                    <option selected="">Select category</option>
-                    <option value="TV">TV/Monitors</option>
-                    <option value="PC">PC</option>
-                    <option value="GA">Gaming/Console</option>
-                    <option value="PH">Phones</option>
-                  </select>
-                </div>
-                <div className="sm:col-span-2">
-                  <label for="description" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description</label>
-                  <textarea id="description" rows="4" className="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Write product description here"></textarea>
-                </div>
+import { StaffService } from "@/services";
+import { useState } from "react";
+import { useToaster } from "../contexts/toaster.context";
+
+export default function CreateOrUpdateStaffComponent({ modalid, closeModal, selectedStaff }) {
+
+  const [staffDetails, setStaffDetails] = useState(selectedStaff ?? {});
+  const [errors, setErrors] = useState({});
+  const { showToaster } = useToaster();
+
+  const handleInputChange = (e) => {
+    const { id, value } = e.target;
+    setStaffDetails((prev) => ({
+      ...prev,
+      [id]: value
+    }))
+  }
+
+  const isStaffDetailsValid = () => {
+    let tempErrors = {};
+    if (!staffDetails.firstname) tempErrors.firstname = "First name is required";
+    if (!staffDetails.lastname) tempErrors.lastname = "Last name is required";
+    setErrors(tempErrors);
+    return Object.keys(tempErrors) == 0;
+  }
+
+  const saveOrUpdateStaffDetails = () => {
+    if (!isStaffDetailsValid()) return;
+    console.log(errors);
+
+    (selectedStaff ?
+      StaffService.updateStaffAsync(selectedStaff.id, staffDetails) :
+      StaffService.saveStaffAsync(staffDetails)
+    ).then(() => {
+      showToaster("success", selectedStaff ? "Details updated successfully" : "Added successfully");
+      closeModal();
+    }).catch(err => {
+      showToaster("error", err);
+    });
+  }
+
+  return (<>
+    {/* <!-- Main modal --> */}
+    <div id={modalid} tabIndex="-1" className="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
+      <div className="relative p-4 w-full max-w-2xl h-full md:h-auto">
+        {/* <!-- Modal content --> */}
+        <div className="relative p-4 bg-white rounded-lg shadow dark:bg-gray-800 sm:p-5">
+          {/* <!-- Modal header --> */}
+          <div className="flex justify-between items-center pb-4 mb-4 rounded-t border-b sm:mb-5 dark:border-gray-600">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+              {selectedStaff ? "Update staff" : "Add new staff"}
+            </h3>
+            <button type="button" className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white" onClick={closeModal}>
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd"></path></svg>
+              <span className="sr-only">Close modal</span>
+            </button>
+          </div>
+          {/* <!-- Modal body --> */}
+          <div>
+            <div className="grid gap-4 mb-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="firstname" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">First name</label>
+                <input type="text" name="firstname" id="firstname" value={staffDetails.firstname}
+                  className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                  placeholder="First name" required="" onChange={handleInputChange} />
+                {errors.firstname && <p className="text-red-500 text-xs">{errors.firstname}</p>}
               </div>
-              <button type="submit" className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-                <svg className="mr-1 -ml-1 w-6 h-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clipRule="evenodd"></path></svg>
-                Add new product
-              </button>
-            </form>
+              <div>
+                <label htmlFor="lastname" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Last name</label>
+                <input type="text" name="lastname" id="lastname" value={staffDetails.lastname}
+                  className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                  placeholder="Last name" required="" onChange={handleInputChange} />
+                {errors.lastname && <p className="text-red-500 text-xs">{errors.lastname}</p>}
+              </div>
+              <div>
+                <label htmlFor="email" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Email</label>
+                <input type="text" name="email" id="email" value={staffDetails.email}
+                  className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                  placeholder="Email" required="" onChange={handleInputChange} />
+              </div>
+              <div>
+                <label htmlFor="phonenumber" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Phone number</label>
+                <input type="text" name="phonenumber" id="phonenumber" value={staffDetails.phonenumber}
+                  className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                  placeholder="Phone number" required="" onChange={handleInputChange} />
+              </div>
+              <div>
+                <label htmlFor="dateofbirth" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Date of birth</label>
+                <input type="text" name="dateofbirth" id="dateofbirth" value={staffDetails.dateofbirth}
+                  className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                  placeholder="Date of birth" required="" onChange={handleInputChange} />
+              </div>
+              <div>
+                <label htmlFor="qualification" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Qualification</label>
+                <input type="text" name="qualification" id="qualification" value={staffDetails.qualification}
+                  className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                  placeholder="Qualification" required="" onChange={handleInputChange} />
+              </div>
+              <div>
+                <label htmlFor="experience" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Experience</label>
+                <input type="text" name="experience" id="experience" value={staffDetails.experience}
+                  className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                  placeholder="Experience" required="" onChange={handleInputChange} />
+              </div>
+              <div>
+                <label htmlFor="dateofjoining" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Date of joining</label>
+                <input type="text" name="dateofjoining" id="dateofjoining" value={staffDetails.dateofjoining}
+                  className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                  placeholder="Date of joining" required="" onChange={handleInputChange} />
+              </div>
+              <div>
+                <label htmlFor="specilization" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Specilization</label>
+                <input type="text" name="specilization" id="specilization" value={staffDetails.specilization}
+                  className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                  placeholder="Specilization" required="" onChange={handleInputChange} />
+              </div>
+              <div>
+                <label htmlFor="emergencycontact" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Emergency contact</label>
+                <input type="text" name="emergencycontact" id="emergencycontact" value={staffDetails.emergencycontact}
+                  className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                  placeholder="Emergency contact" required="" onChange={handleInputChange} />
+              </div>
+              <div>
+                <label htmlFor="currentaddress" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Current address</label>
+                <input type="text" name="currentaddress" id="currentaddress" value={staffDetails.currentaddress}
+                  className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                  placeholder="Current address" required="" onChange={handleInputChange} />
+              </div>
+              <div>
+                <label htmlFor="permanentaddress" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Permanent address</label>
+                <input type="text" name="permanentaddress" id="permanentaddress" value={staffDetails.permanentaddress}
+                  className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                  placeholder="Permanent address" required="" onChange={handleInputChange} />
+              </div>
+            </div>
+            <button type="button" onClick={saveOrUpdateStaffDetails}
+              className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
+              {/* <svg className="mr-1 -ml-1 w-6 h-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clipRule="evenodd"></path></svg> */}
+              {selectedStaff ? "Update" : "Save"}
+            </button>
           </div>
         </div>
       </div>
     </div>
-  )
+  </>)
 }

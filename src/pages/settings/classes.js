@@ -1,22 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { ClassService } from "@/services";
 import { Modal } from "flowbite";
-import { DeleteConfirmationModal } from "@/components/modals";
-import { AddOrUpdateStudentComponent } from "@/components/shared";
+import { AddOrUpdateStudentComponent, DeleteConfirmationComponent } from "@/components/shared";
 
 export default function Classes() {
 
   const modalRef = useRef(null);
-  const [classList, setClassList] = useState([]);
+  const [classList, setClassList] = useState(null);
   const [selectedClass, setSelectedClass] = useState();
 
-  useEffect(() => {
-    const fetchAllClasses = async () => {
-      const response = await ClassService.getAllClasses();
-      const data = await response.json();
-      setClassList(data)
-    }
+  const fetchAllClasses = async () => {
+    const data = await ClassService.getAllClasses();
+    setClassList(data)
+  }
 
+  useEffect(() => {
     fetchAllClasses();
   }, []);
 
@@ -99,30 +97,36 @@ export default function Classes() {
     if (modalRef.current) {
       modalRef.current.hide();
       modalRef.current = null;
+      fetchAllClasses();
     }
   }
 
   const deleteClass = async () => {
-    await ClassService.deleteClassAsync(selectedClass.id);
+    ClassService.deleteClassAsync(selectedClass.id).then(() => {
+      closeModal();
+    });
   }
 
   return (
     <>
-      <section className="bg-gray-50 p-4 py-8 antialiased dark:bg-gray-900 md:py-8">
-        <div className="mx-auto max-w-screen-xl px-4 2xl:px-0">
-          <div className="mb-4 items-end justify-between space-y-4 sm:flex sm:space-y-0 md:mb-8">
-            <button type="button"
-              className="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700 shadow"
-              onClick={() => { showCreateOrUpdateClassModal(); }}>+ Add new class</button>
-          </div>
-          <div className="mb-4 grid gap-4 sm:grid-cols-2 md:mb-8 lg:grid-cols-3 xl:grid-cols-4">
-            {classList.map((cls, index) => <ClassCard key={index} currentClass={cls} setSelectedClass={setSelectedClass} showCreateOrUpdateClassModal={showCreateOrUpdateClassModal} showDeleteConfirmationModal={showDeleteConfirmationModal} showAddStudentModal={showAddStudentModal} />)}
+      <section className="bg-gray-50 dark:bg-gray-900 p-3 sm:p-5">
+        <div className="mx-auto max-w-screen-xl px-4 lg:px-4">
+          <div className="dark:bg-gray-800 relative overflow-hidden">
+            <div className="mb-4 items-end justify-between space-y-4 sm:flex sm:space-y-0 md:mb-6">
+              <button type="button"
+                className="text-gray-900 bg-white border border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-100 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:text-white dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:border-gray-600 dark:focus:ring-gray-700 shadow"
+                onClick={() => { showCreateOrUpdateClassModal(); }}>+ Add new class</button>
+            </div>
+            <div className="mb-4 grid gap-4 sm:grid-cols-2 md:mb-8 lg:grid-cols-3 xl:grid-cols-4">
+              {classList && classList.map((cls, index) => <ClassCard key={index} currentClass={cls} setSelectedClass={setSelectedClass} showCreateOrUpdateClassModal={showCreateOrUpdateClassModal} showDeleteConfirmationModal={showDeleteConfirmationModal} showAddStudentModal={showAddStudentModal} />)}
+              {!classList && Array.from(Array(4).keys()).map(key => <ClassCardShimmer key={key} />)}
+            </div>
           </div>
         </div>
       </section>
-      <CreateOrUpdateClassModal selectedClass={selectedClass} closeModal={closeModal} />
-      <DeleteConfirmationModal onYesSelected={deleteClass} onNoSelected={closeModal} closeModal={closeModal} />
-      <AddOrUpdateStudentComponent modalid="addStudentModal" closeModal={closeModal} />
+      {classList && <CreateOrUpdateClassModal selectedClass={selectedClass} closeModal={closeModal} />}
+      {classList && <DeleteConfirmationComponent onYesSelected={deleteClass} onNoSelected={closeModal} closeModal={closeModal} />}
+      {classList && <AddOrUpdateStudentComponent modalid="addStudentModal" closeModal={closeModal} />}
     </>
   )
 }
@@ -158,20 +162,51 @@ function ClassCard({ currentClass, setSelectedClass, showCreateOrUpdateClassModa
         </ul>
 
         <div className="mt-5 flex items-center justify-end gap-4">
-          <svg onClick={showAddStudentModal} className="w-6 h-6 text-gray-600 dark:text-white cursor-pointer" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+          <svg onClick={showAddStudentModal} className="w-6 h-6 text-gray-600 dark:text-white cursor-pointer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
             <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 12h4m-2 2v-4M4 18v-1a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Zm8-10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
           </svg>
 
-          <svg onClick={() => { setSelectedClass(currentClass); showCreateOrUpdateClassModal(); }} className="w-6 h-6 text-gray-600 dark:text-white cursor-pointer" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+          <svg onClick={() => { setSelectedClass(currentClass); showCreateOrUpdateClassModal(); }} className="w-6 h-6 text-gray-600 dark:text-white cursor-pointer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
             <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m14.304 4.844 2.852 2.852M7 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4.5m2.409-9.91a2.017 2.017 0 0 1 0 2.853l-6.844 6.844L8 14l.713-3.565 6.844-6.844a2.015 2.015 0 0 1 2.852 0Z" />
           </svg>
 
           <span className="text-sm text-red-600 dark:hover:text-white">
-            <svg onClick={() => { setSelectedClass(currentClass); showDeleteConfirmationModal() }} className="w-5 h-5 cursor-pointer" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+            <svg onClick={() => { setSelectedClass(currentClass); showDeleteConfirmationModal() }} className="w-5 h-5 cursor-pointer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
               <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1ZM6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7Z" />
             </svg>
           </span>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function ClassCardShimmer() {
+  return (
+    <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-lg dark:border-gray-700 dark:bg-gray-800 animate-pulse">
+      <div>
+        {/* <a className="text-lg font-semibold leading-tight text-gray-900 dark:text-white">Class name</a> */}
+        <p className="h-4 bg-gray-200 rounded-full dark:bg-gray-700 w-32"></p>
+        <ul className="mt-2">
+          <li className="flex items-center gap-2 my-4">
+            <p className="h-2 bg-gray-200 rounded-full dark:bg-gray-700 w-11"></p>
+            <p className="h-2 bg-gray-200 rounded-full dark:bg-gray-700 w-8"></p>
+            {/* <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Total sections</p>
+            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">2</p> */}
+          </li>
+          <li className="flex items-center gap-2 my-4">
+            <p className="h-2 bg-gray-200 rounded-full dark:bg-gray-700 w-11"></p>
+            <p className="h-2 bg-gray-200 rounded-full dark:bg-gray-700 w-8"></p>
+            {/* <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Created by</p>
+            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Admin</p> */}
+          </li>
+          <li className="flex items-center gap-2 my-4">
+            <p className="h-2 bg-gray-200 rounded-full dark:bg-gray-700 w-11"></p>
+            <p className="h-2 bg-gray-200 rounded-full dark:bg-gray-700 w-8"></p>
+            {/* <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Create on</p>
+            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">25 Aug 2025</p> */}
+          </li>
+        </ul>
       </div>
     </div>
   );
@@ -197,7 +232,7 @@ function CreateOrUpdateClassModal({ selectedClass, closeModal }) {
   { id: 'TWELVE', name: 'Twelve' },
   ];
 
-  const [classes, setClasses] = useState({ identifier: "", name: "", sections: [] });
+  const [classes, setClasses] = useState({ identifier: "KG", name: "Kindergarden", sections: [] });
   useEffect(() => {
     if (selectedClass) {
       selectedClass.sections.forEach((sec, index) => {
@@ -231,7 +266,7 @@ function CreateOrUpdateClassModal({ selectedClass, closeModal }) {
     setClasses((prev) => ({
       ...prev,
       identifier: id,
-      name: prev.name ?? (classOptions.find((c) => c.id === id)?.name || ""),
+      name: classOptions.find((c) => c.id === id)?.name,
     }));
   };
 
@@ -245,17 +280,18 @@ function CreateOrUpdateClassModal({ selectedClass, closeModal }) {
   };
 
   const saveOrUpdateClass = async () => {
-    if (selectedClass) {
-      await ClassService.updateClassAsync(classes);
-    } else {
-      await ClassService.saveClassAsync(classes);
-    }
+    (selectedClass ?
+      ClassService.updateClassAsync(classes) :
+      ClassService.saveClassAsync(classes)
+    ).then(() => {
+      closeModal();
+    })
   }
 
   return (
     <>
       {/* <!-- Main modal --> */}
-      <div id="createOrUpdateClassModal" tabIndex="-1" aria-hidden="true" role="dialog" className="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
+      <div id="createOrUpdateClassModal" tabIndex="-1" role="dialog" className="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
         <div className="relative p-4 w-full max-w-2xl h-full md:h-auto">
           {/* <!-- Modal content --> */}
           <div className="relative p-4 bg-white rounded-lg shadow dark:bg-gray-800 sm:p-5">
@@ -265,7 +301,7 @@ function CreateOrUpdateClassModal({ selectedClass, closeModal }) {
                 {selectedClass ? 'Edit class' : 'Add new class'}
               </h3>
               <button type="button" className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white" onClick={closeModal}>
-                <svg aria-hidden="true" className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd"></path></svg>
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd"></path></svg>
                 <span className="sr-only">Close modal</span>
               </button>
             </div>
@@ -292,7 +328,7 @@ function CreateOrUpdateClassModal({ selectedClass, closeModal }) {
                   <div key={sec.sectionid} className="sm:col-span-2 flex items-center">
                     <input type="text" name="brand" id={sec.sectionid} className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Section name" required="" value={sec.name} onChange={(e) => handleSectionChange(index, e.target.value)} />
                     <span className="text-sm text-red-600 dark:hover:text-white">
-                      <svg onClick={() => removeSection(sec.sectionid)} className="me-1.5 h-4 w-4 ml-3 cursor-pointer" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                      <svg onClick={() => removeSection(sec.sectionid)} className="me-1.5 h-4 w-4 ml-3 cursor-pointer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                         <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1ZM6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7Z"></path>
                       </svg>
                     </span>
