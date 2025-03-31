@@ -11,16 +11,20 @@
 
 /* Optional: Customize global styles here */
 
-main{
+main {
     padding-top: 60px;
 }
 
-@media (max-width: 640px){
-    main{
+@media (max-width: 640px) {
+    main {
         padding-top: 100px;
     }
 }
 
-#toast-success{
+#toast-success {
     z-index: 100;
+}
+
+.fill-primary-600 {
+    fill: #7c3aed;
 }

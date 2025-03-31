@@ -25,7 +25,8 @@ export const authOptions = {
                 // You can also use the `req` object to obtain additional parameters
                 // (i.e., the request IP address)
                 const user = await UserRepository.getUserByEmail(credentials.email);
-                if (!user || user.length != 1) throw new Error('Invalid credentials');
+                if (!user || user.length != 1) throw new Error('Invalid user');
+                if (user[0].password != credentials.password) throw new Error("Incorrect username or password");
 
                 return {
                     id: user[0].id,

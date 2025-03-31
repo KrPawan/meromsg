@@ -314,10 +314,10 @@ function StartSearching() {
         <tr className="border-b dark:border-gray-700">
             <td colSpan="4" className="px-4 py-8">
                 <div className="text-center flex items-center justify-center">
-                    <svg className="w-32 h-32 text-gray-400 dark:text-white justify-center" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                    <svg className="w-11 h-11 text-gray-400 dark:text-white justify-center" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                         <path stroke="currentColor" strokeLinecap="round" strokeWidth="2" d="m21 21-3.5-3.5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />
                     </svg>
-                    <p className="mb-4 text-3xl font-light text-gray-500 dark:text-gray-400">Select class to view students</p>
+                    <p className="ml-3 text-3xl font-light text-gray-500 dark:text-gray-400">Select class to view students</p>
                 </div>
             </td>
         </tr>
