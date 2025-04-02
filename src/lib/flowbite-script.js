@@ -20,25 +20,25 @@ import { memo } from 'react';
  * <FlowbiteScript />
  */
 const FlowbiteScript = () => {
-   // Initialize Flowbite functionality
-   if (typeof window !== 'undefined') {
-      if (window.FlowbiteInstances?._instances?.Dropdown ||
-         Object.keys(window.FlowbiteInstances._instances.Dropdown).length == 0){
+    // Initialize Flowbite functionality
+    if (typeof window !== 'undefined') {
+        if (window.FlowbiteInstances?._instances?.Dropdown ||
+            Object.keys(window.FlowbiteInstances._instances.Dropdown).length == 0) {
             const interval = setInterval(() => {
-               if (window.FlowbiteInstances?._instances?.Dropdown && 
-                   Object.keys(window.FlowbiteInstances._instances.Dropdown).length > 0) {
-                   console.log("flowbite initialized!");
-                   clearInterval(interval); // ✅ Stop checking once flowbite is available
-               } else {
-                   console.log("flowbite not initialized yet... retrying");
-                   initFlowbite(); // 🔄 Reinitialize Flowbite
-               }
-           }, 100); // ✅ Check every 100ms
-         }
-   }
+                if (window.FlowbiteInstances?._instances?.Dropdown &&
+                    Object.keys(window.FlowbiteInstances._instances.Dropdown).length > 0) {
+                    console.log("flowbite initialized!");
+                    clearInterval(interval); // ✅ Stop checking once flowbite is available
+                } else {
+                    console.log("flowbite not initialized yet... retrying");
+                    initFlowbite(); // 🔄 Reinitialize Flowbite
+                }
+            }, 100); // ✅ Check every 100ms
+        }
+    }
 
-   // Return an empty fragment
-   return <></>;
+    // Return an empty fragment
+    return <></>;
 };
 
 // Memoize the component for performance optimization

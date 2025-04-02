@@ -1,5 +1,5 @@
 import CredentialsProvider from "next-auth/providers/credentials";
-import { UserRepository } from "../../server/repository";
+import { OAuthUserRepository, UserRoleRepository } from "../../server/repository";
 
 export const authOptions = {
     // Configure one or more authentication providers`
@@ -24,16 +24,23 @@ export const authOptions = {
                 // e.g. return { id: 1, name: 'J Smith', email: 'jsmith@example.com' }
                 // You can also use the `req` object to obtain additional parameters
                 // (i.e., the request IP address)
-                const user = await UserRepository.getUserByEmail(credentials.email);
-                if (!user || user.length != 1) throw new Error('Invalid user');
-                if (user[0].password != credentials.password) throw new Error("Incorrect username or password");
+                const oAuthUser = await OAuthUserRepository.getOAuthUserByEmail(credentials.email);
+                if (!oAuthUser || oAuthUser.length != 1) throw new Error('Invalid user');
+                if (oAuthUser[0].hashedPassword != credentials.password) throw new Error("Incorrect username or password");
+
+                let user = null;
+                if (oAuthUser[0].UserId) {
+                    const userRoleRepository = new UserRoleRepository();
+                    user = await userRoleRepository.getUserRoleMappingAsync(oAuthUser[0].UserId);
+                }
 
                 return {
-                    id: user[0].id,
-                    name: user[0].name,
-                    email: user[0].email,
-                    phone: user[0].phone,
-                    tenantid: user[0].tenantid,
+                    id: oAuthUser[0].id,
+                    name: oAuthUser[0].name,
+                    email: oAuthUser[0].email,
+                    phone: oAuthUser[0].phoneNumber,
+                    tenantId: oAuthUser[0].tenantId,
+                    permissions: user?.permissions ? JSON.parse(user?.permissions) : []
                 };
             }
         })
@@ -58,11 +65,10 @@ export const authOptions = {
         async session({ session, user, token }) {
             if (token) {
                 // These data will be sent to client
-                session.user.id = token.id;
                 session.user.name = token.name;
                 session.user.email = token.email;
                 session.user.phone = token.phone;
-                session.user.tenantid = token.tenantid;
+                session.user.permissions = token.permissions;
             }
 
             return session
@@ -74,7 +80,8 @@ export const authOptions = {
                 token.name = user.name;
                 token.email = user.email;
                 token.phone = user.phone;
-                token.tenantid = user.tenantid;
+                token.tenantId = user.tenantId;
+                token.permissions = user.permissions;
             }
 
             return token

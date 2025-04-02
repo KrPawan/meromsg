@@ -1,0 +1,26 @@
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/router";
+import { HeaderComponent, SidebarComponent } from ".";
+
+export default function LayoutComponent({ children }) {
+    const { data, status } = useSession();
+    const router = useRouter();
+
+    if (status === "loading") return <>Loading...</>;
+
+    if (!data) {
+        router.push("/sign-in");
+        return null;
+    }
+
+    return (
+        <div className="antialiased bg-gray-50 dark:bg-gray-900 h-screen">
+            <HeaderComponent userName={data?.user.name} email={data?.user.email} />
+            <SidebarComponent />
+            <main className="md:ml-64 h-auto">
+                {children}
+            </main>
+        </div>
+
+    );
+}

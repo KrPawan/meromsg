@@ -1,9 +1,9 @@
 export class Class {
-    static Columns = ['id', 'tenantid', 'identifier', 'name', 'createdby', 'createdon', 'updatedby', 'updatedon'];
-    static PrimaryKey = 'id';
+    static Columns = ["id", "tenantId", "identifier", "name", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static PrimaryKey = "id";
 }
 
 export class Section {
-    static Columns = ['id', 'tenantid', 'classid', 'name', 'createdby', 'createdon', 'updatedby', 'updatedon'];
-    static PrimaryKey = 'id';
+    static Columns = ["id", "tenantId", "classId", "name", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static PrimaryKey = "id";
 }

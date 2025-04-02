@@ -1,56 +1,56 @@
-export class Student{
-    static Columns = ['id', 'tenantid', 'firstname', 'lastname', 'classid', 'sectionid', 'dateofbirth', 'parentname', 'localguardian', 'emergencycontact', 'currentaddress', 'permanentaddress', 'createdby', 'createdon', 'updatedby', 'updatedon'];
-    static PrimaryKey = 'id';
+export class Student {
+    static Columns = ["id", "tenantId", "firstName", "lastName", "classId", "sectionId", "dateOfBirth", "parentName", "localGuardian", "emergencyContact", "currentAddress", "permanentAddress", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static PrimaryKey = "id";
     static ImportMapping = [
         {
             index: 0,
             headerName: "First Name",
-            columnName :"firstname"
+            columnName: "firstName"
         },
         {
             index: 1,
             headerName: "Last Name",
-            columnName :"lastname"
+            columnName: "lastName"
         },
         {
             index: 2,
             headerName: "Class",
-            columnName :"classid"
+            columnName: "classId"
         },
         {
             index: 3,
             headerName: "Section",
-            columnName :"sectionid"
+            columnName: "sectionId"
         },
         {
             index: 4,
             headerName: "DOB",
-            columnName :"dateofbirth"
+            columnName: "dateOfBirth"
         },
         {
             index: 5,
             headerName: "Parent Name",
-            columnName :"parentname"
+            columnName: "parentName"
         },
         {
             index: 6,
             headerName: "Local Guardian",
-            columnName :"localguardian"
+            columnName: "localGuardian"
         },
         {
             index: 7,
             headerName: "Emergency Contact",
-            columnName :"emergencycontact"
+            columnName: "emergencyContact"
         },
         {
             index: 8,
             headerName: "Current Address",
-            columnName :"currentaddress"
+            columnName: "currentAddress"
         },
         {
             index: 9,
             headerName: "Permanent Address",
-            columnName :"permanentaddress"
+            columnName: "permanentAddress"
         }
     ]
 }

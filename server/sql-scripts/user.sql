@@ -1,0 +1,20 @@
+CREATE TABLE User (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    firstName VARCHAR(100) NOT NULL,
+    lastName VARCHAR(100) NULL,
+    email VARCHAR(200) NULL,
+    phoneNumber VARCHAR(20) NULL,
+    dateOfBirth VARCHAR(20) NULL,
+    qualification VARCHAR(500) NULL,
+    experience VARCHAR(500) NULL,
+    dateOfJoining VARCHAR(20) NULL,
+    specilization VARCHAR(500) NULL,
+    emergencyContact VARCHAR(100) NULL,
+    currentAddress VARCHAR(100) NULL,
+    permanentAddress VARCHAR(100) NULL,
+    createdBy INT,
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT,
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);

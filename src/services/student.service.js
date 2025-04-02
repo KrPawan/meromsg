@@ -11,7 +11,7 @@ class StudentService extends BaseService {
     }
 
     async getAllStudentsAsync(classid) {
-        return await this.getAsync(this.baseUrl+`?classid=${classid}`);
+        return await this.getAsync(this.baseUrl + `?classid=${classid}`);
     }
 
     async saveStudentAsync(model) {
@@ -19,11 +19,11 @@ class StudentService extends BaseService {
     }
 
     async updateStudentAsync(id, model) {
-        return await this.putAsync(this.baseUrl+`?id=${id}`, model);
+        return await this.putAsync(this.baseUrl + `?id=${id}`, model);
     }
 
     async deleteStudentAsync(id) {
-        return await this.deleteAsync(this.baseUrl+`?id=${id}`);
+        return await this.deleteAsync(this.baseUrl + `?id=${id}`);
     }
 }
 

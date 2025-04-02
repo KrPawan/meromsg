@@ -3,7 +3,7 @@ import BaseService from "./base.service";
 class FileUploadService extends BaseService {
     constructor() {
         super();
-        this.baseUrl = '/api/file';
+        this.baseUrl = '/api/file-upload';
     }
 
     async uploadFile(model) {

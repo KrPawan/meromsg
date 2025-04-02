@@ -1,5 +1,5 @@
-import * as XLSX from "xlsx";
 import fs from "fs/promises";
+import * as XLSX from "xlsx";
 
 class ExcelExtension {
     async extractData(file) {
@@ -30,21 +30,21 @@ class ExcelExtension {
 
         if (headers && headers.length) {
             // Insert custom headers at the top
-            const range = XLSX.utils.decode_range(ws['!ref']); // Get the range of the sheet
+            const range = XLSX.utils.decode_range(ws["!ref"]); // Get the range of the sheet
             const headerRow = range.s.r; // Get the first row of the sheet
 
             // Insert custom headers in the first row
             headers.forEach((header, index) => {
                 const cellAddress = { r: headerRow, c: index };
-                ws[XLSX.utils.encode_cell(cellAddress)] = { v: header, t: 's' }; // 's' for string type
+                ws[XLSX.utils.encode_cell(cellAddress)] = { v: header, t: "s" }; // "s" for string type
             });
         }
 
         // Create a workbook and append the worksheet
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+        XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
 
-        return XLSX.write(wb, { bookType: 'xlsx', type: 'buffer' })
+        return XLSX.write(wb, { bookType: "xlsx", type: "buffer" })
     }
 }
 
