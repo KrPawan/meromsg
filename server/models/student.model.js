@@ -1,5 +1,5 @@
 export class Student {
-    static Columns = ["id", "tenantId", "firstName", "lastName", "classId", "sectionId", "dateOfBirth", "parentName", "localGuardian", "emergencyContact", "currentAddress", "permanentAddress", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static Columns = ["id", "tenantId", "regNo", "admissionNumber", "firstName", "lastName", "classId", "sectionId", "dateOfBirth", "parentName", "localGuardian", "emergencyContact", "currentAddress", "permanentAddress", "createdBy", "createdOn", "updatedBy", "updatedOn"];
     static PrimaryKey = "id";
     static ImportMapping = [
         {
@@ -14,41 +14,31 @@ export class Student {
         },
         {
             index: 2,
-            headerName: "Class",
-            columnName: "classId"
-        },
-        {
-            index: 3,
-            headerName: "Section",
-            columnName: "sectionId"
-        },
-        {
-            index: 4,
             headerName: "DOB",
             columnName: "dateOfBirth"
         },
         {
-            index: 5,
+            index: 3,
             headerName: "Parent Name",
             columnName: "parentName"
         },
         {
-            index: 6,
+            index: 4,
             headerName: "Local Guardian",
             columnName: "localGuardian"
         },
         {
-            index: 7,
+            index: 5,
             headerName: "Emergency Contact",
             columnName: "emergencyContact"
         },
         {
-            index: 8,
+            index: 6,
             headerName: "Current Address",
             columnName: "currentAddress"
         },
         {
-            index: 9,
+            index: 7,
             headerName: "Permanent Address",
             columnName: "permanentAddress"
         }

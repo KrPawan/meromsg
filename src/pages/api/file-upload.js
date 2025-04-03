@@ -27,6 +27,7 @@ const handler = async (req, res, token) => {
             break;
         case "POST":
             try {
+                const { classId, sectionId } = req.query;
                 const form = new IncomingForm();
                 const [fields, files] = await new Promise((resolve, reject) => {
                     form.parse(req, (err, fields, files) => {
@@ -40,7 +41,7 @@ const handler = async (req, res, token) => {
                 }
 
                 const { headers, records } = await ExcelImportExtension.extractData(files.file[0]);
-                await studentRepository.importStudentsAsync(headers, records);
+                await studentRepository.importStudentsAsync(classId, sectionId, headers, records);
                 res.status(200).json({ message: "File uploaded successfully" });
             } catch (error) {
                 console.error("Error processing file:", error);

@@ -1,6 +1,8 @@
 CREATE TABLE Student (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
+    regNo VARCHAR(50) NULL,
+    admissionNumber VARCHAR(50) NULL,
     firstName VARCHAR(100) NOT NULL,
     lastName VARCHAR(100) NULL,
     classId INT NOT NULL,

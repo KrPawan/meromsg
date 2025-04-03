@@ -33,12 +33,11 @@ export default function AddOrUpdateUserComponent({ closeModal, selectedUser, fet
 
     const saveOrUpdateUser = () => {
         if (!isUserValid()) return;
-        console.log(errors);
 
         (selectedUser ?
             UserService.updateUserAsync(selectedUser.id, userDetails) :
             UserService.saveUserAsync(userDetails)
-        ).then(() => {
+        ).then((data) => {
             showToaster("success", selectedUser ? "User updated successfully" : "User added successfully");
             closeModal();
             fetchData();
@@ -141,10 +140,10 @@ export default function AddOrUpdateUserComponent({ closeModal, selectedUser, fet
                                     placeholder="Permanent address" required="" onChange={handleInputChange} />
                             </div>
                             <div>
-                                <label htmlFor="userroleid" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">User role</label>
-                                <select id="userroleid" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                                    onChange={(e) => { handleInputChange(e); }} value={userDetails.userroleid}>
-                                    <option value="" disabled>Select class</option>
+                                <label htmlFor="userRoleId" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">User role</label>
+                                <select id="userRoleId" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                    onChange={(e) => { handleInputChange(e); }} value={userDetails.userRoleId || ""}>
+                                    <option value="" disabled>Select user role</option>
                                     {allUserRoles.map(role => <option key={role.id} value={role.id}>{role.name}</option>)}
                                 </select>
                             </div>

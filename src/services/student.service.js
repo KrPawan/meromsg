@@ -25,6 +25,10 @@ class StudentService extends BaseService {
     async deleteStudentAsync(id) {
         return await this.deleteAsync(this.baseUrl + `?id=${id}`);
     }
+
+    async importCandidates(classId, sectionId, formData) {
+        return await this.sendFileAsync(`/api/file-upload?classId=${classId}&sectionId=${sectionId}`, formData);
+    }
 }
 
 export default StudentService = new StudentService();

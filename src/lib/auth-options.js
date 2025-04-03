@@ -29,13 +29,13 @@ export const authOptions = {
                 if (oAuthUser[0].hashedPassword != credentials.password) throw new Error("Incorrect username or password");
 
                 let user = null;
-                if (oAuthUser[0].UserId) {
+                if (oAuthUser[0].userId) {
                     const userRoleRepository = new UserRoleRepository();
-                    user = await userRoleRepository.getUserRoleMappingAsync(oAuthUser[0].UserId);
+                    user = await userRoleRepository.getUserRoleMappingAsync(oAuthUser[0].userId);
                 }
 
                 return {
-                    id: oAuthUser[0].id,
+                    id: oAuthUser[0].userId,
                     name: oAuthUser[0].name,
                     email: oAuthUser[0].email,
                     phone: oAuthUser[0].phoneNumber,

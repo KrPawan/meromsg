@@ -1,9 +1,9 @@
 import { ClassService, StudentService } from "@/services";
 import { useEffect, useState } from "react";
 
-export default function AddOrUpdateStudentComponent({ closeModal, classid, selectedStudent }) {
+export default function AddOrUpdateStudentComponent({ closeModal, classId, selectedStudent }) {
 
-    const [student, setStudent] = useState({ classid: classid ?? "", sectionid: "" });
+    const [student, setStudent] = useState({ classId: classId ?? "", sectionId: "" });
     const [allClasses, setAllClasses] = useState([]);
     const [allSections, setAllSections] = useState([]);
     const [errors, setErrors] = useState({});
@@ -13,41 +13,41 @@ export default function AddOrUpdateStudentComponent({ closeModal, classid, selec
             setStudent(selectedStudent);
         }
 
-        if (allClasses && classid) {
-            const cls = allClasses.find(c => c.id == classid);
+        if (allClasses && classId) {
+            const cls = allClasses.find(c => c.id == classId);
             if (cls) {
                 const sections = cls.sections;
                 setAllSections(sections);
-                setStudent((prev) => ({ ...prev, classid: cls.id, sectionid: sections[0]?.id ?? "" }))
+                setStudent((prev) => ({ ...prev, classId: cls.id, sectionId: sections[0]?.id ?? "" }))
             }
         }
 
-    }, [classid, selectedStudent]);
+    }, [classId, selectedStudent]);
+
+    const fetchAllClasses = async () => {
+        ClassService.getAllClasses().then(classData => {
+            setAllClasses(classData);
+            let sectionData = [];
+            if (classId) {
+                sectionData = classData.find(_ => _.id == classId).sections;
+                setAllSections(sectionData);
+            } else {
+                sectionData = classData.find(_ => _.id == classData[0].id).sections;
+                setAllSections(sectionData);
+            }
+
+            if (!selectedStudent && classId) {
+                setStudent((prev) => ({ ...prev, classId: classId, sectionId: sectionData[0]?.id ?? "" }))
+            }
+        });
+    }
 
     useEffect(() => {
-        const fetchAllClasses = async () => {
-            ClassService.getAllClasses().then(classData => {
-                setAllClasses(classData);
-                let sectionData = [];
-                if (classid) {
-                    sectionData = classData.find(_ => _.id == classid).sections;
-                    setAllSections(sectionData);
-                } else {
-                    sectionData = classData.find(_ => _.id == classData[0].id).sections;
-                    setAllSections(sectionData);
-                }
-
-                if (!selectedStudent && classid) {
-                    setStudent((prev) => ({ ...prev, classid: classid, sectionid: sectionData[0]?.id ?? "" }))
-                }
-            });
-        }
-
         fetchAllClasses();
     }, []);
 
-    const onClassChange = (classidentifier) => {
-        const sectionData = classData.find(_ => _.identifier == classidentifier).sections;
+    const onClassChange = (classId) => {
+        const sectionData = allClasses.find(_ => _.id == classId).sections;
         setAllSections(sectionData);
     }
 
@@ -61,10 +61,10 @@ export default function AddOrUpdateStudentComponent({ closeModal, classid, selec
 
     const isFormValid = () => {
         let tempErrors = {};
-        if (!student.firstname) tempErrors.firstname = "First name is required";
-        if (!student.lastname) tempErrors.lastname = "Last name is required";
-        if (!student.classid) tempErrors.classid = "Class is required";
-        if (!student.sectionid) tempErrors.sectionid = "Section name is required";
+        if (!student.firstName) tempErrors.firstName = "First name is required";
+        if (!student.lastName) tempErrors.lastName = "Last name is required";
+        if (!student.classId) tempErrors.classId = "Class is required";
+        if (!student.sectionId) tempErrors.sectionId = "Section name is required";
         setErrors(tempErrors);
         return Object.keys(tempErrors) == 0;
     }
@@ -99,77 +99,77 @@ export default function AddOrUpdateStudentComponent({ closeModal, classid, selec
                     <div>
                         <div className="grid gap-4 mb-4 sm:grid-cols-2">
                             <div>
-                                <label htmlFor="firstname" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">First name</label>
-                                <input type="text" name="firstname" id="firstname" value={student.firstname}
+                                <label htmlFor="firstName" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">First name</label>
+                                <input type="text" name="firstName" id="firstName" value={student.firstName}
                                     className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                     placeholder="First name" required=""
                                     onChange={handleInputChange} />
-                                {errors.firstname && <p className="text-red-500 text-xs">{errors.firstname}</p>}
+                                {errors.firstName && <p className="text-red-500 text-xs">{errors.firstName}</p>}
                             </div>
                             <div>
-                                <label htmlFor="lastname" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Last name</label>
-                                <input type="text" name="lastname" id="lastname" value={student.lastname}
+                                <label htmlFor="lastName" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Last name</label>
+                                <input type="text" name="lastName" id="lastName" value={student.lastName}
                                     className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                     placeholder="Last name" required=""
                                     onChange={handleInputChange} />
-                                {errors.lastname && <p className="text-red-500 text-xs">{errors.lastname}</p>}
+                                {errors.lastName && <p className="text-red-500 text-xs">{errors.lastName}</p>}
                             </div>
                             <div>
-                                <label htmlFor="classid" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Class</label>
-                                <select id="classid" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                                    onChange={(e) => { handleInputChange(e); onClassChange(e.target.value); }} value={student.classid}>
+                                <label htmlFor="classId" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Class</label>
+                                <select id="classId" name="classId" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                    onChange={(e) => { handleInputChange(e); onClassChange(e.target.value); }} value={student.classId}>
                                     <option value="" disabled>Select class</option>
                                     {allClasses.map(cls => <option key={cls.id} value={cls.id}>{cls.name}</option>)}
                                 </select>
-                                {errors.classid && <p className="text-red-500 text-xs">{errors.classid}</p>}
+                                {errors.classId && <p className="text-red-500 text-xs">{errors.classId}</p>}
                             </div>
                             <div>
-                                <label htmlFor="sectionid" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Section</label>
-                                <select id="sectionid" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                                    onChange={handleInputChange} value={student.sectionid}>
+                                <label htmlFor="sectionId" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Section</label>
+                                <select id="sectionId" name="sectionId" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                    onChange={handleInputChange} value={student.sectionId}>
                                     <option value="" disabled>Select section</option>
                                     {allSections.map(sec => <option key={sec.id} value={sec.id}>{sec.name}</option>)}
                                 </select>
-                                {errors.sectionid && <p className="text-red-500 text-xs">{errors.sectionid}</p>}
+                                {errors.sectionId && <p className="text-red-500 text-xs">{errors.sectionId}</p>}
                             </div>
                             <div>
-                                <label htmlFor="dateofbirth" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Date of birth</label>
-                                <input type="text" name="dateofbirth" id="dateofbirth" value={student.dateofbirth}
+                                <label htmlFor="dateOfBirth" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Date of birth</label>
+                                <input type="text" name="dateOfBirth" id="dateOfBirth" value={student.dateOfBirth}
                                     className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                     placeholder="25 Mar 1999" required=""
                                     onChange={handleInputChange} />
                             </div>
                             <div>
-                                <label htmlFor="parentname" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Parent name</label>
-                                <input type="text" name="parentname" id="parentname" value={student.parentname}
+                                <label htmlFor="parentName" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Parent name</label>
+                                <input type="text" name="parentName" id="parentName" value={student.parentName}
                                     className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                     placeholder="Father/Mother name" required=""
                                     onChange={handleInputChange} />
                             </div>
                             <div>
-                                <label htmlFor="localguardian" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Local guardian</label>
-                                <input type="text" name="localguardian" id="localguardian" value={student.localguardian}
+                                <label htmlFor="localGuardian" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Local guardian</label>
+                                <input type="text" name="localGuardian" id="localGuardian" value={student.localGuardian}
                                     className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                     placeholder="Care taker name" required=""
                                     onChange={handleInputChange} />
                             </div>
                             <div>
-                                <label htmlFor="emergencycontact" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Emergency contact</label>
-                                <input type="text" name="emergencycontact" id="emergencycontact" value={student.emergencycontact}
+                                <label htmlFor="emergencyContact" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Emergency contact</label>
+                                <input type="text" name="emergencyContact" id="emergencyContact" value={student.emergencyContact}
                                     className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                     placeholder="Father/Mother/Care taker contact" required=""
                                     onChange={handleInputChange} />
                             </div>
                             <div>
-                                <label htmlFor="currentaddress" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Current address</label>
-                                <input type="text" name="currentaddress" id="currentaddress" value={student.currentaddress}
+                                <label htmlFor="currentAddress" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Current address</label>
+                                <input type="text" name="currentAddress" id="currentAddress" value={student.currentAddress}
                                     className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                     placeholder="Current address" required=""
                                     onChange={handleInputChange} />
                             </div>
                             <div>
-                                <label htmlFor="permanentaddress" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Permanent address</label>
-                                <input type="text" name="permanentaddress" id="permanentaddress" value={student.permanentaddress}
+                                <label htmlFor="permanentAddress" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Permanent address</label>
+                                <input type="text" name="permanentAddress" id="permanentAddress" value={student.permanentAddress}
                                     className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                     placeholder="Permanent address" required=""
                                     onChange={handleInputChange} />

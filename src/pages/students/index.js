@@ -1,7 +1,8 @@
 ﻿import { ClassService, StudentService } from "@/services";
-import { AddOrUpdateStudentComponent, FileUploadComponent } from "@/shared/components";
+import { AddOrUpdateStudentComponent, StudentImportComponent } from "@/shared/components";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useRoleGuard } from "@/shared/contexts";
 
 export default function StudentsComponent() {
     const modalRef = useRef();
@@ -11,6 +12,7 @@ export default function StudentsComponent() {
     const [allClasses, setAllClasses] = useState([]);
     const [selectedClassId, setSelectedClassId] = useState("");
     const [isDataLoading, setIsDataLoading] = useState(false);
+    const { hasPrivilege } = useRoleGuard();
 
     const fetchAllClasses = async () => {
         const data = await ClassService.getAllClasses({ classid: selectedClassId });
@@ -129,7 +131,7 @@ export default function StudentsComponent() {
                             </button> */}
                         </div>
 
-                        {selectedClassId &&
+                        {selectedClassId && hasPrivilege(["STUDENTS.MANAGE"]) &&
                             <div className="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4">
                                 <div className="w-full md:w-1/2">
                                     <form className="flex items-center">
@@ -191,8 +193,8 @@ export default function StudentsComponent() {
                     </div>
                 </div>
             </section>
-            {selectedClassId && <AddOrUpdateStudentComponent modalid="addOrUpdateStudentModal" closeModal={closeModal} classid={selectedClassId} />}
-            {selectedClassId && <FileUploadComponent headerTitle="Import Students" modalid="fileuploadModal" closeModal={closeModal} />}
+            {selectedClassId && <AddOrUpdateStudentComponent modalid="addOrUpdateStudentModal" closeModal={closeModal} classId={selectedClassId} />}
+            {selectedClassId && <StudentImportComponent headerTitle="Import Students" modalid="fileuploadModal" closeModal={closeModal} selectedClassId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} allClasses={allClasses} />}
         </>
     )
 }
@@ -206,7 +208,7 @@ function StudentRowItem({ student }) {
                     <Link href={`/students/${student.id}`}>{`${student.firstName} ${student.lastName}`}</Link>
                 </td>
                 <td className="px-4 py-3">{student.classname + (student.sectionname && ` - ${student.sectionname}`)}</td>
-                <td className="px-4 py-3">{student.rollno ?? student.id}</td>
+                <td className="px-4 py-3">{student.regNo}</td>
                 <td className="px-4 py-3">{student.emergencyContact} ({student.parentName ?? student.guardianName})</td>
                 {/* <td className="px-4 py-3 flex items-center justify-center">
                     <button id={`student${student.id}button`} data-dropdown-toggle={`student${student.id}dropdown`} className="inline-flex items-center p-0.5 text-sm font-medium text-center text-gray-500 hover:text-gray-800 rounded-lg focus:outline-none dark:text-gray-400 dark:hover:text-gray-100" type="button">

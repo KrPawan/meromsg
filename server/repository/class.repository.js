@@ -9,6 +9,12 @@ export default class ClassRepository {
         this.sectionDb = new Database("Section", Section, user);
     }
 
+    async getClassAsync(classId) {
+        let classModel = await this.classDb.singleOrDefault({ "id": { [Constants.EQUALS]: classId } });
+        classModel.sections = await this.sectionDb.fetchAsync({ "classId": { [Constants.EQUALS]: classId } });
+        return classModel;
+    }
+
     async getAllClassesAsync() {
         const classes = await this.classDb.fetchAsync();
         const sections = await this.sectionDb.fetchAsync();
@@ -24,6 +30,7 @@ export default class ClassRepository {
         const classModel = {
             identifier: model.identifier,
             name: model.name,
+            regNoConfig: JSON.stringify({ default: true, lastUsedRegNo: 0 }),
         }
 
         const classId = await this.classDb.insertAsync(classModel);
@@ -39,6 +46,7 @@ export default class ClassRepository {
     }
 
     async updateClassAsync(id, model) {
+        model.regNoConfig = JSON.stringify(model.regNoConfig ?? { default: true, lastUsedRegNo: 0 });
         const existingSections = await this.sectionDb.fetchAsync({ "classId": { [Constants.EQUALS]: id } });
 
         const newSections = model.sections.filter(sec => !sec.id || sec.id == 0);

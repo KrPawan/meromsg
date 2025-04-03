@@ -1,5 +1,5 @@
 export class Class {
-    static Columns = ["id", "tenantId", "identifier", "name", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static Columns = ["id", "tenantId", "identifier", "name", "regNoConfig", "createdBy", "createdOn", "updatedBy", "updatedOn"];
     static PrimaryKey = "id";
 }
 

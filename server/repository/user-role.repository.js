@@ -15,7 +15,7 @@ export default class UserRoleRepository {
 
     async getUserRoleMappingAsync(id) {
         const userRoleMapping = await this.userRoleMappingDb.singleOrDefault({ "userId": { [Constants.EQUALS]: id } });
-        return this.getUserRoleAsync(userRoleMapping.UserRoleId);
+        return this.getUserRoleAsync(userRoleMapping.userRoleId);
     }
 
     async getAllUserRolesAsync() {

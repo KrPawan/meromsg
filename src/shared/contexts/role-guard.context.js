@@ -6,7 +6,7 @@ const RoleGuardContext = createContext();
 export const RoleGuardProvider = ({ children }) => {
 
     const [allPrivileges, setAllPrivileges] = useState([]);
-    const { session } = useSession();
+    const { data: session } = useSession();
     const [isGlobalAdmin, setIsGlobalAdmin] = useState(false);
 
     useEffect(() => {
@@ -14,7 +14,7 @@ export const RoleGuardProvider = ({ children }) => {
             setAllPrivileges(session.user.permissions);
             setIsGlobalAdmin(session.user.permissions.length == 6);
         }
-    }, [])
+    }, [session])
 
     const hasPrivilege = (privileges) => {
         if (!privileges || !privileges.length) return false;
@@ -24,7 +24,7 @@ export const RoleGuardProvider = ({ children }) => {
     }
 
     return (
-        <RoleGuardContext.Provider value={hasPrivilege}>
+        <RoleGuardContext.Provider value={{hasPrivilege}}>
             {children}
         </RoleGuardContext.Provider>
     );

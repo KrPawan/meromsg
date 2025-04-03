@@ -6,8 +6,8 @@ class FileUploadService extends BaseService {
         this.baseUrl = '/api/file-upload';
     }
 
-    async uploadFile(model) {
-        return await this.sendFileAsync(this.baseUrl, model);
+    async uploadFile(queryParams = '', model) {
+        return await this.sendFileAsync(this.baseUrl + queryParams, model);
     }
 }
 

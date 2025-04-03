@@ -3,6 +3,7 @@ CREATE TABLE Class (
     tenantId VARCHAR(64) NOT NULL,
     identifier VARCHAR(50) NOT NULL,
     name VARCHAR(100) NOT NULL,
+    regNoConfig VARCHAR(100) NULL,
     createdBy INT,
     createdOn DATETIME NOT NULL DEFAULT(NOW()),
     updatedBy INT,

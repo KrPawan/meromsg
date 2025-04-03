@@ -56,7 +56,6 @@ export default function UserDetails() {
         if (modalRef) {
             modalRef.hide();
             modalRef = null;
-            fetchUserDetails();
         }
     }
 
@@ -72,7 +71,7 @@ export default function UserDetails() {
                     </div>
                 </div>
             </section>
-            {currentUser && <AddOrUpdateUserComponent closeModal={closeModal} selectedUser={currentUser} />}
+            {currentUser && <AddOrUpdateUserComponent closeModal={closeModal} selectedUser={currentUser} fetchData={fetchUserDetails} />}
         </div>
     )
 }

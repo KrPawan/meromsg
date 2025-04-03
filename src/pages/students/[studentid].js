@@ -78,7 +78,7 @@ function StudentProfile({ currentStudent, showModal }) {
                 </svg>
                 {/* <img className="mx-auto mb-4 w-36 h-36 rounded-full" src="https://flowbite.s3.amazonaws.com/blocks/marketing-ui/avatars/bonnie-green.png" alt="Bonnie Avatar" /> */}
                 <h3 className="mb-1 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-                    <span>{currentStudent.firstname} {currentStudent.lastname}</span>
+                    <span>{currentStudent.firstName} {currentStudent.lastName}</span>
                 </h3>
                 {/* <p>Roll no: {currentStudent.rollno ?? "NA"}</p>
                 <p>Class: {currentStudent.classid ?? "NA"} {currentStudent.sectionid ?? ""}</p> */}
@@ -269,25 +269,31 @@ function StudentProfile({ currentStudent, showModal }) {
               <hr className="my-6 md:my-8 border-gray-200 dark:border-gray-800" /> */}
 
             <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Class: {currentStudent.classid}
+                Roll no: {currentStudent.regNo}
             </p>
             <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Section: {currentStudent.sectionid}
+                Admission no: {currentStudent.admissionNumber}
             </p>
             <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Parent name: {currentStudent.parentname}
+                Class: {currentStudent.classId}
             </p>
             <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Local guardian: {currentStudent.localguardian}
+                Section: {currentStudent.sectionId}
             </p>
             <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Emergency contact: {currentStudent.emergencycontact}
+                Parent name: {currentStudent.parentName}
             </p>
             <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Current address: {currentStudent.currentaddress}
+                Local guardian: {currentStudent.localGuardian}
             </p>
             <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Permanent address: {currentStudent.permanentaddress}
+                Emergency contact: {currentStudent.emergencyContact}
+            </p>
+            <p className="mb-6 text-gray-500 dark:text-gray-400">
+                Current address: {currentStudent.currentAddress}
+            </p>
+            <p className="mb-6 text-gray-500 dark:text-gray-400">
+                Permanent address: {currentStudent.permanentAddress}
             </p>
         </div>
     </>)
