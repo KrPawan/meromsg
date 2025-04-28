@@ -5,7 +5,7 @@ import { Permissions } from '@/shared/models';
 import { Modal } from 'flowbite';
 import { useEffect, useRef, useState } from 'react';
 
-export default function UserRoles() {
+export default function UserRolesComponent() {
 
     const { showToaster } = useToaster();
     let modalRef = useRef();

@@ -6,6 +6,10 @@ class ClassService extends BaseService {
         this.baseUrl = '/api/class';
     }
 
+    async getClass(id) {
+        return await this.getAsync(this.baseUrl + `?id=${id}`);
+    }
+
     async getAllClasses() {
         return await this.getAsync(this.baseUrl);
     }
@@ -14,8 +18,8 @@ class ClassService extends BaseService {
         return await this.postAsync(this.baseUrl, model);
     }
 
-    async updateClassAsync(model) {
-        return await this.putAsync(this.baseUrl, model);
+    async updateClassAsync(id, model) {
+        return await this.putAsync(this.baseUrl + `?id=${id}`, model);
     }
 
     async deleteClassAsync(id) {

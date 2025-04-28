@@ -1,0 +1,1 @@
+export { default as TimeTableHelper } from "./time-table-helper.extension";

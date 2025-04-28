@@ -7,7 +7,10 @@ const handler = async (req, res, token) => {
 
     switch (req.method) {
         case 'GET':
-            return await classRepository.getAllClassesAsync();
+            if (id)
+                return await classRepository.getClassAsync(id);
+            else
+                return await classRepository.getAllClassesAsync();
         case 'POST':
             return await classRepository.saveClassAsync(req.body);
         case 'PUT':

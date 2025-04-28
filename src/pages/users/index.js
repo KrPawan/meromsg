@@ -5,7 +5,7 @@ import { Modal } from "flowbite";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-export default function Users() {
+export default function UsersComponent() {
 
     let modalRef = null;
     const [allUsers, setAllUsers] = useState(null);
