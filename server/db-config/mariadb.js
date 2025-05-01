@@ -1,5 +1,4 @@
 import mysql from "mysql2";
-import Constants from "./constants";
 
 // Create a MySQL connection pool
 const pool = mysql.createPool({
@@ -92,9 +91,9 @@ export default class MariaDB {
         if (filters && typeof filters == "object") {
             const operatorType = Object.keys(filters)[0];
             const fields = filters[operatorType];
-            if (operatorType == Constants.INCLUDE) {
+            if (operatorType == MariaDB.Operators.INCLUDE) {
                 keys = keys.filter(key => fields.some(f => f.toLowerCase() == key.toLowerCase()));
-            } else if (operatorType == Constants.EXCLUDE) {
+            } else if (operatorType == MariaDB.Operators.EXCLUDE) {
                 keys = keys.filter(key => !fields.some(f => f.toLowerCase() == key.toLowerCase()));
             }
         }
@@ -108,7 +107,7 @@ export default class MariaDB {
             }
         })
 
-        const { whereClause, values } = this.getWhereClause({ [this.model.PrimaryKey]: { [Constants.EQUALS]: id } }, params);
+        const { whereClause, values } = this.getWhereClause({ [this.model.PrimaryKey]: { [MariaDB.Operators.EQUALS]: id } }, params);
         const result = await dbPool.query(`UPDATE ${this.tableName} SET ${updateColumns.join(", ")} ${whereClause}`, values);
 
         return result[0].affectedRows;
@@ -124,7 +123,7 @@ export default class MariaDB {
     }
 
     async deleteAsync(id) {
-        const { whereClause, values } = this.getWhereClause({ [this.model.PrimaryKey]: { [Constants.EQUALS]: id } });
+        const { whereClause, values } = this.getWhereClause({ [this.model.PrimaryKey]: { [MariaDB.Operators.EQUALS]: id } });
         const result = await dbPool.query(`DELETE FROM ${this.tableName} ${whereClause}`, values);
         return result[0].affectedRows;
     }
@@ -133,7 +132,7 @@ export default class MariaDB {
         if (ids && ids.length == 0) return;
         if (!ids || !Array.isArray(ids)) throw new Error("Invalid argument");
 
-        const { whereClause, values } = this.getWhereClause({ [this.model.PrimaryKey]: { [Constants.IN]: ids } });
+        const { whereClause, values } = this.getWhereClause({ [this.model.PrimaryKey]: { [MariaDB.Operators.IN]: ids } });
         const result = await dbPool.query(`DELETE FROM ${this.tableName} ${whereClause}`, values);
         return result[0].affectedRows;
     }
@@ -169,15 +168,15 @@ export default class MariaDB {
 
         if (filters && typeof filters === "object") {
             const conditions = Object.keys(filters).map((key) => {
-                if (key === Constants.OR || key === Constants.AND) {
-                    // Handle logical operators ($or and $and)
+                if (key === MariaDB.Operators.OR || key === MariaDB.Operators.AND) {
+                    // Handle logical MariaDB.Operators ($or and $and)
                     const subConditions = filters[key].map((condition) => {
                         const { whereClause: subWhere, values: subValues } = this.buildWhereClause(condition);
                         values.push(...subValues);
                         return `(${subWhere.replace("WHERE ", "")})`; // subclause should not contain where
                     });
 
-                    return subConditions.join(` ${key === Constants.OR ? "OR" : "AND"} `);
+                    return subConditions.join(` ${key === MariaDB.Operators.OR ? "OR" : "AND"} `);
                 }
 
                 if (!this.model.Columns.find(col => col.toLowerCase() == key.toLowerCase())) {
@@ -189,31 +188,31 @@ export default class MariaDB {
                     const value = filters[key][operator];
 
                     switch (operator) {
-                        case Constants.EQUALS:
+                        case MariaDB.Operators.EQUALS:
                             values.push(value);
                             return `${key} = ?`;
-                        case Constants.NOT_EQUAL:
+                        case MariaDB.Operators.NOT_EQUAL:
                             values.push(value);
                             return `${key} != ?`;
-                        case Constants.GREATER_THAN:
+                        case MariaDB.Operators.GREATER_THAN:
                             values.push(value);
                             return `${key} > ?`;
-                        case Constants.GREATER_THAN_EQUAL_TO:
+                        case MariaDB.Operators.GREATER_THAN_EQUAL_TO:
                             values.push(value);
                             return `${key} >= ?`;
-                        case Constants.LESS_THAN:
+                        case MariaDB.Operators.LESS_THAN:
                             values.push(value);
                             return `${key} < ?`;
-                        case Constants.LESS_THAN_EQUAL_TO:
+                        case MariaDB.Operators.LESS_THAN_EQUAL_TO:
                             values.push(value);
                             return `${key} <= ?`;
-                        case Constants.IN:
+                        case MariaDB.Operators.IN:
                             values.push(...value);
                             return `${key} IN (${value.map(() => "?").join(", ")})`;
-                        case Constants.LIKE:
+                        case MariaDB.Operators.LIKE:
                             values.push(`%${value}%`);
                             return `${key} LIKE ?`;
-                        case Constants.BETWEEN:
+                        case MariaDB.Operators.BETWEEN:
                             values.push(value[0], value[1]);
                             return `${key} BETWEEN ? AND ?`;
                         default:
@@ -229,5 +228,35 @@ export default class MariaDB {
         }
 
         return { whereClause, values };
+    }
+
+    currentDateTime() {
+        const now = new Date();
+
+        // Format as "YYYY-MM-DD HH:mm:ss"
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+        const hours = String(now.getHours()).padStart(2, "0");
+        const minutes = String(now.getMinutes()).padStart(2, "0");
+        const seconds = String(now.getSeconds()).padStart(2, "0");
+
+        return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    }
+
+    static Operators = {
+        OR: "$or",
+        AND: "$and",
+        EQUALS: "$eq",
+        NOT_EQUAL: "$ne",
+        GREATER_THAN: "$gt",
+        GREATER_THAN_EQUAL_TO: "$gte",
+        LESS_THAN: "$lt",
+        LESS_THAN_EQUAL_TO: "$lte",
+        IN: "$in",
+        LIKE: "$like",
+        BETWEEN: "$between",
+        INCLUDE: "include",
+        EXCLUDE: "exclude",
     }
 }

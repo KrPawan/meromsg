@@ -1,4 +1,3 @@
-import Constants from "../db-config/constants";
 import Database from "../db-config/database";
 import { Class } from "../models/class.model";
 import SectionRepository from "./section.repository";
@@ -13,7 +12,7 @@ export default class ClassRepository {
     }
 
     async getClassAsync(classId) {
-        let classModel = await this.classDb.singleOrDefault({ "id": { [Constants.EQUALS]: classId } });
+        let classModel = await this.classDb.singleOrDefault({ "id": { [Database.Operators.EQUALS]: classId } });
         classModel.sections = await this.sectionRepository.getSectionsAsync(classId);
         classModel.subjects = await this.subjectRepository.getSubjectsAsync(classId);
         return classModel;

@@ -1,4 +1,3 @@
-import { DateTimeExtension } from "./constants";
 import MariaDB from "./mariadb";
 
 class Database extends MariaDB {
@@ -79,8 +78,8 @@ class Database extends MariaDB {
     }
 
     setAuditFieldOnInsert(model) {
-        model.createdOn = DateTimeExtension.currentDateTime();
-        model.updatedOn = DateTimeExtension.currentDateTime();
+        model.createdOn = super.currentDateTime();
+        model.updatedOn = super.currentDateTime();
         if (this.user) {
             model.tenantId = this.user.tenantId;
             model.createdBy = this.user.id;
@@ -89,7 +88,7 @@ class Database extends MariaDB {
     }
 
     setAuditFieldOnUpdate(model) {
-        model.updatedOn = DateTimeExtension.currentDateTime();
+        model.updatedOn = super.currentDateTime();
         if (this.user) {
             model.updatedBy = this.user.id;
         }

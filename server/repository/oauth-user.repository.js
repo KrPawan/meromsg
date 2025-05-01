@@ -1,4 +1,3 @@
-import Constants from "../db-config/constants";
 import Database from "../db-config/database";
 import { OAuthUser } from "../models/oauth-user.model";
 
@@ -9,11 +8,11 @@ class OAuthUserRepository {
     }
 
     async getOAuthUserByEmail(email) {
-        return this.oAuthDb.fetchAsync({ "email": { [Constants.EQUALS]: email } }, ["tenantId", "userId", "name", "email", "hashedPassword", "phoneNumber", "userType", "status"]);
+        return this.oAuthDb.fetchAsync({ "email": { [Database.Operators.EQUALS]: email } }, ["tenantId", "userId", "name", "email", "hashedPassword", "phoneNumber", "userType", "status"]);
     }
 
     async getOAuthUserAsync(id) {
-        return await this.oAuthDb.singleOrDefault({ "id": { [Constants.EQUALS]: id } });
+        return await this.oAuthDb.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } });
     }
 
     async getAllUsersAsync() {

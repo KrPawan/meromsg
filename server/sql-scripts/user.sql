@@ -13,8 +13,23 @@ CREATE TABLE User (
     emergencyContact VARCHAR(100) NULL,
     currentAddress VARCHAR(100) NULL,
     permanentAddress VARCHAR(100) NULL,
-    createdBy INT,
+    invitationStatus SMALLINT NOT NULL DEFAULT(0),
+    accountStatus SMALLINT NOT NULL DEFAULT(0),
+    createdBy INT NOT NULL,
     createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT,
+    updatedBy INT NOT NULL,
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
+
+CREATE TABLE UserRegistration (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    userId INT NOT NULL,
+    registrationKey VARCHAR(64) NULL,
+    userType SMALLINT NOT NULL,
+    expiresIn VARCHAR(20) NULL,
+    createdBy INT NOT NULL,
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL,
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );

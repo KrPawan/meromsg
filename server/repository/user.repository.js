@@ -1,17 +1,18 @@
-import Constants from "../db-config/constants";
 import Database from "../db-config/database";
 import { UserRoleMapping } from "../models/user-roles.model";
 import { User } from "../models/user.model";
+import { EmailSenderService } from "../services";
 
 export default class UserRepository {
 
     constructor(user) {
         this.userDb = new Database("User", User, user);
         this.userRoleMappingDb = new Database("UserRoleMapping", UserRoleMapping, user);
+        this.emailSenderService = new EmailSenderService();
     }
 
     async getUserAsync(id) {
-        return this.userDb.singleOrDefault({ "id": { [Constants.EQUALS]: id } })
+        return this.userDb.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } })
     }
 
     async getAllUsersAsync() {
@@ -27,7 +28,8 @@ export default class UserRepository {
     }
 
     async updateUserAsync(id, model) {
-        let userRoleMappings = await this.userRoleMappingDb.fetchAsync({ "userId": { [Constants.EQUALS]: id } });
+        this.emailSenderService.sendEmailAsync("pustam1000@gmail.com", "Invitation", null, "invitation");
+        let userRoleMappings = await this.userRoleMappingDb.fetchAsync({ "userId": { [Database.Operators.EQUALS]: id } });
         if (!userRoleMappings || !userRoleMappings.length) {
             const userRoleMapping = this.getUserRoleMapping(id, model.userRoleId);
             await this.userRoleMappingDb.insertAsync(userRoleMapping);

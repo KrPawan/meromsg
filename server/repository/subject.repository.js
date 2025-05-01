@@ -1,4 +1,3 @@
-import Constants from "../db-config/constants";
 import Database from "../db-config/database";
 import { Subject } from "../models/class.model";
 
@@ -9,7 +8,7 @@ export default class SubjectRepository {
     }
 
     async getSubjectsAsync(classId) {
-        return await this.subjectDb.fetchAsync({ "classId": { [Constants.EQUALS]: classId } });
+        return await this.subjectDb.fetchAsync({ "classId": { [Database.Operators.EQUALS]: classId } });
     }
 
     async getAllSubjectsAsync() {
@@ -26,7 +25,7 @@ export default class SubjectRepository {
 
     async updateSubjectsAsync(classId, subjects) {
         console.log(classId)
-        const existingSubjects = await this.subjectDb.fetchAsync({ "classId": { [Constants.EQUALS]: classId } });
+        const existingSubjects = await this.subjectDb.fetchAsync({ "classId": { [Database.Operators.EQUALS]: classId } });
 
         const newSubjects = subjects.filter(sub => !sub.id || sub.id == 0);
         const updatedSubjects = subjects.filter(sub => existingSubjects.some(es => es.id == sub.id));
@@ -42,7 +41,7 @@ export default class SubjectRepository {
     }
 
     async deleteSubjectAsync(classId) {
-        const subjects = await this.subjectDb.fetchAsync({ "classId": { [Constants.EQUALS]: classId } });
+        const subjects = await this.subjectDb.fetchAsync({ "classId": { [Database.Operators.EQUALS]: classId } });
         return await this.subjectDb.deleteBulkByIdsAsync(subjects.map(sub => sub.id));
     }
 }

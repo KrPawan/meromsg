@@ -6,15 +6,15 @@ CREATE TABLE Student (
     firstName VARCHAR(100) NOT NULL,
     lastName VARCHAR(100) NULL,
     classId INT NOT NULL,
-    sectionId INT NOT NULL,
+    sectionId INT NULL,
     dateOfBirth VARCHAR(20) NULL,
     parentName VARCHAR(100) NULL,
     localGuardian VARCHAR(100) NULL,
     emergencyContact VARCHAR(100) NULL,
     currentAddress VARCHAR(100) NULL,
     permanentAddress VARCHAR(100) NULL,
-    createdBy INT,
+    createdBy INT NOT NULL,
     createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT,
+    updatedBy INT NOT NULL,
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );

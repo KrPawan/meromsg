@@ -1,4 +1,3 @@
-import Constants from "../db-config/constants";
 import Database from "../db-config/database";
 import { UserRole, UserRoleMapping } from "../models/user-roles.model";
 
@@ -10,11 +9,11 @@ export default class UserRoleRepository {
     }
 
     async getUserRoleAsync(id) {
-        return await this.userRoleDb.singleOrDefault({ "id": { [Constants.EQUALS]: id } });
+        return await this.userRoleDb.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } });
     }
 
     async getUserRoleMappingAsync(id) {
-        const userRoleMapping = await this.userRoleMappingDb.singleOrDefault({ "userId": { [Constants.EQUALS]: id } });
+        const userRoleMapping = await this.userRoleMappingDb.singleOrDefault({ "userId": { [Database.Operators.EQUALS]: id } });
         if (userRoleMapping) {
             return await this.getUserRoleAsync(userRoleMapping.userRoleId);
         }

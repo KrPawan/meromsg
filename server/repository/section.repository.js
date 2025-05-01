@@ -1,4 +1,3 @@
-import Constants from "../db-config/constants";
 import Database from "../db-config/database";
 import { Section } from "../models/class.model";
 
@@ -9,7 +8,7 @@ export default class SectionRepository {
     }
 
     async getSectionsAsync(classId) {
-        return await this.sectionDb.fetchAsync({ "classId": { [Constants.EQUALS]: classId } });
+        return await this.sectionDb.fetchAsync({ "classId": { [Database.Operators.EQUALS]: classId } });
     }
 
     async getAllSectionsAsync() {
@@ -25,7 +24,7 @@ export default class SectionRepository {
     }
 
     async updateSectionsAsync(classId, sections) {
-        const existingSections = await this.sectionDb.fetchAsync({ "classId": { [Constants.EQUALS]: classId } });
+        const existingSections = await this.sectionDb.fetchAsync({ "classId": { [Database.Operators.EQUALS]: classId } });
 
         const newSections = sections.filter(sec => !sec.id || sec.id == 0);
         const updatedSections = sections.filter(sec => existingSections.some(es => es.id == sec.id));
@@ -41,7 +40,7 @@ export default class SectionRepository {
     }
 
     async deleteSectionAsync(classId) {
-        const sections = await this.sectionDb.fetchAsync({ "classId": { [Constants.EQUALS]: classId } });
+        const sections = await this.sectionDb.fetchAsync({ "classId": { [Database.Operators.EQUALS]: classId } });
         return await this.sectionDb.deleteBulkByIdsAsync(sections.map(sec => sec.id));
     }
 }

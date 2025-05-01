@@ -1,4 +1,3 @@
-import Constants from "../db-config/constants";
 import Database from "../db-config/database";
 import { Student } from "../models/student.model";
 import ClassRepository from "./class.repository";
@@ -11,7 +10,7 @@ export default class StudentRepository {
     }
 
     async getStudentAsync(id) {
-        return await this.studentDb.singleOrDefault({ "id": { [Constants.EQUALS]: id } });
+        return await this.studentDb.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } });
     }
 
     async getAllStudentAsync(queryParams) {
@@ -19,7 +18,7 @@ export default class StudentRepository {
         const keys = Object.keys(queryParams);
         if (keys && keys.length) {
             Object.keys(queryParams).forEach(q => {
-                filters[q] = { [Constants.EQUALS]: queryParams[q] };
+                filters[q] = { [Database.Operators.EQUALS]: queryParams[q] };
             })
         }
 
