@@ -41,14 +41,18 @@ function Auth({ children, setIsLoggedIn }) {
     const { status } = useSession();
     const router = useRouter();
 
+    const excludeUrls = ['/user-registration', '/forgot-password', '/link-expired', '/reset-password'];
+
     useEffect(() => {
-        if (status === "unauthenticated") {
-            setIsLoggedIn(false);
-            router.push("/sign-in");
-        } else if (status === "authenticated") {
-            setIsLoggedIn(true);
-            if (router.pathname == "/sign-in") {
-                router.push("/dashboard");
+        if (!excludeUrls.includes(router.pathname)) {
+            if (status === "unauthenticated") {
+                setIsLoggedIn(false);
+                router.push("/sign-in");
+            } else if (status === "authenticated") {
+                setIsLoggedIn(true);
+                if (router.pathname == "/sign-in") {
+                    router.push("/dashboard");
+                }
             }
         }
     }, [status, setIsLoggedIn]);

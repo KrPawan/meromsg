@@ -6,8 +6,8 @@ class Database extends MariaDB {
         this.user = user;
     }
 
-    async singleOrDefault(filters) {
-        const result = await super.singleOrDefault(filters);
+    async singleOrDefault(filters, columns = []) {
+        const result = await super.singleOrDefault(filters, columns);
         return result[0];
     }
 

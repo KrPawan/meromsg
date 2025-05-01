@@ -1,14 +1,15 @@
+import { error } from "console";
 import nodemailer from "nodemailer";
 const fs = require('fs');
 export default class EmailSenderService {
-    async sendEmailAsync(to, subject, message, templateName, replacableTokens = {}) {
-        if (!message) {
-            message = fs.readFileSync(`server/services/templates/${templateName}.html`, 'utf8');
-            if (Object.keys(replacableTokens).length) {
-                Object.keys(replacableTokens).forEach(key => {
-                    message = message.replace(`{{${key}}}`, replacableTokens[key]);
-                })
-            }
+    async sendEmailAsync(to, subject, templateName, replacableTokens = {}) {
+        if (!templateName) return new error('Template name can not be null');
+
+        let message = fs.readFileSync(templateName, 'utf8');
+        if (Object.keys(replacableTokens).length) {
+            Object.keys(replacableTokens).forEach(key => {
+                message = message.replace(`{{${key}}}`, replacableTokens[key]);
+            })
         }
 
         const transporter = nodemailer.createTransport({

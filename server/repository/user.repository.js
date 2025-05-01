@@ -1,7 +1,9 @@
 import Database from "../db-config/database";
+import { AccountStatus, InvitationStatus, UserType } from "../models/constants.model";
 import { UserRoleMapping } from "../models/user-roles.model";
 import { User } from "../models/user.model";
-import { EmailSenderService } from "../services";
+import { EmailSenderService, Templates } from "../services";
+import UserRegistrationRepository from "./user-registration.repository";
 
 export default class UserRepository {
 
@@ -9,6 +11,7 @@ export default class UserRepository {
         this.userDb = new Database("User", User, user);
         this.userRoleMappingDb = new Database("UserRoleMapping", UserRoleMapping, user);
         this.emailSenderService = new EmailSenderService();
+        this.userRegistrationRepository = new UserRegistrationRepository(user);
     }
 
     async getUserAsync(id) {
@@ -19,29 +22,39 @@ export default class UserRepository {
         return await this.userDb.fetchAsync();
     }
 
-    async saveUserAsync(model) {
-        const userId = await this.userDb.insertAsync(model);
-        const userRoleMapping = this.getUserRoleMapping(userId, model.userRoleId);
+    async saveUserAsync(user) {
+        const userId = await this.userDb.insertAsync(user);
+        const userRoleMapping = this.getUserRoleMapping(userId, user.userRoleId);
 
         await this.userRoleMappingDb.insertAsync(userRoleMapping);
+
+        if ((!user.accountStatus || user.accountStatus != AccountStatus.ACTIVE) && user.invitationStatus == InvitationStatus.INVITED) {
+            const registrationKey = await this.userRegistrationRepository.saveUserRegistrationAsync(userId, UserType.FACULTY, 24);
+            await this.emailSenderService.sendEmailAsync(user.email, "Invitation", Templates.INVITATION, { Name: user.firstName, InvitationLink: `http://localhost:3000/user-registration?registrationKey=${registrationKey}` })
+        }
+
         return userId;
     }
 
-    async updateUserAsync(id, model) {
-        this.emailSenderService.sendEmailAsync("pustam1000@gmail.com", "Invitation", null, "invitation");
+    async updateUserAsync(id, user) {
         let userRoleMappings = await this.userRoleMappingDb.fetchAsync({ "userId": { [Database.Operators.EQUALS]: id } });
         if (!userRoleMappings || !userRoleMappings.length) {
-            const userRoleMapping = this.getUserRoleMapping(id, model.userRoleId);
+            const userRoleMapping = this.getUserRoleMapping(id, user.userRoleId);
             await this.userRoleMappingDb.insertAsync(userRoleMapping);
         } else {
             userRoleMappings.forEach(roleMapping => {
-                roleMapping.userRoleId = model.userRoleId;
+                roleMapping.userRoleId = user.userRoleId;
             });
 
             await this.userRoleMappingDb.updateBulkAsync(userRoleMappings);
         }
 
-        return await this.userDb.updateAsync(id, model);
+        if ((!user.accountStatus || user.accountStatus != AccountStatus.ACTIVE) && user.invitationStatus == InvitationStatus.INVITED) {
+            const registrationKey = await this.userRegistrationRepository.updateUserRegistrationAsync(id, UserType.FACULTY, 24);
+            await this.emailSenderService.sendEmailAsync(user.email, "Invitation", Templates.INVITATION, { Name: user.firstName, InvitationLink: `http://localhost:3000/user-registration?registrationKey=${registrationKey}` })
+        }
+
+        return await this.userDb.updateAsync(id, user);
     }
 
     async deleteUserAsync(id) {

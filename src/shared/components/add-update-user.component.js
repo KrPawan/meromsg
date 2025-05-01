@@ -16,7 +16,11 @@ export default function AddOrUpdateUserComponent({ closeModal, selectedUser, fet
     }, []);
 
     const handleInputChange = (e) => {
-        const { id, value } = e.target;
+        let { id, value } = e.target;
+        if (id == 'invitationStatus') {
+            value = value == 'on' ? 1 : 0;
+        }
+
         setUserDetails((prev) => ({
             ...prev,
             [id]: value
@@ -146,6 +150,14 @@ export default function AddOrUpdateUserComponent({ closeModal, selectedUser, fet
                                     <option value="" disabled>Select user role</option>
                                     {allUserRoles.map(role => <option key={role.id} value={role.id}>{role.name}</option>)}
                                 </select>
+                            </div>
+                            <div className="flex items-end mb-2">
+                                <div class="flex items-center">
+                                    <input id="invitationStatus" type="checkbox"
+                                        className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded-sm focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                        onChange={handleInputChange} />
+                                    <label for="invitationStatus" className="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">Send invitation</label>
+                                </div>
                             </div>
                         </div>
                         <button type="button" onClick={saveOrUpdateUser}

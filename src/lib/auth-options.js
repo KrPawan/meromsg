@@ -1,5 +1,5 @@
 import CredentialsProvider from "next-auth/providers/credentials";
-import { OAuthUserRepository, UserRoleRepository } from "../../server/repository";
+import { OAuthUserRepository, UserRepository, UserRoleRepository } from "../../server/repository";
 
 export const authOptions = {
     // Configure one or more authentication providers`
@@ -24,23 +24,27 @@ export const authOptions = {
                 // e.g. return { id: 1, name: 'J Smith', email: 'jsmith@example.com' }
                 // You can also use the `req` object to obtain additional parameters
                 // (i.e., the request IP address)
-                const oAuthUser = await OAuthUserRepository.getOAuthUserByEmail(credentials.email);
+                const oAuthUserRepository = new OAuthUserRepository();
+                const oAuthUser = await oAuthUserRepository.getOAuthUserByEmailAsync(credentials.email);
                 if (!oAuthUser || oAuthUser.length != 1) throw new Error('Invalid user');
                 if (oAuthUser[0].hashedPassword != credentials.password) throw new Error("Incorrect username or password");
 
                 let user = null;
+                let userRole = null;
                 if (oAuthUser[0].userId) {
                     const userRoleRepository = new UserRoleRepository();
-                    user = await userRoleRepository.getUserRoleMappingAsync(oAuthUser[0].userId);
+                    userRole = await userRoleRepository.getUserRoleMappingAsync(oAuthUser[0].userId);
+                    const userRepository = new UserRepository();
+                    user = await userRepository.getUserAsync(oAuthUser[0].userId);
                 }
 
                 return {
                     id: oAuthUser[0].userId,
-                    name: oAuthUser[0].name,
+                    name: user.firstName + ' ' + user.lastName,
                     email: oAuthUser[0].email,
                     phone: oAuthUser[0].phoneNumber,
                     tenantId: oAuthUser[0].tenantId,
-                    permissions: user?.permissions ? JSON.parse(user?.permissions) : []
+                    permissions: userRole?.permissions ? JSON.parse(userRole?.permissions) : []
                 };
             }
         })

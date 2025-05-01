@@ -2,5 +2,6 @@ export { default as ClassService } from "./class.service";
 export { default as FileUploadService } from "./file-upload.service";
 export { default as StudentService } from "./student.service";
 export { default as TimeTableService } from "./time-table.service";
+export { default as UserRegistrationService } from "./user-registration.service";
 export { default as UserRoleService } from "./user-role.service";
 export { default as UserService } from "./user.service";

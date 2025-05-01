@@ -1,14 +1,18 @@
 import Database from "../db-config/database";
 import { OAuthUser } from "../models/oauth-user.model";
 
-class OAuthUserRepository {
+export default class OAuthUserRepository {
 
     constructor(user) {
         this.oAuthDb = new Database("OAuthUser", OAuthUser, user);
     }
 
-    async getOAuthUserByEmail(email) {
-        return this.oAuthDb.fetchAsync({ "email": { [Database.Operators.EQUALS]: email } }, ["tenantId", "userId", "name", "email", "hashedPassword", "phoneNumber", "userType", "status"]);
+    async getOAuthUserByEmailAsync(email) {
+        return await this.oAuthDb.fetchAsync({ "email": { [Database.Operators.EQUALS]: email } }, ["tenantId", "userId", "email", "hashedPassword", "phoneNumber", "userType", "status"]);
+    }
+
+    async getOAuthUserByUserIdAsync(userId) {
+        return await this.oAuthDb.singleOrDefault({ "userId": { [Database.Operators.EQUALS]: userId } });
     }
 
     async getOAuthUserAsync(id) {
@@ -19,18 +23,15 @@ class OAuthUserRepository {
         return await this.oAuthDb.fetchAsync();
     }
 
-    async saveOAuthUserAsync(model) {
-        return await this.oAuthDb.insertAsync(model);
+    async saveOAuthUserAsync(oauthUser) {
+        return await this.oAuthDb.insertAsync(oauthUser);
     }
 
-    async updateOAuthUserAsync(id, model) {
-        return await this.oAuthDb.updateAsync(id, model);
+    async updateOAuthUserAsync(id, oauthUser) {
+        return await this.oAuthDb.updateAsync(id, oauthUser);
     }
 
     async deleteOAuthUserAsync(id) {
         return await this.oAuthDb.deleteAsync(id);
     }
 }
-
-const userRepositoryInstance = new OAuthUserRepository();
-export default userRepositoryInstance;
