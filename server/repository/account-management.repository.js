@@ -62,7 +62,13 @@ export default class AccountManagementRepository {
 
             if (user) {
                 const identifier = await this.accountVerificationRepository.updateAccountVerificationRequestAsync(user.id, UserType.FACULTY, 24, AccountVerificationActionType.RESETPASSWORD, oauthUser.tenantId);
-                await this.emailSenderService.sendEmailAsync(user.email, "Reset Password", Templates.FORGOTPASSWORD, { Name: user.firstName, ResetLink: `http://localhost:3000/reset-password?registrationKey=${identifier}` })
+                const replacableTokens = {
+                    RecipientName: user.firstName,
+                    ResetPassordLink: `${process.env.PORTAL_URL}/reset-password?registrationKey=${identifier}`,
+                    OrgShortName: "G.F.S.",
+                    CurrentYear: 2025,
+                }
+                await this.emailSenderService.sendEmailAsync(user.email, "Reset Password", Templates.FORGOTPASSWORD, replacableTokens)
                 return true;
             } else {
                 throw new Error("User does not exist");

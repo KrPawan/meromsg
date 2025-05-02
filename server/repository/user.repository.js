@@ -30,7 +30,13 @@ export default class UserRepository {
 
         if ((!user.accountStatus || user.accountStatus != AccountStatus.ACTIVE) && user.invitationStatus == InvitationStatus.INVITED) {
             const identifier = await this.userRegistrationRepository.saveAccountVerificationRequestAsync(userId, UserType.FACULTY, 24, AccountVerificationActionType.INVITATION);
-            await this.emailSenderService.sendEmailAsync(user.email, "Invitation", Templates.INVITATION, { Name: user.firstName, InvitationLink: `http://localhost:3000/user-registration?registrationKey=${identifier}` })
+            const replacableTokens = {
+                RecipientName: user.firstName,
+                RegistrationLink: `${process.env.PORTAL_URL}/user-registration?registrationKey=${identifier}`,
+                OrgShortName: "G.F.S.",
+                CurrentYear: 2025,
+            }
+            await this.emailSenderService.sendEmailAsync(user.email, "Invitation", Templates.INVITATION, replacableTokens)
         }
 
         return userId;
@@ -51,7 +57,13 @@ export default class UserRepository {
 
         if ((!user.accountStatus || user.accountStatus != AccountStatus.ACTIVE) && user.invitationStatus == InvitationStatus.INVITED) {
             const identifier = await this.userRegistrationRepository.updateAccountVerificationRequestAsync(id, UserType.FACULTY, 24, AccountVerificationActionType.INVITATION);
-            await this.emailSenderService.sendEmailAsync(user.email, "Invitation", Templates.INVITATION, { Name: user.firstName, InvitationLink: `http://localhost:3000/user-registration?registrationKey=${identifier}` })
+            const replacableTokens = {
+                RecipientName: user.firstName,
+                RegistrationLink: `${process.env.PORTAL_URL}/user-registration?registrationKey=${identifier}`,
+                OrgShortName: "G.F.S.",
+                CurrentYear: 2025,
+            }
+            await this.emailSenderService.sendEmailAsync(user.email, "Invitation", Templates.INVITATION, replacableTokens)
         }
 
         return await this.userDb.updateAsync(id, user);

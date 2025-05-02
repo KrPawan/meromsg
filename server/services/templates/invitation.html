@@ -2,19 +2,25 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>You're Invited!</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Portal Access Invitation</title>
 </head>
-<body style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px;">
-    <table style="max-width: 600px; margin: auto; background-color: #ffffff; padding: 20px; border-radius: 8px;">
-        <tr>
-            <td style="text-align: center;">
-                <h2>You're Invited!</h2>
-                <p style="font-size: 16px;">Hello {{Name}},</p>
-                <p style="font-size: 16px;">You are invited to join our platform. Click the button below to accept your invitation:</p>
-                <a href="{{InvitationLink}}" style="display: inline-block; margin-top: 20px; padding: 10px 20px; color: white; background-color: #007bff; text-decoration: none; border-radius: 4px;">Accept Invitation</a>
-                <p style="font-size: 14px; color: #666; margin-top: 30px;">If you didn't expect this email, you can safely ignore it.</p>
-            </td>
-        </tr>
-    </table>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; background-color: #f4f4f4; padding: 20px;">
+    <div style="max-width: 500px; margin: 0 auto; background: #ffffff; padding: 40px; border-radius: 10px; box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);">
+        <p>Dear <strong>{{RecipientName}}</strong>,</p>
+        <p>We are excited to invite you to access our <strong>Nidhi school management system</strong>. This platform allows you to access and manage the students in your school.</p>
+        <p>To get started, please click the button below to set up your account:</p>
+        <p style="text-align: center;">
+            <a href="{{RegistrationLink}}" style="display: inline-block; padding: 8px 18px; margin: 15px 0; color: #ffffff; background: #0073e6; text-decoration: none; border-radius: 8px; font-weight: bold;">Access Portal</a>
+        </p>
+        <p>We look forward to having you onboard.</p>
+        <p style="margin-bottom: 0px;">Best regards,</p>
+        <p style="margin-top: 0px;">
+            <strong>{{OrgShortName}}</strong><br>
+        </p>
+        <div style="margin-top: 50px; font-size: 12px; color: #777; text-align: center;">
+            <p>&copy; {{CurrentYear}} Nidhi Labs. All rights reserved.</p>
+        </div>
+    </div>
 </body>
 </html>
