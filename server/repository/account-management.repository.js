@@ -2,6 +2,7 @@ import { AccountStatus, AccountVerificationActionType, OAuthUserStatus, UserType
 import { EmailSenderService, Templates } from "../services";
 import AccountVerificationRepository from "./account-verification.repository";
 import OAuthUserRepository from "./oauth-user.repository";
+import OrgRepository from "./org.repository";
 import UserRepository from "./user.repository";
 
 export default class AccountManagementRepository {
@@ -11,6 +12,7 @@ export default class AccountManagementRepository {
         this.userRepository = new UserRepository(user);
         this.oauthUserRepository = new OAuthUserRepository(user);
         this.emailSenderService = new EmailSenderService();
+        this.orgRepository = new OrgRepository();
     }
 
     async createUserAccountAsync(accountVerificationRequest) {
@@ -55,6 +57,11 @@ export default class AccountManagementRepository {
     async sendResetPasswordLinkAsync(email) {
         let oauthUser = await this.oauthUserRepository.getOAuthUserByEmailAsync(email);
         if (oauthUser) {
+            const org = await this.orgRepository.getOrgAsync(oauthUser.tenantId);
+            if (!org) {
+                throw new Error("You are not registered in any organization");
+            }
+
             let user = null;
             if (oauthUser.userType == UserType.FACULTY) {
                 user = await this.userRepository.getUserAsync(oauthUser.userId);
@@ -65,8 +72,7 @@ export default class AccountManagementRepository {
                 const replacableTokens = {
                     RecipientName: user.firstName,
                     ResetPassordLink: `${process.env.PORTAL_URL}/reset-password?registrationKey=${identifier}`,
-                    OrgShortName: "G.F.S.",
-                    CurrentYear: 2025,
+                    OrgShortName: org.shortName,
                 }
                 await this.emailSenderService.sendEmailAsync(user.email, "Reset Password", Templates.FORGOTPASSWORD, replacableTokens)
                 return true;

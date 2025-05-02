@@ -10,7 +10,7 @@ export default class UserRepository {
     constructor(user) {
         this.userDb = new Database("User", User, user);
         this.userRoleMappingDb = new Database("UserRoleMapping", UserRoleMapping, user);
-        this.emailSenderService = new EmailSenderService();
+        this.emailSenderService = new EmailSenderService(user);
         this.userRegistrationRepository = new AccountVerificationRepository(user);
     }
 
@@ -33,8 +33,6 @@ export default class UserRepository {
             const replacableTokens = {
                 RecipientName: user.firstName,
                 RegistrationLink: `${process.env.PORTAL_URL}/user-registration?registrationKey=${identifier}`,
-                OrgShortName: "G.F.S.",
-                CurrentYear: 2025,
             }
             await this.emailSenderService.sendEmailAsync(user.email, "Invitation", Templates.INVITATION, replacableTokens)
         }
@@ -60,8 +58,6 @@ export default class UserRepository {
             const replacableTokens = {
                 RecipientName: user.firstName,
                 RegistrationLink: `${process.env.PORTAL_URL}/user-registration?registrationKey=${identifier}`,
-                OrgShortName: "G.F.S.",
-                CurrentYear: 2025,
             }
             await this.emailSenderService.sendEmailAsync(user.email, "Invitation", Templates.INVITATION, replacableTokens)
         }

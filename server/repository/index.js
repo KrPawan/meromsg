@@ -3,6 +3,7 @@ export { default as AccountVerificationRepository } from "./account-verification
 export { default as ClassRepository } from "./class.repository";
 export { default as ExcelImportExtension } from "./extensions/excel.extension";
 export { default as OAuthUserRepository } from "./oauth-user.repository";
+export { default as OrgRepository } from "./org.repository";
 export { default as SectionRepository } from "./section.repository";
 export { default as StudentRepository } from "./student.repository";
 export { default as SubjectRepository } from "./subject.repository";

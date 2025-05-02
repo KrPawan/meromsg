@@ -1,5 +1,5 @@
 import CredentialsProvider from "next-auth/providers/credentials";
-import { OAuthUserRepository, UserRepository, UserRoleRepository } from "../../server/repository";
+import { OAuthUserRepository, OrgRepository, UserRepository, UserRoleRepository } from "../../server/repository";
 
 export const authOptions = {
     // Configure one or more authentication providers`
@@ -31,11 +31,14 @@ export const authOptions = {
 
                 let user = null;
                 let userRole = null;
+                let org = null;
                 if (oAuthUser.userId) {
                     const userRoleRepository = new UserRoleRepository();
                     userRole = await userRoleRepository.getUserRoleMappingAsync(oAuthUser.userId);
                     const userRepository = new UserRepository();
                     user = await userRepository.getUserAsync(oAuthUser.userId);
+                    const orgRepository = new OrgRepository();
+                    org = await orgRepository.getOrgAsync(oAuthUser.tenantId);
                 }
 
                 return {
@@ -44,6 +47,9 @@ export const authOptions = {
                     email: oAuthUser.email,
                     phone: oAuthUser.phoneNumber,
                     tenantId: oAuthUser.tenantId,
+                    orgId: org.id,
+                    orgFullName: org.fullName,
+                    orgShortName: org.shortName,
                     permissions: userRole?.permissions ? JSON.parse(userRole?.permissions) : []
                 };
             }
@@ -73,6 +79,9 @@ export const authOptions = {
                 session.user.email = token.email;
                 session.user.phone = token.phone;
                 session.user.permissions = token.permissions;
+                session.user.orgId = token.orgId;
+                session.user.orgFullName = token.orgFullName;
+                session.user.orgShortName = token.orgShortName;
             }
 
             return session
@@ -86,6 +95,9 @@ export const authOptions = {
                 token.phone = user.phone;
                 token.tenantId = user.tenantId;
                 token.permissions = user.permissions;
+                token.orgId = user.orgId;
+                token.orgFullName = user.orgFullName;
+                token.orgShortName = user.orgShortName;
             }
 
             return token

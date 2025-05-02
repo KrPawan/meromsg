@@ -1,3 +1,19 @@
+CREATE TABLE Org (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    fullName VARCHAR(100) NOT NULL,
+    shortName VARCHAR(50) NOT NULL,
+    establishedOn VARCHAR(50) NOT NULL,
+    registrationNumber VARCHAR(50) NULL,
+    contactNumber VARCHAR(50) NOT NULL,
+    fullAddress VARCHAR(200) NOT NULL,
+    createdBy INT NOT NULL DEFAULT(0),
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL DEFAULT(0),
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
+
+
 CREATE TABLE OAuthUser (
     id INT(11) AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
@@ -147,6 +163,13 @@ START TRANSACTION;
         SET @newTenantId = UUID();
         SET @email = 'admin@gmail.com';
         SET @password = 'admin';
+
+        INSERT INTO Org (
+            tenantId, fullName, shortName, establishedOn, registrationNumber, contactNumber, fullAddress, createdBy, createdOn, updatedBy, updatedOn
+        )
+        VALUES (
+            @newTenantId, 'Nidhi Tech Labs', 'N.T.L', '01-01-1990', '98765678', '0987654321', 'Birgunj, Nepal', '0', NOW(), '0', NOW()
+        );
 
         -- Insert into User table
         INSERT INTO User (

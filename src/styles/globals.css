@@ -28,3 +28,8 @@ main {
 .fill-primary-600 {
     fill: #7c3aed;
 }
+
+input::placeholder{
+    color: #808080;
+    opacity: 0.5;
+}

@@ -2,8 +2,18 @@ import { error } from "console";
 import nodemailer from "nodemailer";
 const fs = require('fs');
 export default class EmailSenderService {
+
+    constructor(user) {
+        this.user = user;
+    }
+
     async sendEmailAsync(to, subject, templateName, replacableTokens = {}) {
         if (!templateName) return new error('Template name can not be null');
+
+        replacableTokens.CurrentYear = (new Date()).getFullYear();
+        if (this.user) {
+            replacableTokens.OrgShortName = this.user.shortName;
+        }
 
         let message = fs.readFileSync(templateName, 'utf8');
         if (Object.keys(replacableTokens).length) {
