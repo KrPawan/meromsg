@@ -1,6 +1,7 @@
+import { AccountVerificationService } from "@/services";
+import { useLoader } from "@/shared/contexts";
 import { useRouter } from "next/router";
 import { useState } from "react";
-import { AccountVerificationService } from "../../services";
 
 export default function ForgotPasswordComponent() {
 
@@ -9,14 +10,18 @@ export default function ForgotPasswordComponent() {
     const [email, setEmail] = useState("");
     const [errors, setErrors] = useState({});
     const [isRequestCompleted, setIsRequestCompleted] = useState(false);
+    const { showLoader, hideLoader } = useLoader();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!email) return;
 
+        showLoader();
+
         AccountVerificationService.sendResetPasswordLinkAsync(email).then(data => {
             if (data && !data.error) {
                 setIsRequestCompleted(true);
+                hideLoader();
             } else {
                 setErrors((prev) => ({ ...prev, invalidCredentials: data.error }))
             }

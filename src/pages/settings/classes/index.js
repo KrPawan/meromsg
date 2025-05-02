@@ -2,9 +2,8 @@ import { ClassService } from "@/services";
 import { AddOrUpdateClassComponent, AddOrUpdateStudentComponent, DeleteConfirmationComponent, NoResultFound } from "@/shared/components";
 import { useToaster } from "@/shared/contexts";
 import { Modal } from "flowbite";
-import { useEffect, useRef, useState } from "react";
-import { Constants } from "../../../shared/models";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 
 export default function ClassesComponent() {
 

@@ -1,6 +1,7 @@
+import { AccountVerificationService } from "@/services";
+import { useLoader } from "@/shared/contexts";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
-import { AccountVerificationService } from "../../services";
 
 export default function ResetPasswordComponent() {
 
@@ -10,9 +11,11 @@ export default function ResetPasswordComponent() {
     const [userCredentials, setUserCredentials] = useState({ password: "", confirmPassword: "" });
     const [errors, setErrors] = useState({});
     const [isRequestCompleted, setIsRequestCompleted] = useState(false);
+    const { showLoader, hideLoader } = useLoader();
 
     const validateUserRegistrationLink = async () => {
         AccountVerificationService.doesResetPasswordRequestExistAsync(registrationKey).then(data => {
+            hideLoader();
             if (!data) {
                 router.push("/link-expired");
             }
@@ -20,6 +23,7 @@ export default function ResetPasswordComponent() {
     }
 
     useEffect(() => {
+        showLoader();
         if (registrationKey) {
             setUserCredentials((prev) => ({ ...prev, identifier: registrationKey }))
             validateUserRegistrationLink();
@@ -57,7 +61,9 @@ export default function ResetPasswordComponent() {
         e.preventDefault();
         if (!isFormValid()) return;
 
+        showLoader();
         AccountVerificationService.resetPasswordAsync(userCredentials).then(data => {
+            hideLoader();
             if (data && !data.error) {
                 setIsRequestCompleted(true);
             } else {

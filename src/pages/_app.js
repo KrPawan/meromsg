@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { LayoutComponent } from "../shared/layouts";
 
 import { FlowbiteScript } from "@/lib";
-import { RoleGuardProvider, ToasterProvider } from "@/shared/contexts";
+import { LoaderProvider, RoleGuardProvider, ToasterProvider } from "@/shared/contexts";
 import Script from "next/script";
 
 export default function App({ Component, pageProps }) {
@@ -16,21 +16,23 @@ export default function App({ Component, pageProps }) {
         <>
             <Script src="/scripts/script.js" />
             <FlowbiteScript />
-            <SessionProvider>
-                <ToasterProvider>
-                    <RoleGuardProvider>
-                        <Auth setIsLoggedIn={setIsLoggedIn}>
-                            {isLoggedIn ? (
-                                <LayoutComponent>
+            <LoaderProvider>
+                <SessionProvider>
+                    <ToasterProvider>
+                        <RoleGuardProvider>
+                            <Auth setIsLoggedIn={setIsLoggedIn}>
+                                {isLoggedIn ? (
+                                    <LayoutComponent>
+                                        <Component {...pageProps} />
+                                    </LayoutComponent>
+                                ) : (
                                     <Component {...pageProps} />
-                                </LayoutComponent>
-                            ) : (
-                                <Component {...pageProps} />
-                            )}
-                        </Auth>
-                    </RoleGuardProvider>
-                </ToasterProvider>
-            </SessionProvider>
+                                )}
+                            </Auth>
+                        </RoleGuardProvider>
+                    </ToasterProvider>
+                </SessionProvider>
+            </LoaderProvider>
         </>
     );
 }
