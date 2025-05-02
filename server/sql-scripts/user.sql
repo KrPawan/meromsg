@@ -21,15 +21,14 @@ CREATE TABLE User (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE UserRegistration (
+CREATE TABLE AccountVerificationRequest (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    tenantId VARCHAR(64) NOT NULL,
+    tenantId VARCHAR(64) NULL,
     userId INT NOT NULL,
-    registrationKey VARCHAR(64) NOT NULL DEFAULT(UUID()),
+    identifier VARCHAR(64) NOT NULL DEFAULT(UUID()),
     userType SMALLINT NOT NULL,
+    actionType SMALLINT NOT NULL,
     expiresIn VARCHAR(20) NULL DEFAULT(24),
-    createdBy INT NOT NULL,
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL,
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    createdBy INT NULL,
+    createdOn DATETIME NOT NULL DEFAULT(NOW())
 );

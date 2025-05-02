@@ -51,9 +51,13 @@ export default function SignInComponent() {
                     <div className="w-full rounded-lg dark:border md:mt-0 sm:max-w-md xl:p-0 dark:bg-gray-800 dark:border-gray-700">
                         <div className="p-6 sm:p-8">
                             <div className="mb-8">
-                                <h1 className="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white text-center mb-2">
-                                    SMS
-                                </h1>
+                                <div className="flex items-center justify-center">
+                                    <img src="/images/logo.png" alt="" width="200" />
+                                </div>
+
+                                {/*<h1 className="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white text-center mb-2">*/}
+                                {/*    SMS*/}
+                                {/*</h1>*/}
                                 <div className="text-xs text-center">Powered by <strong className="text-primary-700 text-sm">Nidhi Labs</strong></div>
                             </div>
                             <form className="space-y-4 md:space-y-6">

@@ -32,17 +32,16 @@ CREATE TABLE User (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE UserRegistration (
+CREATE TABLE AccountVerificationRequest (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    tenantId VARCHAR(64) NOT NULL,
+    tenantId VARCHAR(64) NULL,
     userId INT NOT NULL,
-    registrationKey VARCHAR(64) NULL,
+    identifier VARCHAR(64) NOT NULL DEFAULT(UUID()),
     userType SMALLINT NOT NULL,
-    expiresIn VARCHAR(20) NULL,
-    createdBy INT NOT NULL,
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL,
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    actionType SMALLINT NOT NULL,
+    expiresIn VARCHAR(20) NULL DEFAULT(24),
+    createdBy INT NULL,
+    createdOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
 CREATE TABLE UserRole (

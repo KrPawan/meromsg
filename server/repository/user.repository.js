@@ -1,9 +1,9 @@
 import Database from "../db-config/database";
-import { AccountStatus, InvitationStatus, UserType } from "../models/constants.model";
+import { AccountStatus, AccountVerificationActionType, InvitationStatus, UserType } from "../models/constants.model";
 import { UserRoleMapping } from "../models/user-roles.model";
 import { User } from "../models/user.model";
 import { EmailSenderService, Templates } from "../services";
-import UserRegistrationRepository from "./user-registration.repository";
+import AccountVerificationRepository from "./account-verification.repository";
 
 export default class UserRepository {
 
@@ -11,7 +11,7 @@ export default class UserRepository {
         this.userDb = new Database("User", User, user);
         this.userRoleMappingDb = new Database("UserRoleMapping", UserRoleMapping, user);
         this.emailSenderService = new EmailSenderService();
-        this.userRegistrationRepository = new UserRegistrationRepository(user);
+        this.userRegistrationRepository = new AccountVerificationRepository(user);
     }
 
     async getUserAsync(id) {
@@ -29,8 +29,8 @@ export default class UserRepository {
         await this.userRoleMappingDb.insertAsync(userRoleMapping);
 
         if ((!user.accountStatus || user.accountStatus != AccountStatus.ACTIVE) && user.invitationStatus == InvitationStatus.INVITED) {
-            const registrationKey = await this.userRegistrationRepository.saveUserRegistrationAsync(userId, UserType.FACULTY, 24);
-            await this.emailSenderService.sendEmailAsync(user.email, "Invitation", Templates.INVITATION, { Name: user.firstName, InvitationLink: `http://localhost:3000/user-registration?registrationKey=${registrationKey}` })
+            const identifier = await this.userRegistrationRepository.saveAccountVerificationRequestAsync(userId, UserType.FACULTY, 24, AccountVerificationActionType.INVITATION);
+            await this.emailSenderService.sendEmailAsync(user.email, "Invitation", Templates.INVITATION, { Name: user.firstName, InvitationLink: `http://localhost:3000/user-registration?registrationKey=${identifier}` })
         }
 
         return userId;
@@ -50,8 +50,8 @@ export default class UserRepository {
         }
 
         if ((!user.accountStatus || user.accountStatus != AccountStatus.ACTIVE) && user.invitationStatus == InvitationStatus.INVITED) {
-            const registrationKey = await this.userRegistrationRepository.updateUserRegistrationAsync(id, UserType.FACULTY, 24);
-            await this.emailSenderService.sendEmailAsync(user.email, "Invitation", Templates.INVITATION, { Name: user.firstName, InvitationLink: `http://localhost:3000/user-registration?registrationKey=${registrationKey}` })
+            const identifier = await this.userRegistrationRepository.updateAccountVerificationRequestAsync(id, UserType.FACULTY, 24, AccountVerificationActionType.INVITATION);
+            await this.emailSenderService.sendEmailAsync(user.email, "Invitation", Templates.INVITATION, { Name: user.firstName, InvitationLink: `http://localhost:3000/user-registration?registrationKey=${identifier}` })
         }
 
         return await this.userDb.updateAsync(id, user);

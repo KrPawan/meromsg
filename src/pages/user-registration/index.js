@@ -1,7 +1,6 @@
-import { signIn } from "next-auth/react";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
-import { UserRegistrationService } from "../../services";
+import { AccountVerificationService } from "../../services";
 
 export default function UserRegistrationComponent() {
 
@@ -11,9 +10,9 @@ export default function UserRegistrationComponent() {
     const [userCredentials, setUserCredentials] = useState({ password: "", confirmPassword: "" });
     const [errors, setErrors] = useState({});
 
-    const getUserRegistration = async () => {
-        UserRegistrationService.getUserRegistrationAsync(registrationKey).then(userRegistration => {
-            if (!userRegistration) {
+    const validateUserRegistrationLink = async () => {
+        AccountVerificationService.doesUserRegistrationRequestExistAsync(registrationKey).then(data => {
+            if (!data) {
                 router.push("/link-expired");
             }
         })
@@ -21,8 +20,8 @@ export default function UserRegistrationComponent() {
 
     useEffect(() => {
         if (registrationKey) {
-            setUserCredentials((prev) => ({ ...prev, registrationKey: registrationKey }))
-            getUserRegistration();
+            setUserCredentials((prev) => ({ ...prev, identifier: registrationKey }))
+            validateUserRegistrationLink();
         }
     }, [registrationKey])
 
@@ -57,7 +56,7 @@ export default function UserRegistrationComponent() {
         e.preventDefault();
         if (!isFormValid()) return;
 
-        UserRegistrationService.saveUserAccountAsync(userCredentials).then(data => {
+        AccountVerificationService.saveUserAccountAsync(userCredentials).then(data => {
             if (data && !data.error) {
                 router.push("/sign-in");
             } else {
@@ -76,7 +75,10 @@ export default function UserRegistrationComponent() {
                     <div className="w-full rounded-lg dark:border md:mt-0 sm:max-w-md xl:p-0 dark:bg-gray-800 dark:border-gray-700">
                         <div className="p-6 sm:p-8">
                             <div className="mb-6">
-                                <h1 className="text-xl font-bold text-gray-900 md:text-2xl dark:text-white text-center mb-2">SMS</h1>
+                                <div className="flex items-center justify-center">
+                                    <img src="/images/logo.png" alt="" width="200" />
+                                </div>
+                                {/*<h1 className="text-xl font-bold text-gray-900 md:text-2xl dark:text-white text-center mb-2">SMS</h1>*/}
                                 <div className="text-xs text-center">Powered by <strong className="text-primary-700 text-sm">Nidhi Labs</strong></div>
                                 <p className="text-base font-bold text-primary-700 dark:text-white text-center mt-6">User registration</p>
                             </div>

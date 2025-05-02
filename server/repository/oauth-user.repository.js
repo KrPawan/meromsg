@@ -8,7 +8,7 @@ export default class OAuthUserRepository {
     }
 
     async getOAuthUserByEmailAsync(email) {
-        return await this.oAuthDb.fetchAsync({ "email": { [Database.Operators.EQUALS]: email } }, ["tenantId", "userId", "email", "hashedPassword", "phoneNumber", "userType", "status"]);
+        return await this.oAuthDb.singleOrDefault({ "email": { [Database.Operators.EQUALS]: email } }, ["tenantId", "userId", "email", "hashedPassword", "phoneNumber", "userType", "status"]);
     }
 
     async getOAuthUserByUserIdAsync(userId) {

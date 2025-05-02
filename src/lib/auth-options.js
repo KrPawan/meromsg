@@ -26,24 +26,24 @@ export const authOptions = {
                 // (i.e., the request IP address)
                 const oAuthUserRepository = new OAuthUserRepository();
                 const oAuthUser = await oAuthUserRepository.getOAuthUserByEmailAsync(credentials.email);
-                if (!oAuthUser || oAuthUser.length != 1) throw new Error('Invalid user');
-                if (oAuthUser[0].hashedPassword != credentials.password) throw new Error("Incorrect username or password");
+                if (!oAuthUser) throw new Error('Invalid user');
+                if (oAuthUser.hashedPassword != credentials.password) throw new Error("Incorrect username or password");
 
                 let user = null;
                 let userRole = null;
-                if (oAuthUser[0].userId) {
+                if (oAuthUser.userId) {
                     const userRoleRepository = new UserRoleRepository();
-                    userRole = await userRoleRepository.getUserRoleMappingAsync(oAuthUser[0].userId);
+                    userRole = await userRoleRepository.getUserRoleMappingAsync(oAuthUser.userId);
                     const userRepository = new UserRepository();
-                    user = await userRepository.getUserAsync(oAuthUser[0].userId);
+                    user = await userRepository.getUserAsync(oAuthUser.userId);
                 }
 
                 return {
-                    id: oAuthUser[0].userId,
+                    id: oAuthUser.userId,
                     name: user.firstName + ' ' + user.lastName,
-                    email: oAuthUser[0].email,
-                    phone: oAuthUser[0].phoneNumber,
-                    tenantId: oAuthUser[0].tenantId,
+                    email: oAuthUser.email,
+                    phone: oAuthUser.phoneNumber,
+                    tenantId: oAuthUser.tenantId,
                     permissions: userRole?.permissions ? JSON.parse(userRole?.permissions) : []
                 };
             }

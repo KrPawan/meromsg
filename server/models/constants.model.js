@@ -20,3 +20,9 @@ export class InvitationStatus {
     static NOTINVITED = 0;
     static INVITED = 1;
 }
+
+export class AccountVerificationActionType {
+    static NONE = 0;
+    static INVITATION = 0;
+    static RESETPASSWORD = 1;
+}

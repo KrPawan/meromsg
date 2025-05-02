@@ -3,7 +3,7 @@ export class User {
     static PrimaryKey = "id";
 }
 
-export class UserRegistration {
-    static Columns = ["id", "tenantId", "userId", "registrationKey", "userType", "expiresIn", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+export class AccountVerificationRequest {
+    static Columns = ["id", "tenantId", "userId", "identifier", "userType", "actionType", "expiresIn", "createdBy", "createdOn"];
     static PrimaryKey = "id";
 }
