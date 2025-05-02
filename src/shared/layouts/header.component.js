@@ -42,7 +42,7 @@ export default function HeaderComponent({ userName, email }) {
                     </button>
                     <a href="https://flowbite.com" className="flex items-center justify-between mr-4">
                         <img
-                            src="https://flowbite.s3.amazonaws.com/logo.svg"
+                            src="/images/logo.png"
                             className="mr-3 h-8"
                             alt="Flowbite Logo"
                         />

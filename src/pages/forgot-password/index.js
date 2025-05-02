@@ -8,6 +8,7 @@ export default function ForgotPasswordComponent() {
 
     const [email, setEmail] = useState("");
     const [errors, setErrors] = useState({});
+    const [isRequestCompleted, setIsRequestCompleted] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -15,12 +16,18 @@ export default function ForgotPasswordComponent() {
 
         AccountVerificationService.sendResetPasswordLinkAsync(email).then(data => {
             if (data && !data.error) {
-                router.push("/sign-in");
+                setIsRequestCompleted(true);
             } else {
                 setErrors((prev) => ({ ...prev, invalidCredentials: data.error }))
             }
         })
     };
+
+    const getMaskedEmail = () => {
+        const [userName, domain] = email.split('@');
+        const [domainName, extension] = domain.split('.');
+        return `${userName[0]}********@${domain[0]}****.${extension}`;
+    }
 
     return (
         <section className="bg-gray-50 dark:bg-gray-900 h-screen overflow-hidden">
@@ -29,16 +36,16 @@ export default function ForgotPasswordComponent() {
                     <img src="/images/singin-background.jpg" alt="" className="w-full h-full object-cover" />
                 </div>
                 <div className="md:w-1/2 xl:w-1/3 px-6 py-8">
-                    <div className="w-full rounded-lg dark:border md:mt-0 sm:max-w-md xl:p-0 dark:bg-gray-800 dark:border-gray-700">
-                        <div className="p-6 sm:p-8">
-                            <div className="mb-6">
-                                <div className="flex items-center justify-center">
-                                    <img src="/images/logo.png" alt="" width="200" />
-                                </div>
-                                {/*<h1 className="text-xl font-bold text-gray-900 md:text-2xl dark:text-white text-center mb-2">SMS</h1>*/}
-                                <div className="text-xs text-center">Powered by <strong className="text-primary-700 text-sm">Nidhi Labs</strong></div>
-                                <p className="text-base font-bold text-primary-700 dark:text-white text-center mt-6">Forgot password</p>
+                    <div className="p-6 sm:p-8">
+                        <div className={isRequestCompleted ? "mb-8" : "mb-6"}>
+                            <div className="flex items-center justify-center">
+                                <img src="/images/logo.png" alt="" width="200" />
                             </div>
+                            {/*<h1 className="text-xl font-bold text-gray-900 md:text-2xl dark:text-white text-center mb-2">SMS</h1>*/}
+                            <div className="text-xs text-center">Powered by <strong className="text-primary-700 text-sm">Nidhi Labs</strong></div>
+                            {!isRequestCompleted && <p className="text-base font-bold text-primary-700 dark:text-white text-center mt-6">Forgot password</p>}
+                        </div>
+                        {!isRequestCompleted &&
                             <form className="space-y-4 md:space-y-6">
                                 <div>
                                     <label htmlFor="email" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Your email</label>
@@ -50,7 +57,10 @@ export default function ForgotPasswordComponent() {
                                 <button type="submit" onClick={handleSubmit}
                                     className="w-full text-white bg-primary-600 hover:bg-primary-700 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">Continue</button>
                             </form>
-                        </div>
+                        }
+                        {isRequestCompleted &&
+                            <div className="text-base font-bold text-green-500 dark:text-white text-center mt-6">A reset password link has been sent to {getMaskedEmail()}</div>
+                        }
                     </div>
                 </div>
             </div>
