@@ -3,7 +3,7 @@ import { useRouter } from "next/router";
 import { HeaderComponent, SidebarComponent } from ".";
 
 export default function LayoutComponent({ children }) {
-    const { data, status } = useSession();
+    const { data, status } = useSession({ user: {}, org: {} });
     const router = useRouter();
 
     if (status === "loading") return <>Loading...</>;
@@ -15,7 +15,7 @@ export default function LayoutComponent({ children }) {
 
     return (
         <div className="antialiased bg-gray-50 dark:bg-gray-900 h-screen">
-            <HeaderComponent user={data?.user} />
+            <HeaderComponent user={data.user} org={data.org} />
             <SidebarComponent />
             <main className="md:ml-64 h-auto">
                 {children}

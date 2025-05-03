@@ -17,8 +17,11 @@ export default class AcademicDetailsRepository {
     }
 
     async saveAcademicDetailsAsync(academicDetails) {
-        academicDetails.weekends = JSON.stringify(academicDetails.weekends);
-        return await this.academicDetailsDb.insertAsync(academicDetails);
+        const academicDetailsModel = await this.academicDetailsDb.singleOrDefault();
+        if (!academicDetailsModel) {
+            academicDetails.weekends = JSON.stringify(academicDetails.weekends);
+            return await this.academicDetailsDb.insertAsync(academicDetails);
+        }
     }
 
     async updateAcademicDetailsAsync(id, academicDetails) {

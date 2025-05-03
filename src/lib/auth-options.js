@@ -30,15 +30,9 @@ export const authOptions = {
                 if (oAuthUser.hashedPassword != credentials.password) throw new Error("Incorrect username or password");
 
                 let user = null;
-                let userRole = null;
-                let org = null;
                 if (oAuthUser.userId) {
-                    const userRoleRepository = new UserRoleRepository();
-                    userRole = await userRoleRepository.getUserRoleMappingAsync(oAuthUser.userId);
                     const userRepository = new UserRepository();
-                    user = await userRepository.getUserAsync(oAuthUser.userId);
-                    const orgRepository = new OrgRepository();
-                    org = await orgRepository.getOrgAsync(oAuthUser.tenantId);
+                    user = await userRepository.getUserBasicViewAsync(oAuthUser.userId);
                 }
 
                 return {
@@ -47,10 +41,12 @@ export const authOptions = {
                     email: oAuthUser.email,
                     phone: oAuthUser.phoneNumber,
                     tenantId: oAuthUser.tenantId,
-                    orgId: org.id,
-                    orgFullName: org.fullName,
-                    orgShortName: org.shortName,
-                    permissions: userRole?.permissions ? JSON.parse(userRole?.permissions) : []
+                    orgId: user.orgId,
+                    orgFullName: user.orgFullName,
+                    orgShortName: user.orgShortName,
+                    permissions: JSON.parse(user.permissions),
+                    noOfPeriods: user.noOfPeriods,
+                    weekends: JSON.parse(user.weekends),
                 };
             }
         })
@@ -79,9 +75,13 @@ export const authOptions = {
                 session.user.email = token.email;
                 session.user.phone = token.phone;
                 session.user.permissions = token.permissions;
-                session.user.orgId = token.orgId;
-                session.user.orgFullName = token.orgFullName;
-                session.user.orgShortName = token.orgShortName;
+                session.org = {
+                    id: token.orgId,
+                    fullName: token.orgFullName,
+                    shortName: token.orgShortName,
+                    noOfPeriods: token.noOfPeriods,
+                    weekends: token.weekends
+                }
             }
 
             return session
@@ -98,6 +98,8 @@ export const authOptions = {
                 token.orgId = user.orgId;
                 token.orgFullName = user.orgFullName;
                 token.orgShortName = user.orgShortName;
+                token.noOfPeriods = user.noOfPeriods;
+                token.weekends = user.weekends;
             }
 
             return token

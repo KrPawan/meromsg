@@ -1,21 +1,27 @@
 import Database from "../db-config/database";
 import { AccountStatus, AccountVerificationActionType, InvitationStatus, UserType } from "../models/constants.model";
-import { UserRoleMapping } from "../models/user-roles.model";
+import { UserBasicView } from "../models/user-basic-view.model";
 import { User } from "../models/user.model";
 import { EmailSenderService, Templates } from "../services";
 import AccountVerificationRepository from "./account-verification.repository";
+import UserRoleMappingRepository from "./user-role-mapping.repository";
 
 export default class UserRepository {
 
     constructor(user) {
         this.userDb = new Database("User", User, user);
-        this.userRoleMappingDb = new Database("UserRoleMapping", UserRoleMapping, user);
+        this.userBasicViewDb = new Database("UserBasicView", UserBasicView, user);
         this.emailSenderService = new EmailSenderService(user);
-        this.userRegistrationRepository = new AccountVerificationRepository(user);
+        this.accountVerificationRepository = new AccountVerificationRepository(user);
+        this.userRoleMappingRepository = new UserRoleMappingRepository(user);
+    }
+
+    async getUserBasicViewAsync(userId) {
+        return await this.userBasicViewDb.singleOrDefault({ "userId": { [Database.Operators.EQUALS]: userId } });
     }
 
     async getUserAsync(id) {
-        return this.userDb.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } })
+        return await this.userDb.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } })
     }
 
     async getAllUsersAsync() {
@@ -24,12 +30,10 @@ export default class UserRepository {
 
     async saveUserAsync(user) {
         const userId = await this.userDb.insertAsync(user);
-        const userRoleMapping = this.getUserRoleMapping(userId, user.userRoleId);
-
-        await this.userRoleMappingDb.insertAsync(userRoleMapping);
+        await this.userRoleMappingRepository.saveUserRoleMappingsAsync(userId, user.userRoleId);
 
         if ((!user.accountStatus || user.accountStatus != AccountStatus.ACTIVE) && user.invitationStatus == InvitationStatus.INVITED) {
-            const identifier = await this.userRegistrationRepository.saveAccountVerificationRequestAsync(userId, UserType.FACULTY, 24, AccountVerificationActionType.INVITATION);
+            const identifier = await this.accountVerificationRepository.saveAccountVerificationRequestAsync(userId, UserType.FACULTY, 24, AccountVerificationActionType.INVITATION);
             const replacableTokens = {
                 RecipientName: user.firstName,
                 RegistrationLink: `${process.env.PORTAL_URL}/user-registration?registrationKey=${identifier}`,
@@ -41,20 +45,10 @@ export default class UserRepository {
     }
 
     async updateUserAsync(id, user) {
-        let userRoleMappings = await this.userRoleMappingDb.fetchAsync({ "userId": { [Database.Operators.EQUALS]: id } });
-        if (!userRoleMappings || !userRoleMappings.length) {
-            const userRoleMapping = this.getUserRoleMapping(id, user.userRoleId);
-            await this.userRoleMappingDb.insertAsync(userRoleMapping);
-        } else {
-            userRoleMappings.forEach(roleMapping => {
-                roleMapping.userRoleId = user.userRoleId;
-            });
-
-            await this.userRoleMappingDb.updateBulkAsync(userRoleMappings);
-        }
+        this.userRoleMappingRepository.updateUserRoleMappingAsync(id, user.userRoleId);
 
         if ((!user.accountStatus || user.accountStatus != AccountStatus.ACTIVE) && user.invitationStatus == InvitationStatus.INVITED) {
-            const identifier = await this.userRegistrationRepository.updateAccountVerificationRequestAsync(id, UserType.FACULTY, 24, AccountVerificationActionType.INVITATION);
+            const identifier = await this.accountVerificationRepository.updateAccountVerificationRequestAsync(id, UserType.FACULTY, 24, AccountVerificationActionType.INVITATION);
             const replacableTokens = {
                 RecipientName: user.firstName,
                 RegistrationLink: `${process.env.PORTAL_URL}/user-registration?registrationKey=${identifier}`,
@@ -67,12 +61,5 @@ export default class UserRepository {
 
     async deleteUserAsync(id) {
         return await this.userDb.deleteAsync(id);
-    }
-
-    getUserRoleMapping(userId, userRoleId) {
-        return {
-            userId: userId,
-            userRoleId: userRoleId
-        };
     }
 }

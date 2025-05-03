@@ -1,9 +1,9 @@
-import { useRouter } from "next/router";
-import { useEffect, useRef, useState } from "react";
 import { ClassService, TimeTableService } from "@/services";
-import { Constants } from "@/shared/models";
 import { AddOrUpdateClassComponent, ConfigureTimeTableComponent, TimeTableItemComponent } from "@/shared/components";
 import { TimeTableHelper } from "@/shared/extensions";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/router";
+import { useEffect, useRef, useState } from "react";
 
 export default function ClassDetailsComponent() {
 
@@ -15,6 +15,7 @@ export default function ClassDetailsComponent() {
     const [isDataLoading, setIsDataLoading] = useState(true);
     const [selectedClass, setSelectedClass] = useState(null);
     const [classTimeTables, setClassTimeTables] = useState([{ isTimeTableConfigured: false, sectionId: 0 }]);
+    const { data } = useSession();
 
     const getClassTimeTables = () => {
         setIsDataLoading(true);
@@ -22,10 +23,10 @@ export default function ClassDetailsComponent() {
             .then(([classData, timeTableData]) => {
                 let timeTables = [];
                 if (classData.sections.length == 0) {
-                    timeTables.push(TimeTableHelper.buildClassTimeTable(classData, null, timeTableData, [{ id: 1, name: "Pawan" }, { id: 2, name: "Purushotam" }, { id: 3, name: "Aarav" }], ["saturday", "sunday"]));
+                    timeTables.push(TimeTableHelper.buildClassTimeTable(classData, null, timeTableData, [{ id: 1, name: "Pawan" }, { id: 2, name: "Purushotam" }, { id: 3, name: "Aarav" }], data.org.weekends));
                 } else {
                     timeTables = classData.sections.map(section => {
-                        return TimeTableHelper.buildClassTimeTable(classData, section, timeTableData, [{ id: 1, name: "Pawan" }, { id: 2, name: "Purushotam" }, { id: 3, name: "Aarav" }], ["saturday", "sunday"]);
+                        return TimeTableHelper.buildClassTimeTable(classData, section, timeTableData, [{ id: 1, name: "Pawan" }, { id: 2, name: "Purushotam" }, { id: 3, name: "Aarav" }], data.org.weekends);
                     })
                 }
 

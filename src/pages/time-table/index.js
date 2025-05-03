@@ -1,8 +1,8 @@
 import { ClassService, TimeTableService } from "@/services";
 import { ConfigureTimeTableComponent, NoResultFound, TimeTableItemComponent, TimeTableItemShimmer } from "@/shared/components";
-import { Constants } from "@/shared/models";
-import { useEffect, useRef, useState } from "react";
 import { TimeTableHelper } from "@/shared/extensions";
+import { useSession } from "next-auth/react";
+import { useEffect, useRef, useState } from "react";
 
 export default function TimeTableComponent() {
 
@@ -12,17 +12,19 @@ export default function TimeTableComponent() {
     const [classWiseTimeTables, setClassWiseTimeTables] = useState(null);
     const [filteredClassWiseTimeTables, setfilteredClassWiseTimeTables] = useState(null);
     const [selectedClass, setSelectedClass] = useState(null);
+    const { data } = useSession();
 
     const getAllTimeTables = () => {
+        console.log(data)
         setIsDataLoading(true);
         Promise.all([ClassService.getAllClasses(), TimeTableService.getAllTimeTables()])
             .then(([classData, timeTableData]) => {
                 let classTimeTables = classData.map(cls => {
                     if (cls.sections == 0) {
-                        return [TimeTableHelper.buildClassTimeTable(cls, null, timeTableData, [{ id: 1, name: "Pawan" }, { id: 2, name: "Purushotam" }, { id: 3, name: "Aarav" }], ["saturday", "sunday"])]
+                        return [TimeTableHelper.buildClassTimeTable(cls, null, timeTableData, [{ id: 1, name: "Pawan" }, { id: 2, name: "Purushotam" }, { id: 3, name: "Aarav" }], data.org.weekends)]
                     } else {
                         return cls.sections.map(section => {
-                            return TimeTableHelper.buildClassTimeTable(cls, section, timeTableData, [{ id: 1, name: "Pawan" }, { id: 2, name: "Purushotam" }, { id: 3, name: "Aarav" }], ["saturday", "sunday"]);
+                            return TimeTableHelper.buildClassTimeTable(cls, section, timeTableData, [{ id: 1, name: "Pawan" }, { id: 2, name: "Purushotam" }, { id: 3, name: "Aarav" }], data.org.weekends);
                         })
                     }
                 });
