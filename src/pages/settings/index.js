@@ -5,7 +5,7 @@ export default function SettingsComponent({ children }) {
         <section className="bg-gray-50 p-4 py-8 antialiased dark:bg-gray-900 md:py-8">
             <div className="mx-auto max-w-screen-xl px-4 2xl:px-0">
                 <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                    <Link href="/settings/details" className="flex items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700 shadow-lg h-32">
+                    <Link href="/settings/org-details" className="flex items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700 shadow-lg h-32">
                         <div>
                             <div className="flex items-center justify-center">
                                 <svg className="w-11 h-11 text-gray-500 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
@@ -15,7 +15,7 @@ export default function SettingsComponent({ children }) {
                             <span className="text-sm font-medium text-gray-900 dark:text-white">Details</span>
                         </div>
                     </Link>
-                    <Link href="/settings/academics" className="flex items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700 shadow-lg h-32">
+                    <Link href="/settings/academic-details" className="flex items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700 shadow-lg h-32">
                         <div>
                             <div className="flex items-center justify-center">
                                 <svg className="w-11 h-11 text-gray-500 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">

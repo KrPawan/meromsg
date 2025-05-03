@@ -1,3 +1,4 @@
+export { default as AcademicDetailsRepository } from "./academic-details.repository";
 export { default as AccountManagementRepository } from "./account-management.repository";
 export { default as AccountVerificationRepository } from "./account-verification.repository";
 export { default as ClassRepository } from "./class.repository";
