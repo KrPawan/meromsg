@@ -1,5 +1,5 @@
-import { useRef } from "react"
-import { Constants } from "../models"
+import { useRef } from "react";
+import { Constants } from "../models";
 
 export default function TimeTableItemComponent({ selectedClass, openModal }) {
 
@@ -11,15 +11,36 @@ export default function TimeTableItemComponent({ selectedClass, openModal }) {
 
         const title = selectedClass.className + (selectedClass.sectionName ? ` (${selectedClass.sectionName})` : '');
 
-        printWindow.document.write(`<html><head><title>${title} time table</title></head><body>`);
-        printWindow.document.write(printContents);
-        printWindow.document.write('</body></html>');
+        printWindow.document.write(`
+            <html>
+                <head>
+                    <title>${title} Time Table</title>
+                    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+                    <style>
+                        /* Optional: page break rules, etc. */
+                        @page {
+                            size: landscape;
+                            margin: 1cm;
+                        }
+                        @media print {
+                            body {
+                                -webkit-print-color-adjust: exact;
+                                print-color-adjust: exact;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${printContents}
+                </body>
+            </html>
+        `);
 
         printWindow.document.close();
         printWindow.focus();
         printWindow.print();
         printWindow.close();
-    }
+    };
 
     return (
         <>
@@ -39,40 +60,42 @@ export default function TimeTableItemComponent({ selectedClass, openModal }) {
                         }
                     </div>
                     {selectedClass.isTimeTableConfigured &&
-                        <table ref={timeTableRef} className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-                            <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                                <tr>
-                                    <th scope="col" className="px-6 py-3">
+                        <div ref={timeTableRef}>
+                            <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+                                <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                    <tr>
+                                        <th scope="col" className="px-6 py-3">
 
-                                    </th>
-                                    {Constants.Periods.filter(p => p.id <= selectedClass.noOfPeriods).map(period => (
-                                        <th key={period.id} scope="col" className="px-6 py-3">
-                                            {period.name}
                                         </th>
-                                    ))}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {selectedClass.timeTables.map(day => (
-                                    <tr key={day.id} className="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200">
-                                        <th scope="row" className="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                                            {day.name}
-                                        </th>
-                                        {!day.isWeekend && day.periods.map(period => (
-                                            <td key={period.id} className="px-6 py-4">
-                                                <div>
-                                                    <p>{period.subjectName}</p>
-                                                    <span className="text-xs">({period.facultyName})</span>
-                                                </div>
-                                            </td>
+                                        {Constants.Periods.filter(p => p.id <= selectedClass.noOfPeriods).map(period => (
+                                            <th key={period.id} scope="col" className="px-6 py-3">
+                                                {period.name}
+                                            </th>
                                         ))}
-                                        {day.isWeekend &&
-                                            <td colSpan={day.periods.length} className="text-center bg-gray-100 dark:bg-gray-900">W e e k e n d</td>
-                                        }
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    {selectedClass.timeTables.map(day => (
+                                        <tr key={day.id} className="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200">
+                                            <th scope="row" className="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                                                {day.name}
+                                            </th>
+                                            {!day.isWeekend && day.periods.map(period => (
+                                                <td key={period.id} className="px-6 py-4">
+                                                    <div>
+                                                        <p>{period.subjectName}</p>
+                                                        <span className="text-xs">({period.facultyName})</span>
+                                                    </div>
+                                                </td>
+                                            ))}
+                                            {day.isWeekend &&
+                                                <td colSpan={day.periods.length} className="text-center bg-gray-100 dark:bg-gray-900">W e e k e n d</td>
+                                            }
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     }
                     {!selectedClass.isTimeTableConfigured &&
                         <div className="text-center flex items-center justify-center h-48">

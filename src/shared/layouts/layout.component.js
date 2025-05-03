@@ -15,7 +15,7 @@ export default function LayoutComponent({ children }) {
 
     return (
         <div className="antialiased bg-gray-50 dark:bg-gray-900 h-screen">
-            <HeaderComponent userName={data?.user.name} email={data?.user.email} />
+            <HeaderComponent user={data?.user} />
             <SidebarComponent />
             <main className="md:ml-64 h-auto">
                 {children}

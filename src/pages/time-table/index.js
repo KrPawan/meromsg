@@ -104,8 +104,8 @@ export default function TimeTableComponent() {
                     <div>
                         {isDataLoading && Array.from(Array(2).keys()).map(key => <TimeTableItemShimmer key={key} />)}
                         {!isDataLoading && filteredClassWiseTimeTables.length > 0 && filteredClassWiseTimeTables.map(cls =>
-                            <div className="mb-3">
-                                <TimeTableItemComponent key={`${cls.classId}${cls.sectionId}`} selectedClass={cls} openModal={openModal} />
+                            <div key={`${cls.classId}${cls.sectionId}`} className="mb-3">
+                                <TimeTableItemComponent selectedClass={cls} openModal={openModal} />
                             </div>
                         )}
                         {!isDataLoading && filteredClassWiseTimeTables.length == 0 && <NoResultFound />}
