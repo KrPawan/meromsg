@@ -15,7 +15,6 @@ export default function TimeTableComponent() {
     const { data } = useSession();
 
     const getAllTimeTables = () => {
-        console.log(data)
         setIsDataLoading(true);
         Promise.all([ClassService.getAllClasses(), TimeTableService.getAllTimeTables()])
             .then(([classData, timeTableData]) => {
@@ -59,13 +58,10 @@ export default function TimeTableComponent() {
             // backdropClasses: 'bg-gray-900/50 dark:bg-gray-900/80 fixed inset-0 z-40',
             onHide: () => {
                 modalRef.current = null;
-                console.log('modal is hidden');
             },
             onShow: () => {
-                console.log('modal is shown');
             },
             onToggle: () => {
-                console.log('modal has been toggled');
             }
         }
 

@@ -73,4 +73,12 @@ export default class Constants {
         { id: 'ELEVEN', name: 'Eleven' },
         { id: 'TWELVE', name: 'Twelve' },
     ];
+
+    static PayFequency = [
+        { id: 'daily', name: 'Daily' },
+        { id: 'monthly', name: 'Monthly' },
+        { id: 'quaterly', name: 'Quaterly' },
+        { id: 'halfyearly', name: 'Half yearly' },
+        { id: 'yearly', name: 'Yearly' },
+    ]
 }

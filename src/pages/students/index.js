@@ -1,8 +1,8 @@
 ﻿import { ClassService, StudentService } from "@/services";
-import { AddOrUpdateStudentComponent, StudentImportComponent } from "@/shared/components";
+import { AddOrUpdateStudentComponent, NoResultFound, StudentImportComponent } from "@/shared/components";
+import { useRoleGuard } from "@/shared/contexts";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useRoleGuard } from "@/shared/contexts";
 
 export default function StudentsComponent() {
     const modalRef = useRef();
@@ -15,7 +15,7 @@ export default function StudentsComponent() {
     const { hasPrivilege } = useRoleGuard();
 
     const fetchAllClasses = async () => {
-        const data = await ClassService.getAllClasses({ classid: selectedClassId });
+        const data = await ClassService.getAllClasses();
         setAllClasses(data);
     }
 
@@ -185,10 +185,10 @@ export default function StudentsComponent() {
                                 <tbody className={selectedClassId && isDataLoading ? "animate-pulse" : ""}>
                                     {selectedClassId && !isDataLoading && (filteredStudents.length > 0) && filteredStudents.map(student => <StudentRowItem key={student.id} id={student.id} student={student} />)}
                                     {selectedClassId && isDataLoading && Array.from(Array(20).keys()).map(key => <StudentRowItemShimmer key={key} />)}
-                                    {selectedClassId && !isDataLoading && (filteredStudents.length === 0) && <NoResultFound />}
                                     {!selectedClassId && <StartSearching />}
                                 </tbody>
                             </table>
+                            {selectedClassId && !isDataLoading && (filteredStudents.length === 0) && <NoResultFound />}
                         </div>
                     </div>
                 </div>
@@ -249,18 +249,6 @@ function StudentRowItemShimmer() {
             </td>
             <td className="px-4 py-3 h-8">
                 <div className="h-2 bg-gray-200 rounded-full dark:bg-gray-700 w-44"></div>
-            </td>
-        </tr>
-    );
-}
-
-function NoResultFound() {
-    return (
-        <tr className="border-b dark:border-gray-700">
-            <td colSpan="4" className="px-4 py-8">
-                <div className="text-center flex items-center justify-center">
-                    <p className="mb-4 text-3xl font-light text-gray-500 dark:text-gray-400">No Result Found</p>
-                </div>
             </td>
         </tr>
     );

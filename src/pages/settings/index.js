@@ -45,6 +45,26 @@ export default function SettingsComponent({ children }) {
                             <span className="text-sm font-medium text-gray-900 dark:text-white">User roles</span>
                         </div>
                     </Link>
+                    <Link href="/settings/fee-component" className="flex items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700 shadow-lg h-32">
+                        <div>
+                            <div className="flex items-center justify-center">
+                                <svg className="w-11 h-11 text-gray-500 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                    <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 8h6m-6 4h6m-6 4h6M6 3v18l2-2 2 2 2-2 2 2 2-2 2 2V3l-2 2-2-2-2 2-2-2-2 2-2-2Z" />
+                                </svg>
+                            </div>
+                            <span className="text-sm font-medium text-gray-900 dark:text-white">Fees components</span>
+                        </div>
+                    </Link>
+                    <Link href="/settings/fee-structure" className="flex items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700 shadow-lg h-32">
+                        <div>
+                            <div className="flex items-center justify-center">
+                                <svg className="w-11 h-11 text-gray-500 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                    <path stroke="currentColor" strokeLinecap="round" strokeWidth="2" d="M8 7V6a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-1M3 18v-7a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Zm8-3.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z" />
+                                </svg>
+                            </div>
+                            <span className="text-sm font-medium text-gray-900 dark:text-white">Fee structure</span>
+                        </div>
+                    </Link>
                 </div>
             </div>
         </section>

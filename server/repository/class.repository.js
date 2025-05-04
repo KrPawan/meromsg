@@ -18,6 +18,10 @@ export default class ClassRepository {
         return classModel;
     }
 
+    async getOnlyClassAsync(classId) {
+        return await this.classDb.singleOrDefault({ "id": { [Database.Operators.EQUALS]: classId } });
+    }
+
     async getAllClassesAsync() {
         const classes = await this.classDb.fetchAsync();
         const sections = await this.sectionRepository.getAllSectionsAsync();
@@ -29,6 +33,10 @@ export default class ClassRepository {
         });
 
         return classes;
+    }
+
+    async getOnlyClassesAsync() {
+        return await this.classDb.fetchAsync();
     }
 
     async saveClassAsync(model) {
@@ -50,6 +58,11 @@ export default class ClassRepository {
         classObj.regNoConfig = JSON.stringify(classObj.regNoConfig ?? { default: true, lastUsedRegNo: 0 });
         await this.sectionRepository.updateSectionsAsync(classId, classObj.sections);
         await this.subjectRepository.updateSubjectsAsync(classId, classObj.subjects);
+        return await this.classDb.updateAsync(classObj.id, classObj);
+    }
+
+    async updateOnlyClassAsync(classId, classObj) {
+        classObj.regNoConfig = JSON.stringify(classObj.regNoConfig ?? { default: true, lastUsedRegNo: 0 });
         return await this.classDb.updateAsync(classObj.id, classObj);
     }
 

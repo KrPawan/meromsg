@@ -14,6 +14,10 @@ class ClassService extends BaseService {
         return await this.getAsync(this.baseUrl);
     }
 
+    async getOnlyClasses() {
+        return await this.getAsync(this.baseUrl + `?onlyClass=true`);
+    }
+
     async saveClassAsync(model) {
         return await this.postAsync(this.baseUrl, model);
     }

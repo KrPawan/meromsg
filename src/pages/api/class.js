@@ -3,12 +3,14 @@ import { ClassRepository } from "../../../server/repository";
 
 const handler = async (req, res, token) => {
     const classRepository = new ClassRepository(token)
-    const { id } = req.query;
+    const { id, onlyClass } = req.query;
 
     switch (req.method) {
         case 'GET':
             if (id)
                 return await classRepository.getClassAsync(id);
+            else if (onlyClass)
+                return await classRepository.getOnlyClassesAsync();
             else
                 return await classRepository.getAllClassesAsync();
         case 'POST':

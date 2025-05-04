@@ -1,6 +1,7 @@
 export { default as AcademicDetailsService } from "./academic-details.service";
 export { default as AccountVerificationService } from "./account-verification.service";
 export { default as ClassService } from "./class.service";
+export { default as FeesService } from "./fees.service";
 export { default as FileUploadService } from "./file-upload.service";
 export { default as OrgService } from "./org.service";
 export { default as StudentService } from "./student.service";

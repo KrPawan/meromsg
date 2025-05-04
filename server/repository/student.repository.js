@@ -30,14 +30,14 @@ export default class StudentRepository {
     }
 
     async saveStudentAsync(model) {
-        const classModel = await this.classRepository.getClassAsync(model.classId);
+        const classModel = await this.classRepository.getOnlyClassAsync(model.classId);
         classModel.regNoConfig = JSON.parse(classModel.regNoConfig ?? "{}");
 
         model.regNo = classModel.regNoConfig && classModel.regNoConfig.LastUsedNumber ? classModel.regNoConfig.LastUsedNumber + 1 : 1;
         model.admissionNumber = (new Date()).getFullYear() + '' + model.regNo;
 
         classModel.regNoConfig.LastUsedNumber = model.regNo;
-        await this.classRepository.updateClassAsync(model.classId, classModel);
+        await this.classRepository.updateOnlyClassAsync(model.classId, classModel);
 
         return await this.studentDb.insertAsync(model);
     }
@@ -51,14 +51,14 @@ export default class StudentRepository {
     }
 
     async importStudentsAsync(classId, sectionId, headers, records) {
-        const classModel = await this.classRepository.getClassAsync(classId);
+        const classModel = await this.classRepository.getOnlyClassAsync(classId);
         classModel.regNoConfig = JSON.parse(classModel.regNoConfig ?? "{}");
 
         let lastUsedRegNo = classModel.regNoConfig && classModel.regNoConfig.LastUsedNumber ? classModel.regNoConfig.LastUsedNumber : 0;
 
         const students = this.getStudentsData(classId, sectionId, headers, records, lastUsedRegNo);
         classModel.regNoConfig.LastUsedNumber = lastUsedRegNo + records.length;
-        await this.classRepository.updateClassAsync(classId, classModel);
+        await this.classRepository.updateOnlyClassAsync(classId, classModel);
         return await this.studentDb.insertBulkAsync(students);
     }
 
