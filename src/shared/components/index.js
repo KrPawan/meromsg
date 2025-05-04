@@ -4,6 +4,7 @@ export { default as AddOrUpdateStudentComponent } from "./add-update-student.com
 export { default as AddOrUpdateUserComponent } from "./add-update-user.component";
 export { default as ConfigureTimeTableComponent } from "./configure-time-table.component";
 export { default as DeleteConfirmationComponent } from "./delete-confirmation.component";
+export { default as PayStudentFeeComponent } from "./fee-payment.component";
 export { default as FeeStructureItemComponent, FeeStructureItemShimmer } from "./fee-structure-item.component";
 export { default as FileUploadComponent } from "./file-upload.component";
 export { default as NoResultFound } from "./no-result-found.component";

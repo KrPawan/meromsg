@@ -80,5 +80,6 @@ export default class Constants {
         { id: 'quaterly', name: 'Quaterly' },
         { id: 'halfyearly', name: 'Half yearly' },
         { id: 'yearly', name: 'Yearly' },
+        { id: 'onetime', name: 'One time' },
     ]
 }

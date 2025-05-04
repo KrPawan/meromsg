@@ -20,7 +20,7 @@ export default function AddOrUpdateFeeStructureComponent({ feeComponents, closeM
     }, [selectedClass]);
 
     const addNewFeeComponent = () => {
-        setFeeStructures([...feeStructures, { classId: selectedClass.id, name: "", payFrequency: "monthly", defaultAmount: "" }])
+        setFeeStructures([...feeStructures, { classId: selectedClass.id, name: "", payFrequency: "monthly", amount: "" }])
     }
 
     const removeFeeComponent = (index) => {
@@ -33,7 +33,7 @@ export default function AddOrUpdateFeeStructureComponent({ feeComponents, closeM
     const selectFromFeeComponents = (e) => {
         const { value } = e.target;
         const component = feeComponents.find(fc => fc.id == value);
-        const newFeeStructures = [...feeStructures, { classId: selectedClass.id, feeComponentId: value, name: component.name, payFrequency: component.payFrequency, defaultAmount: component.defaultAmount }];
+        const newFeeStructures = [...feeStructures, { classId: selectedClass.id, feeComponentId: value, name: component.name, payFrequency: component.payFrequency, amount: component.amount }];
         setFeeStructures(newFeeStructures);
         setShowAddFeeComponent(false);
         setRemainingFeeComponents(feeComponents.filter(fc => !newFeeStructures.some(fs => fs.feeComponentId == fc.id)));
@@ -106,7 +106,7 @@ export default function AddOrUpdateFeeStructureComponent({ feeComponents, closeM
                                                 </select>
                                             </td>
                                             <td className="px-4 py-2">
-                                                <input type="text" name="defaultAmount" id="defaultAmount" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full text-xs dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="" required="" value={feeStructure.defaultAmount} onChange={(e) => handleInputChange(index, e)} />
+                                                <input type="text" name="amount" id="amount" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full text-xs dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="" required="" value={feeStructure.amount} onChange={(e) => handleInputChange(index, e)} />
                                             </td>
                                             <td className="px-4 py-2 flex items-center">
                                                 <span className="text-sm text-red-600 dark:hover:text-white ml-3">

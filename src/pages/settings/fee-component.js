@@ -149,7 +149,7 @@ function FeeComponentsRowItem({ index, component, openModal, setSelectedComponen
                 <td className="px-4 py-3">{index}</td>
                 <td className="px-4 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white">{component.name}</td>
                 <td className="px-4 py-3">{component.payFrequencyName}</td>
-                <td className="px-4 py-3">{component.defaultAmount || 'NA'}</td>
+                <td className="px-4 py-3">{component.amount || 'NA'}</td>
                 <td className="px-4 py-3 flex items-center">
                     <svg onClick={() => { openModal('addOrUpdateFeeComponentModal'); setSelectedComponent(component); }} className="w-6 h-6 text-gray-600 dark:text-white cursor-pointer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                         <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m14.304 4.844 2.852 2.852M7 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4.5m2.409-9.91a2.017 2.017 0 0 1 0 2.853l-6.844 6.844L8 14l.713-3.565 6.844-6.844a2.015 2.015 0 0 1 2.852 0Z" />
@@ -187,14 +187,14 @@ function FeeComponentsRowItemShimmer() {
 
 function AddOrUpdateFeeComponentsComponent({ closeModal, selectedComponent, fetchData, showToaster }) {
 
-    const [feeComponent, setFeeComponent] = useState({ name: "", payFrequency: "monthly", defaultAmount: "" });
+    const [feeComponent, setFeeComponent] = useState({ name: "", payFrequency: "monthly", amount: "" });
     const [errors, setErrors] = useState({});
 
     useEffect(() => {
         if (selectedComponent) {
             setFeeComponent(selectedComponent);
         } else {
-            setFeeComponent({ name: "", payFrequency: "monthly", defaultAmount: "" });
+            setFeeComponent({ name: "", payFrequency: "monthly", amount: "" });
         }
     }, [selectedComponent]);
 
@@ -263,8 +263,8 @@ function AddOrUpdateFeeComponentsComponent({ closeModal, selectedComponent, fetc
                                 {errors.payFrequency && <p className="text-red-500 text-xs">{errors.payFrequency}</p>}
                             </div>
                             <div>
-                                <label htmlFor="defaultAmount" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Default amount</label>
-                                <input type="text" name="defaultAmount" id="defaultAmount" value={feeComponent.defaultAmount}
+                                <label htmlFor="amount" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Default amount</label>
+                                <input type="text" name="amount" id="amount" value={feeComponent.amount}
                                     className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                     placeholder="1000" required=""
                                     onChange={handleInputChange} />

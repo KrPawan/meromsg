@@ -25,7 +25,7 @@ export default function FeeStructureItemComponent({ selectedClass, openModal }) 
                                         {fs.name}
                                     </th>
                                     <td className="px-6 py-4">{fs.payFrequencyName}</td>
-                                    <td className="px-6 py-4">{fs.defaultAmount}</td>
+                                    <td className="px-6 py-4">{fs.amount}</td>
                                 </tr>
                             ))}
                         </tbody>

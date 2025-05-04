@@ -1,7 +1,10 @@
-import { StudentService } from '@/services';
+import { FeesService, StudentService } from '@/services';
 import { AddOrUpdateStudentComponent } from '@/shared/components';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
+import { useToaster } from '../../shared/contexts';
+import { Constants } from '../../shared/models';
+import PayStudentFeeComponent from '../../shared/components/fee-payment.component';
 
 export default function StudentDetails() {
 
@@ -16,8 +19,9 @@ export default function StudentDetails() {
     };
 
     useEffect(() => {
-        fetchStudent();
-    }, []);
+        if (studentid)
+            fetchStudent();
+    }, [studentid]);
 
     const showModal = (id) => {
         const modalElement = document.querySelector(`#${id}`);
@@ -65,6 +69,7 @@ export default function StudentDetails() {
                 </div>
             </section>
             {currentStudent && <AddOrUpdateStudentComponent closeModal={closeModal} selectedStudent={currentStudent} />}
+            {currentStudent && <PayStudentFeeComponent classId={currentStudent.classId} studentId={studentid} closeModal={closeModal} />}
         </div>
     )
 }
@@ -73,7 +78,7 @@ function StudentProfile({ currentStudent, showModal }) {
     return (<>
         <div className="shrink-0 max-w-md lg:max-w-lg mx-auto">
             <div className="text-center text-gray-500 dark:text-gray-400">
-                <svg className="w-36 h-36 text-gray-400 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                <svg className="mx-auto w-36 h-36 text-gray-400 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
                     <path fillRule="evenodd" d="M12 20a7.966 7.966 0 0 1-5.002-1.756l.002.001v-.683c0-1.794 1.492-3.25 3.333-3.25h3.334c1.84 0 3.333 1.456 3.333 3.25v.683A7.966 7.966 0 0 1 12 20ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10c0 5.5-4.44 9.963-9.932 10h-.138C6.438 21.962 2 17.5 2 12Zm10-5c-1.84 0-3.333 1.455-3.333 3.25S10.159 13.5 12 13.5c1.84 0 3.333-1.455 3.333-3.25S13.841 7 12 7Z" clipRule="evenodd" />
                 </svg>
                 {/* <img className="mx-auto mb-4 w-36 h-36 rounded-full" src="https://flowbite.s3.amazonaws.com/blocks/marketing-ui/avatars/bonnie-green.png" alt="Bonnie Avatar" /> */}
@@ -93,13 +98,13 @@ function StudentProfile({ currentStudent, showModal }) {
                         </span>
                     </li>
                     <li>
-                        <a href="#" className="flex items-center p-2 text-base font-medium text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group">
+                        <span onClick={() => showModal("addOrUpdateFeeStructureModal")} className="flex items-center p-2 text-base font-medium text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group cursor-pointer">
                             {/* <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" /></svg> */}
                             <svg className="w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                                 <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 17.345a4.76 4.76 0 0 0 2.558 1.618c2.274.589 4.512-.446 4.999-2.31.487-1.866-1.273-3.9-3.546-4.49-2.273-.59-4.034-2.623-3.547-4.488.486-1.865 2.724-2.899 4.998-2.31.982.236 1.87.793 2.538 1.592m-3.879 12.171V21m0-18v2.2" />
                             </svg>
 
-                        </a>
+                        </span>
                     </li>
                     {/* <li>
                     <a href="#" className="text-gray-900 hover:text-gray-900 dark:hover:text-white dark:text-gray-300">
@@ -115,8 +120,9 @@ function StudentProfile({ currentStudent, showModal }) {
             </div>
         </div>
 
-        <div className="mt-6 sm:mt-8 lg:mt-0">
-            {/* <h1
+        <div className="mt-6 sm:mt-8 lg:mt-0 flex justify-center p-6">
+            <div>
+                {/* <h1
                 className="text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white"
               >
                 Apple iMac 24" All-In-One Computer, Apple M1, 8GB RAM, 256GB SSD,
@@ -268,33 +274,34 @@ function StudentProfile({ currentStudent, showModal }) {
 
               <hr className="my-6 md:my-8 border-gray-200 dark:border-gray-800" /> */}
 
-            <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Roll no: {currentStudent.regNo}
-            </p>
-            <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Admission no: {currentStudent.admissionNumber}
-            </p>
-            <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Class: {currentStudent.classId}
-            </p>
-            <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Section: {currentStudent.sectionId}
-            </p>
-            <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Parent name: {currentStudent.parentName}
-            </p>
-            <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Local guardian: {currentStudent.localGuardian}
-            </p>
-            <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Emergency contact: {currentStudent.emergencyContact}
-            </p>
-            <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Current address: {currentStudent.currentAddress}
-            </p>
-            <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Permanent address: {currentStudent.permanentAddress}
-            </p>
+                <p className="mb-6 text-gray-500 dark:text-gray-400">
+                    Roll no: {currentStudent.regNo}
+                </p>
+                <p className="mb-6 text-gray-500 dark:text-gray-400">
+                    Admission no: {currentStudent.admissionNumber}
+                </p>
+                <p className="mb-6 text-gray-500 dark:text-gray-400">
+                    Class: {currentStudent.classId}
+                </p>
+                <p className="mb-6 text-gray-500 dark:text-gray-400">
+                    Section: {currentStudent.sectionId}
+                </p>
+                <p className="mb-6 text-gray-500 dark:text-gray-400">
+                    Parent name: {currentStudent.parentName}
+                </p>
+                <p className="mb-6 text-gray-500 dark:text-gray-400">
+                    Local guardian: {currentStudent.localGuardian}
+                </p>
+                <p className="mb-6 text-gray-500 dark:text-gray-400">
+                    Emergency contact: {currentStudent.emergencyContact}
+                </p>
+                <p className="mb-6 text-gray-500 dark:text-gray-400">
+                    Current address: {currentStudent.currentAddress}
+                </p>
+                <p className="mb-6 text-gray-500 dark:text-gray-400">
+                    Permanent address: {currentStudent.permanentAddress}
+                </p>
+            </div>
         </div>
     </>)
 }
@@ -307,9 +314,9 @@ function StudentProfileShimmer() {
                     <path fillRule="evenodd" d="M12 20a7.966 7.966 0 0 1-5.002-1.756l.002.001v-.683c0-1.794 1.492-3.25 3.333-3.25h3.334c1.84 0 3.333 1.456 3.333 3.25v.683A7.966 7.966 0 0 1 12 20ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10c0 5.5-4.44 9.963-9.932 10h-.138C6.438 21.962 2 17.5 2 12Zm10-5c-1.84 0-3.333 1.455-3.333 3.25S10.159 13.5 12 13.5c1.84 0 3.333-1.455 3.333-3.25S13.841 7 12 7Z" clipRule="evenodd" />
                 </svg>
 
-                <h3 className="mb-1 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-                </h3>
-                <div className="mb-1 h-4 bg-gray-400 rounded-full dark:bg-gray-700 w-36"></div>
+                <div className="mt-3 flex justify-center">
+                    <div className="mb-1 h-4 bg-gray-400 rounded-full dark:bg-gray-700 w-36"></div>
+                </div>
 
                 <ul className="flex justify-center mt-4 space-x-4">
                     <li>
@@ -330,14 +337,16 @@ function StudentProfileShimmer() {
             </div>
         </div>
 
-        <div className="mt-6 sm:mt-8 lg:mt-0 animate-pulse">
-            <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
-            <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
-            <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
-            <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
-            <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
-            <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
-            <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
+        <div className="mt-6 sm:mt-8 lg:mt-0 flex justify-center">
+            <div className="animate-pulse">
+                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
+                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
+                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
+                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
+                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
+                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
+                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
+            </div>
         </div>
     </>)
 }

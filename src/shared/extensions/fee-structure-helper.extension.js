@@ -19,7 +19,7 @@ export default class FeeStructureHelper {
                         name: fc.name,
                         payFrequency: fc.payFrequency,
                         payFrequencyName: Constants.PayFequency.find(pf => pf.id == fc.payFrequency).name,
-                        defaultAmount: fc.defaultAmount,
+                        amount: fc.amount,
                     }
                 });
             }

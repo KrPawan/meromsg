@@ -29,7 +29,23 @@ main {
     fill: #7c3aed;
 }
 
-input::placeholder{
+input::placeholder {
     color: #808080;
     opacity: 0.5;
+}
+
+.col-w-10 {
+    width: 10%;
+}
+
+.col-w-30 {
+    width: 30%;
+}
+
+.col-w-50 {
+    width: 50%;
+}
+
+.text-right {
+    text-align: right;
 }

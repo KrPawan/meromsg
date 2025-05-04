@@ -28,13 +28,22 @@ export default class FeesRepository {
         return await this.feeStructureTable.fetchAsync();
     }
 
+    async getClassFeeStructuresAsync(classId) {
+        const feeStructures = await this.feeStructureTable.fetchAsync({ "classId": { [Database.Operators.EQUALS]: classId } });
+        const feeComponents = await this.getAllFeeComponentsAsync();
+        return {
+            feeStructures: feeStructures,
+            feeComponents: feeComponents
+        };
+    }
+
     async saveFeeStructuresAsync(classId, feeStructures) {
         const existingFeeStructures = await this.feeStructureTable.fetchAsync({ "classId": { [Database.Operators.EQUALS]: classId } });
         const newFeeStructures = feeStructures.filter(fs => !fs.id);
         const deletedFeeStructures = existingFeeStructures.filter(efs => !feeStructures.some(fs => efs.id == fs.id));
         const updatedFeeStructures = feeStructures.filter(fs => {
             const efs = existingFeeStructures.find(f => f.id == fs.id);
-            return efs && (efs.name != fs.name || efs.payFrequency != fs.payFrequency || efs.defaultAmount != fs.defaultAmount);
+            return efs && (efs.name != fs.name || efs.payFrequency != fs.payFrequency || efs.amount != fs.amount);
         });
 
         await this.feeStructureTable.insertBulkAsync(newFeeStructures);

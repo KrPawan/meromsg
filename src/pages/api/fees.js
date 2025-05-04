@@ -10,7 +10,10 @@ const handler = async (req, res, token) => {
             if (type == 'component')
                 return await feeRepository.getAllFeeComponentsAsync();
             if (type == 'structure')
-                return await feeRepository.getAllFeeStructuresAsync();
+                if (classId)
+                    return await feeRepository.getClassFeeStructuresAsync(classId);
+                else
+                    return await feeRepository.getAllFeeStructuresAsync();
         case 'POST':
             if (type == 'component')
                 return await feeRepository.saveFeeComponentAsync(req.body);

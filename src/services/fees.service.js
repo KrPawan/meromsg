@@ -26,6 +26,10 @@ class FeesService extends BaseService {
         return await this.getAsync(this.baseUrl + `?type=structure`);
     }
 
+    async getClassFeeStructuresAsync(classId) {
+        return await this.getAsync(this.baseUrl + `?type=structure&classId=${classId}`);
+    }
+
     async saveFeeStructuresAsync(classId, model) {
         return await this.postAsync(this.baseUrl + `?type=structure&classId=${classId}`, model);
     }
