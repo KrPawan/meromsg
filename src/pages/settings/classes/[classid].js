@@ -1,6 +1,6 @@
-import { ClassService, TimeTableService } from "@/services";
-import { AddOrUpdateClassComponent, ConfigureTimeTableComponent, TimeTableItemComponent } from "@/shared/components";
-import { TimeTableHelper } from "@/shared/extensions";
+import { ClassService, FeesService, TimeTableService } from "@/services";
+import { AddOrUpdateClassComponent, AddOrUpdateFeeStructureComponent, ConfigureTimeTableComponent, FeeStructureItemComponent, TimeTableItemComponent } from "@/shared/components";
+import { FeeStructureHelper, TimeTableHelper } from "@/shared/extensions";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";
@@ -11,11 +11,13 @@ export default function ClassDetailsComponent() {
 
     const router = useRouter();
     const { classid } = router.query;
-    const [currentClass, setCurrentClass] = useState({ sections: [], subjects: [] });
+    const [currentClass, setCurrentClass] = useState({ sections: [], subjects: [], feeStructures: [], timeTables: [] });
     const [isDataLoading, setIsDataLoading] = useState(true);
     const [selectedClass, setSelectedClass] = useState(null);
     const [classTimeTables, setClassTimeTables] = useState([{ isTimeTableConfigured: false, sectionId: 0 }]);
     const { data } = useSession();
+    const [feeComponents, setFeeComponents] = useState([]);
+    const [isPopupVisible, setIsPopupVisible] = useState(false);
 
     const getClassTimeTables = () => {
         setIsDataLoading(true);
@@ -30,31 +32,40 @@ export default function ClassDetailsComponent() {
                     })
                 }
 
+                classData.feeStructures = [];
                 setCurrentClass(classData);
                 setClassTimeTables(timeTables);
                 setIsDataLoading(false);
+                getFeeStructure(classData);
             });
+    }
+
+    const getFeeStructure = (classData) => {
+        FeesService.getClassFeeStructuresAsync(classid).then(data => {
+            setFeeComponents(data.feeComponents);
+            const newClassData = FeeStructureHelper.buildFeeStructures([classData], data.feeComponents, data.feeStructures);
+            setCurrentClass(newClassData[0]);
+        })
     }
 
     useEffect(() => {
         if (classid) {
             getClassTimeTables();
+            window.initFlowbite();
         }
     }, [classid])
 
     const openModal = (id, cls) => {
-        setSelectedClass(cls)
+        if (id == 'configureTimeTable')
+            setSelectedClass(cls)
         const modalElement = document.querySelector(`#${id}`);
         const modalOptions = {
-            // placement: 'bottom-right',
-            // backdrop: 'dynamic',
-            // backdropClasses: 'bg-gray-900/50 dark:bg-gray-900/80 fixed inset-0 z-40',
             onHide: () => {
                 modalRef.current = null;
-                console.log('modal is hidden');
+                setIsPopupVisible(false);
             },
             onShow: () => {
-                console.log('modal is shown');
+                setIsPopupVisible(true);
             },
             onToggle: () => {
                 console.log('modal has been toggled');
@@ -107,49 +118,77 @@ export default function ClassDetailsComponent() {
                         {/*    {currentClass.sections.map(section => <p key={section.id}>{section.name}</p>)}*/}
                         {/*</div>*/}
 
-                        <h2 className="font-bold text-xl text-gray-600 dark:text-white text-center mb-1">Subjects</h2>
-                        <div className="mb-8 bg-white shadow-lg w-full p-6 font-medium text-gray-500 border border-gray-200 rounded-xl dark:border-gray-700 dark:text-gray-400 dark:bg-gray-800">
-                            <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-                                <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                                    <tr>
-                                        <th scope="col" className="px-6 py-3">
-
-                                        </th>
-                                        <th scope="col" className="px-6 py-3">
-                                            Book Name
-                                        </th>
-                                        <th scope="col" className="px-6 py-3">
-                                            Book Publication
-                                        </th>
-
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {currentClass.subjects.map(subject =>
-                                        <tr key={subject.id} className="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200">
-                                            <th scope="row" className="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                                                {subject.name}
-                                            </th>
-                                            <td className="px-6 py-4">{subject.bookName || "-"}</td>
-                                            <td className="px-6 py-4">{subject.bookPublication || "-"}</td>
-                                        </tr>)
-                                    }
-                                </tbody>
-                            </table>
+                        <div className="mb-4 border-b border-gray-200 dark:border-gray-700">
+                            <ul className="flex flex-wrap -mb-px text-sm font-medium text-center" id="default-tab" data-tabs-toggle="#default-tab-content" role="tablist">
+                                <li className="me-2" role="presentation">
+                                    <button className="inline-block p-4 border-b-2 rounded-t-lg" id="time-table-tab" data-tabs-target="#time-table" type="button" role="tab" aria-controls="time-table" aria-selected="false">Time table</button>
+                                </li>
+                                <li className="me-2" role="presentation">
+                                    <button className="inline-block p-4 border-b-2 rounded-t-lg hover:text-gray-600" id="subject-tab" data-tabs-target="#subject" type="button" role="tab" aria-controls="subject" aria-selected="false">Subjects</button>
+                                </li>
+                                <li className="me-2" role="presentation">
+                                    <button className="inline-block p-4 border-b-2 rounded-t-lg hover:text-gray-600" id="fee-structure-tab" data-tabs-target="#fee-structure" type="button" role="tab" aria-controls="fee-structure" aria-selected="false">Fee structure</button>
+                                </li>
+                                {/*<li role="presentation">*/}
+                                {/*    <button className="inline-block p-4 border-b-2 rounded-t-lg hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300" id="contacts-tab" data-tabs-target="#contacts" type="button" role="tab" aria-controls="contacts" aria-selected="false">Contacts</button>*/}
+                                {/*</li>*/}
+                            </ul>
                         </div>
-
-                        <h2 className="font-bold text-xl text-gray-600 dark:text-white text-center mb-1">Time table</h2>
-                        {classTimeTables.map(classTimeTable =>
-                            <div className="mb-3">
-                                <TimeTableItemComponent key={classTimeTable.sectionId} selectedClass={classTimeTable} openModal={openModal} />
+                        <div id="default-tab-content">
+                            <div className="hidden" id="time-table" role="tabpanel" aria-labelledby="time-table-tab">
+                                <h2 className="font-bold text-xl text-gray-600 dark:text-white text-center mb-1">Time table</h2>
+                                {classTimeTables.map((classTimeTable, index) =>
+                                    <div key={index} className="mb-3">
+                                        <TimeTableItemComponent key={classTimeTable.sectionId} selectedClass={classTimeTable} openModal={openModal} />
+                                    </div>
+                                )}
                             </div>
-                        )}
+                            <div className="hidden" id="subject" role="tabpanel" aria-labelledby="subject-tab">
+                                <h2 className="font-bold text-xl text-gray-600 dark:text-white text-center mb-1">Subjects</h2>
+                                <div className="mb-8 bg-white shadow-lg w-full p-6 font-medium text-gray-500 border border-gray-200 rounded-xl dark:border-gray-700 dark:text-gray-400 dark:bg-gray-800">
+                                    <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+                                        <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                            <tr>
+                                                <th scope="col" className="px-6 py-3">
+
+                                                </th>
+                                                <th scope="col" className="px-6 py-3">
+                                                    Book Name
+                                                </th>
+                                                <th scope="col" className="px-6 py-3">
+                                                    Book Publication
+                                                </th>
+
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {currentClass.subjects.map(subject =>
+                                                <tr key={subject.id} className="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200">
+                                                    <th scope="row" className="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                                                        {subject.name}
+                                                    </th>
+                                                    <td className="px-6 py-4">{subject.bookName || "-"}</td>
+                                                    <td className="px-6 py-4">{subject.bookPublication || "-"}</td>
+                                                </tr>)
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div className="hidden p-4 rounded-lg bg-gray-50 dark:bg-gray-800" id="fee-structure" role="tabpanel" aria-labelledby="fee-structure-tab">
+                                <FeeStructureItemComponent selectedClass={currentClass} openModal={openModal} />
+                            </div>
+                            {/*<div className="hidden p-4 rounded-lg bg-gray-50 dark:bg-gray-800" id="contacts" role="tabpanel" aria-labelledby="contacts-tab">*/}
+                            {/*    <p className="text-sm text-gray-500 dark:text-gray-400">This is some placeholder content the <strong className="font-medium text-gray-800 dark:text-white">Contacts tab's associated content</strong>. Clicking another tab will toggle the visibility of this one for the next. The tab JavaScript swaps classes to control the content visibility and styling.</p>*/}
+                            {/*</div>*/}
+                        </div>
 
                     </div>
                 </div>
             </section>
             {currentClass && <ConfigureTimeTableComponent ref={modalRef} selectedClass={selectedClass} fetchData={getClassTimeTables} closeModal={closeModal} />}
             {currentClass && <AddOrUpdateClassComponent ref={modalRef} selectedClass={currentClass} fetchData={getClassTimeTables} closeModal={closeModal} />}
+            {(currentClass && feeComponents && feeComponents.length > 0) && <AddOrUpdateFeeStructureComponent ref={modalRef} selectedClass={currentClass} feeComponents={feeComponents} fetchData={getClassTimeTables} closeModal={closeModal} isVisible={isPopupVisible} />}
         </>
     )
 }

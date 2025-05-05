@@ -11,6 +11,7 @@ export default function FeeStructureComponent() {
     const [isDataLoading, setIsDataLoading] = useState(true);
     const [classFeeStructures, setClassFeeStructures] = useState([]);
     const [filteredClassFeeStructures, setFilteredClassFeeStructures] = useState([]);
+    const [isPopupVisible, setIsPopupVisible] = useState(false);
 
     const [selectedClass, setSelectedClass] = useState();
 
@@ -57,8 +58,10 @@ export default function FeeStructureComponent() {
         const modalOptions = {
             onHide: () => {
                 modalRef.current = null;
+                setIsPopupVisible(false);
             },
             onShow: () => {
+                setIsPopupVisible(true);
             },
             onToggle: () => {
             }
@@ -109,7 +112,7 @@ export default function FeeStructureComponent() {
                 </div>
             </section>
 
-            {(filteredClassFeeStructures && filteredClassFeeStructures.length > 0) && <AddOrUpdateFeeStructureComponent ref={modalRef} selectedClass={selectedClass} feeComponents={feeComponents} fetchData={getAllFeeStructures} closeModal={closeModal} />}
+            {(filteredClassFeeStructures && filteredClassFeeStructures.length > 0) && <AddOrUpdateFeeStructureComponent ref={modalRef} selectedClass={selectedClass} feeComponents={feeComponents} fetchData={getAllFeeStructures} closeModal={closeModal} isVisible={isPopupVisible} />}
         </>
     )
 }

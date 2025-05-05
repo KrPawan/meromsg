@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useToaster } from "../contexts";
 import { Constants } from "../models";
 
-export default function AddOrUpdateFeeStructureComponent({ feeComponents, closeModal, selectedClass, fetchData }) {
+export default function AddOrUpdateFeeStructureComponent({ feeComponents, closeModal, selectedClass, fetchData, isVisible }) {
 
     const { showToaster } = useToaster();
 
@@ -13,11 +13,11 @@ export default function AddOrUpdateFeeStructureComponent({ feeComponents, closeM
     const [isFormSubmitted, setIsFormSubmitted] = useState(false);
 
     useEffect(() => {
-        if (selectedClass) {
+        if (isVisible && selectedClass) {
             setFeeStructures(selectedClass.feeStructures);
             setRemainingFeeComponents(feeComponents.filter(fc => !selectedClass.feeStructures.some(fs => fs.feeComponentId == fc.id)));
         }
-    }, [selectedClass]);
+    }, [isVisible, selectedClass]);
 
     const addNewFeeComponent = () => {
         setFeeStructures([...feeStructures, { classId: selectedClass.id, name: "", payFrequency: "monthly", amount: "" }])

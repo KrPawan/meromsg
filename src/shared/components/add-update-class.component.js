@@ -13,9 +13,9 @@ export default function AddOrUpdateClassComponent({ selectedClass, closeModal, f
                 sec.sectionId = index;
             })
             setCurrentClass({
-                id: selectedClass.id,
-                identifier: selectedClass.identifier,
-                name: selectedClass.name,
+                id: selectedClass.id ?? 0,
+                identifier: selectedClass.identifier ?? "",
+                name: selectedClass.name ?? "",
                 sections: selectedClass.sections || [],
                 subjects: selectedClass.subjects || [],
                 noOfPeriods: selectedClass.noOfPeriods || 7,
@@ -131,7 +131,7 @@ export default function AddOrUpdateClassComponent({ selectedClass, closeModal, f
                                     </div>
                                     <div className="grid gap-4 sm:grid-cols-2">
                                         {currentClass.sections.map((sec, index) =>
-                                            <div key={sec.sectionId} className="flex items-center">
+                                            <div key={index} className="flex items-center">
                                                 <input type="text" name="brand" id={sec.sectionId} className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Section name" required="" value={sec.name} onChange={(e) => handleSectionChange(index, e.target.value)} />
                                                 <span className="text-sm text-red-600 dark:hover:text-white">
                                                     <svg onClick={() => removeSection(sec.sectionId)} className="me-1.5 h-4 w-4 ml-3 cursor-pointer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
@@ -148,7 +148,7 @@ export default function AddOrUpdateClassComponent({ selectedClass, closeModal, f
                                         <a className="text-sm font-medium text-primary-600 dark:text-primary-500 ml-3 cursor-pointer" onClick={addSubject}>+ Add</a>
                                     </div>
                                     {currentClass.subjects.map((sub, index) =>
-                                        <div key={sub.subjectId} className="sm:col-span-2 flex items-center gap-4">
+                                        <div key={index} className="sm:col-span-2 flex items-center gap-4">
                                             <input type="text" name="name" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Subject name" required="" value={sub.name} onChange={(e) => handleSubjectChange(index, e.target)} />
                                             <input type="text" name="bookName" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Book name" required="" value={sub.bookName} onChange={(e) => handleSubjectChange(index, e.target)} />
                                             <input type="text" name="bookPublication" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Publication" required="" value={sub.bookPublication} onChange={(e) => handleSubjectChange(index, e.target)} />
