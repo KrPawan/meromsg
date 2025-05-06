@@ -8,8 +8,8 @@ export default class Permissions {
         },
         {
             group: "STUDENTS",
-            name: "STUDENTS.MARKATTENDENCE",
-            description: "Mark attendence of the students in the school",
+            name: "STUDENTS.MARKATTENDANCE",
+            description: "Mark attendance of the students in the school",
             isChecked: false,
         },
         {

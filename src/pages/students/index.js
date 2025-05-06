@@ -173,7 +173,7 @@ export default function StudentsComponent() {
                             </div>
                         }
 
-                        <div className="overflow-x-auto">
+                        <div className="overflow-x-auto p-4">
                             <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
                                 <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                                     <tr>
@@ -187,9 +187,9 @@ export default function StudentsComponent() {
                                 <tbody className={selectedClassId && isDataLoading ? "animate-pulse" : ""}>
                                     {selectedClassId && !isDataLoading && (filteredStudents.length > 0) && filteredStudents.map(student => <StudentRowItem key={student.id} id={student.id} student={student} />)}
                                     {selectedClassId && isDataLoading && Array.from(Array(20).keys()).map(key => <StudentRowItemShimmer key={key} />)}
-                                    {!selectedClassId && <StartSearching />}
                                 </tbody>
                             </table>
+                            {!selectedClassId && <StartSearching />}
                             {selectedClassId && !isDataLoading && (filteredStudents.length === 0) && <NoResultFound />}
                         </div>
                     </div>
@@ -258,15 +258,11 @@ function StudentRowItemShimmer() {
 
 function StartSearching() {
     return (
-        <tr className="border-b dark:border-gray-700">
-            <td colSpan="4" className="px-4 py-8">
-                <div className="text-center flex items-center justify-center">
-                    <svg className="w-11 h-11 text-gray-400 dark:text-white justify-center" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                        <path stroke="currentColor" strokeLinecap="round" strokeWidth="2" d="m21 21-3.5-3.5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />
-                    </svg>
-                    <p className="ml-3 text-3xl font-light text-gray-500 dark:text-gray-400">Select class to view students</p>
-                </div>
-            </td>
-        </tr>
+        <div className="text-center flex items-center justify-center h-48">
+            <svg className="w-11 h-11 text-gray-400 dark:text-white justify-center" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                <path stroke="currentColor" strokeLinecap="round" strokeWidth="2" d="m21 21-3.5-3.5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />
+            </svg>
+            <p className="ml-3 text-3xl font-light text-gray-500 dark:text-gray-400">Select class to view students</p>
+        </div>
     );
 }

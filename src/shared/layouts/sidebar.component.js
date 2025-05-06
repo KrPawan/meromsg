@@ -62,7 +62,7 @@ export default function SidebarComponent() {
                         </Link>
                     </li>
                     <li>
-                        <Link href="/attendence" className="flex items-center p-2 text-base font-medium text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group">
+                        <Link href="/attendance" className="flex items-center p-2 text-base font-medium text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group">
                             <svg
                                 className="w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
                                 aria-hidden="true"
@@ -78,7 +78,7 @@ export default function SidebarComponent() {
                                     strokeWidth="2"
                                     d="M7 6H5m2 3H5m2 3H5m2 3H5m2 3H5m11-1a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2M7 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm8 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z" />
                             </svg>
-                            <span className="ml-3">Attendence</span>
+                            <span className="ml-3">Attendance</span>
                         </Link>
                     </li>
                     <li>
@@ -169,7 +169,7 @@ export default function SidebarComponent() {
                                             strokeWidth="2"
                                             d="M7 6H5m2 3H5m2 3H5m2 3H5m2 3H5m11-1a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2M7 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm8 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z" />
                                     </svg>
-                                    <span className="ml-3">Attendence</span>
+                                    <span className="ml-3">Attendance</span>
                                 </Link>
                             </li>
                         </ul>
