@@ -1,10 +1,10 @@
 import Database from "../db-config/database";
-import { AccountVerificationRequest } from "../models/user.model";
+import { AccountVerificationRequest } from "../models";
 
 export default class AccountVerificationRepository {
 
     constructor(user) {
-        this.accountVerificationRepository = new Database("AccountVerificationRequest", AccountVerificationRequest, user);
+        this.accountVerificationTable = new Database(AccountVerificationRequest, user);
     }
 
     async doesAccountVerificationRequestExist(identifier, actionType) {
@@ -13,7 +13,7 @@ export default class AccountVerificationRepository {
     }
 
     async getAccountVerificationRequestById(identifier) {
-        return await this.accountVerificationRepository.singleOrDefault({ "identifier": { [Database.Operators.EQUALS]: identifier } }, ["id", "tenantId", "userId", "identifier", "userType", "actionType", "expiresIn", "createdOn"]);
+        return await this.accountVerificationTable.singleOrDefault({ "identifier": { [Database.Operators.EQUALS]: identifier } }, ["id", "tenantId", "userId", "identifier", "userType", "actionType", "expiresIn", "createdOn"]);
     }
 
     async saveAccountVerificationRequestAsync(userId, userType, expiresIn, actionType, tenantId) {
@@ -25,13 +25,13 @@ export default class AccountVerificationRepository {
             actionType: actionType,
         };
 
-        const requestId = await this.accountVerificationRepository.insertAsync(accountVerificationRequest);
-        accountVerificationRequest = await this.accountVerificationRepository.singleOrDefault({ "id": { [Database.Operators.EQUALS]: requestId } });
+        const requestId = await this.accountVerificationTable.insertAsync(accountVerificationRequest);
+        accountVerificationRequest = await this.accountVerificationTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: requestId } });
         return accountVerificationRequest.identifier;
     }
 
     async updateAccountVerificationRequestAsync(userId, userType, expiresIn, actionType, tenantId) {
-        let accountVerificationRequest = await this.accountVerificationRepository.singleOrDefault({ "userId": { [Database.Operators.EQUALS]: userId } });
+        let accountVerificationRequest = await this.accountVerificationTable.singleOrDefault({ "userId": { [Database.Operators.EQUALS]: userId } });
 
         if (!accountVerificationRequest) {
             accountVerificationRequest = {
@@ -42,15 +42,15 @@ export default class AccountVerificationRepository {
                 actionType: actionType,
             };
 
-            const registrationId = await this.accountVerificationRepository.insertAsync(accountVerificationRequest);
-            accountVerificationRequest = await this.accountVerificationRepository.singleOrDefault({ "id": { [Database.Operators.EQUALS]: registrationId } });
+            const registrationId = await this.accountVerificationTable.insertAsync(accountVerificationRequest);
+            accountVerificationRequest = await this.accountVerificationTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: registrationId } });
         }
 
         return accountVerificationRequest.identifier;
     }
 
     async deleteAccountVerificationRequestAsync(identifier) {
-        const accountVerificationRequest = await this.accountVerificationRepository.singleOrDefault({ "identifier": { [Database.Operators.EQUALS]: identifier } })
-        return await this.accountVerificationRepository.deleteAsync(accountVerificationRequest.id);
+        const accountVerificationRequest = await this.accountVerificationTable.singleOrDefault({ "identifier": { [Database.Operators.EQUALS]: identifier } })
+        return await this.accountVerificationTable.deleteAsync(accountVerificationRequest.id);
     }
 }

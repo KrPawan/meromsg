@@ -1,9 +1,30 @@
 export class User {
+    static TableName = "User";
     static Columns = ["id", "tenantId", "firstName", "lastName", "email", "phoneNumber", "dateOfBirth", "qualification", "experience", "dateOfJoining", "specilization", "emergencyContact", "currentAddress", "permanentAddress", "invitationStatus", "accountStatus", "createdBy", "createdOn", "updatedBy", "updatedOn"];
     static PrimaryKey = "id";
 }
 
+export class UserRole {
+    static TableName = "UserRole";
+    static Columns = ["id", "tenantId", "name", "description", "permissions", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static PrimaryKey = "id";
+}
+
+export class UserRoleMapping {
+    static TableName = "UserRoleMapping";
+    static Columns = ["id", "tenantId", "userId", "userRoleId", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static PrimaryKey = "id";
+}
+
+export class UserBasicDetailsView {
+    static TableName = "UserBasicDetailsView";
+    static Columns = ["userId", "tenantId", "firstName", "lastName", "permissions", "orgId", "orgFullName", "orgShortName", "noOfPeriods", "weekends"];
+    static PrimaryKey = "userId";
+}
+
+
 export class AccountVerificationRequest {
+    static TableName = "AccountVerificationRequest";
     static Columns = ["id", "tenantId", "userId", "identifier", "userType", "actionType", "expiresIn", "createdBy", "createdOn"];
     static PrimaryKey = "id";
 }

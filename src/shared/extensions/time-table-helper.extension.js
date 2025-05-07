@@ -14,7 +14,7 @@ export default class TimeTableHelper {
                 return {
                     ...day,
                     isWeekend: weekends.some(id => id == day.id),
-                    periods: timeTableData && timeTableData.length > 0 ?
+                    periods: timeTableData && timeTableData.some(tt => tt.classId == classData.id && tt.day == day.id && (!sectionData || tt.sectionId == sectionData.id)) ?
                         timeTableData.filter(tt => tt.classId == classData.id && tt.day == day.id && (!sectionData || tt.sectionId == sectionData.id)).map(tt => {
                             return {
                                 ...tt,
@@ -22,21 +22,18 @@ export default class TimeTableHelper {
                                 facultyName: faculties.find(f => f.id == tt.facultyId)?.name || "",
                             }
                         }) :
-                        Constants.Periods.filter(period => period.id <= classData.noOfPeriods)
+                        Constants.Periods.filter(period => period.id <= classData.noOfPeriods).map(p => {
+                            return {
+                                ...p,
+                                subjectId: "",
+                                facultyId: "",
+                            }
+                        })
                 }
             })
         };
 
-        classTimeTable.isTimeTableConfigured = classTimeTable.timeTables.map(t => t.periods).flat().length > 0;
-        classTimeTable.timeTables.forEach(day => {
-            day.periods = day.periods.length > 0 ? day.periods : Constants.Periods.filter(period => period.id <= classData.noOfPeriods).map(period => {
-                return {
-                    ...period,
-                    subjectId: "",
-                    facultyId: "",
-                }
-            });
-        });
+        classTimeTable.isTimeTableConfigured = timeTableData.some(tt => tt.classId == classData.id && (!sectionData || tt.sectionId == sectionData.id));
 
         return classTimeTable;
     }

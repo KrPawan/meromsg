@@ -1,6 +1,6 @@
 ﻿import { ClassService, StudentService } from "@/services";
 import { AddOrUpdateStudentComponent, NoResultFound, StudentImportComponent } from "@/shared/components";
-import { useRoleGuard } from "@/shared/contexts";
+import { useRoleGuard, useToaster } from "@/shared/contexts";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -13,10 +13,14 @@ export default function StudentsComponent() {
     const [selectedClassId, setSelectedClassId] = useState("");
     const [isDataLoading, setIsDataLoading] = useState(false);
     const { hasPrivilege } = useRoleGuard();
+    const { showToaster } = useToaster();
 
     const fetchAllClasses = async () => {
-        const data = await ClassService.getAllClasses();
-        setAllClasses(data);
+        setIsDataLoading(true);
+        ClassService.getAllClasses().then(data => {
+            setIsDataLoading(false);
+            setAllClasses(data);
+        });
     }
 
     useEffect(() => {
@@ -94,6 +98,8 @@ export default function StudentsComponent() {
             setAllStudents(data);
             setFilteredStudents(data);
             setIsDataLoading(false);
+        }).catch(err => {
+            showToaster("error", "Error in fetching students");
         });
     }
 
@@ -189,13 +195,14 @@ export default function StudentsComponent() {
                                     {selectedClassId && isDataLoading && Array.from(Array(20).keys()).map(key => <StudentRowItemShimmer key={key} />)}
                                 </tbody>
                             </table>
-                            {!selectedClassId && <StartSearching />}
+                            {!isDataLoading && allClasses.length > 0 && !selectedClassId && <StartSearching />}
+                            {!isDataLoading && allClasses.length == 0 && !selectedClassId && <NoClassFound />}
                             {selectedClassId && !isDataLoading && (filteredStudents.length === 0) && <NoResultFound />}
                         </div>
                     </div>
                 </div>
             </section>
-            {selectedClassId && <AddOrUpdateStudentComponent modalid="addOrUpdateStudentModal" closeModal={closeModal} classId={selectedClassId} />}
+            {selectedClassId && <AddOrUpdateStudentComponent modalid="addOrUpdateStudentModal" closeModal={closeModal} classId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} />}
             {selectedClassId && <StudentImportComponent headerTitle="Import Students" modalid="fileuploadModal" closeModal={closeModal} selectedClassId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} allClasses={allClasses} />}
         </>
     )
@@ -263,6 +270,20 @@ function StartSearching() {
                 <path stroke="currentColor" strokeLinecap="round" strokeWidth="2" d="m21 21-3.5-3.5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />
             </svg>
             <p className="ml-3 text-3xl font-light text-gray-500 dark:text-gray-400">Select class to view students</p>
+        </div>
+    );
+}
+
+function NoClassFound() {
+    return (
+        <div className="text-center flex items-center justify-center h-48">
+            {/*<svg className="w-11 h-11 text-gray-400 dark:text-white justify-center" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">*/}
+            {/*    <path stroke="currentColor" strokeLinecap="round" strokeWidth="2" d="m21 21-3.5-3.5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />*/}
+            {/*</svg>*/}
+            <div>
+                <p className="ml-3 text-3xl font-light text-gray-500 dark:text-gray-400">No classes found</p>
+                <Link href="/settings/classes" className="text-sm font-medium text-primary-600 dark:text-primary-500 ml-3 cursor-pointer">Congifure now</Link>
+            </div>
         </div>
     );
 }

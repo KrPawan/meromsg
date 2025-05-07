@@ -1,11 +1,11 @@
 import Database from "../db-config/database";
-import { FeeComponent, FeeStructure } from "../models/fees.model";
+import { FeeComponent, FeeStructure } from "../models";
 
 export default class FeesRepository {
 
     constructor(user) {
-        this.feeComponentTable = new Database("FeeComponent", FeeComponent, user);
-        this.feeStructureTable = new Database("FeeStructure", FeeStructure, user);
+        this.feeComponentTable = new Database(FeeComponent, user);
+        this.feeStructureTable = new Database(FeeStructure, user);
     }
 
     async getAllFeeComponentsAsync() {

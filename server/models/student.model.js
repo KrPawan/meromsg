@@ -1,5 +1,6 @@
 export class Student {
-    static Columns = ["id", "tenantId", "regNo", "admissionNumber", "firstName", "lastName", "classId", "sectionId", "dateOfBirth", "parentName", "localGuardian", "emergencyContact", "currentAddress", "permanentAddress", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static TableName = "Student";
+    static Columns = ["id", "tenantId", "regNo", "admissionNumber", "firstName", "lastName", "dateOfBirth", "parentName", "localGuardian", "emergencyContact", "currentAddress", "permanentAddress", "importBatchId", "createdBy", "createdOn", "updatedBy", "updatedOn"];
     static PrimaryKey = "id";
     static ImportMapping = [
         {
@@ -43,4 +44,16 @@ export class Student {
             columnName: "permanentAddress"
         }
     ]
+}
+
+export class StudentClassMapping {
+    static TableName = "StudentClassMapping";
+    static Columns = ["id", "tenantId", "studentId", "classId", "sectionId", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static PrimaryKey = "id";
+}
+
+export class ClassStudentView {
+    static TableName = "ClassStudentView";
+    static Columns = ["id", "tenantId", "regNo", "admissionNumber", "firstName", "lastName", "classId", "className", "sectionId", "sectionName", "dateOfBirth", "parentName", "localGuardian", "emergencyContact", "currentAddress", "permanentAddress", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static PrimaryKey = "id";
 }

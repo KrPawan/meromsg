@@ -1,10 +1,10 @@
 import Database from "../db-config/database";
-import { FeePayment } from "../models/payment.model";
+import { FeePayment } from "../models";
 
 export default class FeesRepository {
 
     constructor(user) {
-        this.feePaymentTable = new Database("FeePayment", FeePayment, user);
+        this.feePaymentTable = new Database(FeePayment, user);
         this.user = user;
     }
 

@@ -50,7 +50,7 @@ export default function AttendanceComponent() {
 
     const selectSubject = (subjectId) => {
         setSelectedSubjectId(subjectId);
-        if (selectedClassId && selectedSectionId && allStudents.length == 0)
+        if (selectedClassId && ((allSections.length == 0 && !selectedSectionId) || allSections.length > 0 && selectedSectionId) && allStudents.length == 0)
             fetchAllStudents(selectedClassId, selectedSectionId);
     }
 
@@ -195,9 +195,9 @@ export default function AttendanceComponent() {
                             }
                             {!selectedClassId && <CustomMessage message="Select class to view students" showIcon="true" />}
                             {selectedClassId && allSections.length > 0 && !selectedSectionId && <CustomMessage message="Select section to view students" showIcon="true" />}
-                            {selectedClassId && (allSections.length == 0 || (allSections.length > 0 && selectedSectionId)) && allSubjects.length > 0 && !selectedSubjectId && <CustomMessage message="Select subject to view students" showIcon="true" />}
-                            {selectedClassId && (allSections.length == 0 || (allSections.length > 0 && selectedSectionId)) && allSubjects.length > 0 && selectedSubjectId && !isDataLoading && (filteredStudents.length === 0) && <NoResultFound />}
-                            {selectedClassId && !isDataLoading && allSubjects.length == 0 && <CustomMessage message="No subject configured yet to mark attendance" />}
+                            {selectedClassId && allSubjects.length > 0 && (allSections.length == 0 || (allSections.length > 0 && selectedSectionId)) && !selectedSubjectId && <CustomMessage message="Select subject to view students" showIcon="true" />}
+                            {selectedClassId && allSubjects.length > 0 && (allSections.length == 0 || (allSections.length > 0 && selectedSectionId)) && selectedSubjectId && !isDataLoading && (filteredStudents.length === 0) && <NoResultFound />}
+                            {selectedClassId && allSubjects.length == 0 && (allSections.length == 0 || (allSections.length > 0 && selectedSectionId)) && <CustomMessage message="No subject configured yet to mark attendance" />}
                         </div>
                     </div>
                 </div>

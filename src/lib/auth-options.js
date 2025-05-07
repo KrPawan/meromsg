@@ -1,5 +1,5 @@
 import CredentialsProvider from "next-auth/providers/credentials";
-import { OAuthUserRepository, OrgRepository, UserRepository, UserRoleRepository } from "../../server/repository";
+import { OAuthUserRepository, UserRepository } from "../../server/repository";
 
 export const authOptions = {
     // Configure one or more authentication providers`
@@ -32,7 +32,7 @@ export const authOptions = {
                 let user = null;
                 if (oAuthUser.userId) {
                     const userRepository = new UserRepository();
-                    user = await userRepository.getUserBasicViewAsync(oAuthUser.userId);
+                    user = await userRepository.getUserBasicDetailsAsync(oAuthUser.userId);
                 }
 
                 return {

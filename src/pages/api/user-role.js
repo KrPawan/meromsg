@@ -1,19 +1,19 @@
 import { withAuthMiddleware } from "@/lib/auth-middleware";
-import { UserRoleRepository } from "../../../server/repository";
+import { UserRepository } from "../../../server/repository";
 
 const handler = async (req, res, token) => {
-    const userRoleRepository = new UserRoleRepository(token)
+    const userRepository = new UserRepository(token)
     const { id } = req.query;
 
     switch (req.method) {
         case 'GET':
-            return await userRoleRepository.getAllUserRolesAsync();
+            return await userRepository.getAllUserRolesAsync();
         case 'POST':
-            return await userRoleRepository.saveUserRoleAsync(req.body);
+            return await userRepository.saveUserRoleAsync(req.body);
         case 'PUT':
-            return await userRoleRepository.updateUserRoleAsync(id, req.body);
+            return await userRepository.updateUserRoleAsync(id, req.body);
         case 'DELETE':
-            return await userRoleRepository.deleteUserRoleAsync(id);
+            return await userRepository.deleteUserRoleAsync(id);
     }
 }
 

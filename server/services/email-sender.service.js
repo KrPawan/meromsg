@@ -12,7 +12,7 @@ export default class EmailSenderService {
 
         replacableTokens.CurrentYear = (new Date()).getFullYear();
         if (this.user) {
-            replacableTokens.OrgShortName = this.user.shortName;
+            replacableTokens.OrgShortName = this.user.orgShortName;
         }
 
         let message = fs.readFileSync(templateName, 'utf8');

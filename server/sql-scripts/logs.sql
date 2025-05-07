@@ -1,0 +1,9 @@
+CREATE TABLE ErrorLogs (
+    id INT(11) AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    method VARCHAR(10) NOT NULL,
+    url VARCHAR(1000) NOT NULL,
+    exception VARCHAR(2048) NOT NULL,
+    createdBy INT NOT NULL DEFAULT(0),
+    createdOn DATETIME NOT NULL DEFAULT(NOW())
+);

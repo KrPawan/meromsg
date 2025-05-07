@@ -1,36 +1,34 @@
 import Database from "../db-config/database";
-import { AccountStatus, AccountVerificationActionType, InvitationStatus, UserType } from "../models/constants.model";
-import { UserBasicView } from "../models/user-basic-view.model";
-import { User } from "../models/user.model";
+import { AccountStatus, AccountVerificationActionType, InvitationStatus, User, UserBasicDetailsView, UserRole, UserRoleMapping, UserType } from "../models";
 import { EmailSenderService, Templates } from "../services";
 import AccountVerificationRepository from "./account-verification.repository";
-import UserRoleMappingRepository from "./user-role-mapping.repository";
 
 export default class UserRepository {
 
     constructor(user) {
-        this.userDb = new Database("User", User, user);
-        this.userBasicViewDb = new Database("UserBasicView", UserBasicView, user);
+        this.userTable = new Database(User, user);
+        this.userBasicDetailsView = new Database(UserBasicDetailsView, user);
         this.emailSenderService = new EmailSenderService(user);
         this.accountVerificationRepository = new AccountVerificationRepository(user);
-        this.userRoleMappingRepository = new UserRoleMappingRepository(user);
+        this.userRoleTable = new Database(UserRole, user);
+        this.userRoleMappingTable = new Database(UserRoleMapping, user);
     }
 
-    async getUserBasicViewAsync(userId) {
-        return await this.userBasicViewDb.singleOrDefault({ "userId": { [Database.Operators.EQUALS]: userId } });
+    async getUserBasicDetailsAsync(userId) {
+        return await this.userBasicDetailsView.singleOrDefault({ "userId": { [Database.Operators.EQUALS]: userId } });
     }
 
     async getUserAsync(id) {
-        return await this.userDb.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } })
+        return await this.userTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } })
     }
 
     async getAllUsersAsync() {
-        return await this.userDb.fetchAsync();
+        return await this.userTable.fetchAsync();
     }
 
     async saveUserAsync(user) {
-        const userId = await this.userDb.insertAsync(user);
-        await this.userRoleMappingRepository.saveUserRoleMappingsAsync(userId, user.userRoleId);
+        const userId = await this.userTable.insertAsync(user);
+        await this.saveUserRoleMappingsAsync(userId, user.userRoleId);
 
         if ((!user.accountStatus || user.accountStatus != AccountStatus.ACTIVE) && user.invitationStatus == InvitationStatus.INVITED) {
             const identifier = await this.accountVerificationRepository.saveAccountVerificationRequestAsync(userId, UserType.FACULTY, 24, AccountVerificationActionType.INVITATION);
@@ -45,7 +43,7 @@ export default class UserRepository {
     }
 
     async updateUserAsync(id, user) {
-        this.userRoleMappingRepository.updateUserRoleMappingAsync(id, user.userRoleId);
+        this.updateUserRoleMappingAsync(id, user.userRoleId);
 
         if ((!user.accountStatus || user.accountStatus != AccountStatus.ACTIVE) && user.invitationStatus == InvitationStatus.INVITED) {
             const identifier = await this.accountVerificationRepository.updateAccountVerificationRequestAsync(id, UserType.FACULTY, 24, AccountVerificationActionType.INVITATION);
@@ -56,10 +54,58 @@ export default class UserRepository {
             await this.emailSenderService.sendEmailAsync(user.email, "Invitation", Templates.INVITATION, replacableTokens)
         }
 
-        return await this.userDb.updateAsync(id, user);
+        return await this.userTable.updateAsync(id, user);
     }
 
     async deleteUserAsync(id) {
-        return await this.userDb.deleteAsync(id);
+        return await this.userTable.deleteAsync(id);
+    }
+
+    async getAllUserRolesAsync() {
+        const userRoles = await this.userRoleTable.fetchAsync();
+        userRoles.forEach(userRole => {
+            userRole.permissions = JSON.parse(userRole.permissions);
+        })
+
+        return userRoles;
+    }
+
+    async saveUserRoleAsync(model) {
+        model.permissions = JSON.stringify(model.permissions);
+        return await this.userRoleTable.insertAsync(model);
+    }
+
+    async updateUserRoleAsync(id, model) {
+        model.permissions = JSON.stringify(model.permissions);
+        return await this.userRoleTable.updateAsync(id, model);
+    }
+
+    async deleteUserRoleAsync(id) {
+        return await this.userRoleTable.deleteAsync(id);
+    }
+
+    async saveUserRoleMappingsAsync(userId, userRoleId) {
+        const userRoleMapping = this.getUserRoleMapping(userId, userRoleId);
+        return await this.userRoleMappingTable.insertAsync(userRoleMapping);
+    }
+
+    async updateUserRoleMappingAsync(userId, userRoleId) {
+        let userRoleMapping = await this.userRoleMappingTable.singleOrDefault({ "userId": { [Database.Operators.EQUALS]: userId } });
+        if (userRoleMapping) {
+            if (userRoleMapping.userRoleId != userRoleId) {
+                userRoleMapping.userRoleId = userRoleId;
+                return await this.userRoleMappingTable.updateAsync(userRoleMapping.id, userRoleMapping);
+            }
+        } else {
+            userRoleMapping = this.getUserRoleMapping(userId, userRoleId);
+            return await this.userRoleMappingTable.insertAsync(userRoleMapping);
+        }
+    }
+
+    getUserRoleMapping(userId, userRoleId) {
+        return {
+            userId: userId,
+            userRoleId: userRoleId
+        };
     }
 }

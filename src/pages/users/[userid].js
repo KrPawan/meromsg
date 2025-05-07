@@ -103,37 +103,39 @@ function UserProfile({ currentUser, openModal }) {
             </div>
         </div>
 
-        <div className="mt-6 sm:mt-8 lg:mt-0">
-            <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Email: {currentUser.email}
-            </p>
-            <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Phone number: {currentUser.phoneNumber}
-            </p>
-            <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Date of birth: {currentUser.dateOfBirth}
-            </p>
-            <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Qualification: {currentUser.qualification}
-            </p>
-            <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Experience: {currentUser.experience}
-            </p>
-            <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Date of joining: {currentUser.dateOfJoining}
-            </p>
-            <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Specilization: {currentUser.specilization}
-            </p>
-            <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Emergency contact: {currentUser.emergencyContact}
-            </p>
-            <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Current address: {currentUser.currentAddress}
-            </p>
-            <p className="mb-6 text-gray-500 dark:text-gray-400">
-                Permanent address: {currentUser.permanentAddress}
-            </p>
+        <div className="mt-6 sm:mt-8 lg:mt-0 flex justify-center p-6">
+            <div>
+                <p className="mb-6 text-gray-500 dark:text-gray-400">
+                    Email: {currentUser.email}
+                </p>
+                <p className="mb-6 text-gray-500 dark:text-gray-400">
+                    Phone number: {currentUser.phoneNumber}
+                </p>
+                <p className="mb-6 text-gray-500 dark:text-gray-400">
+                    Date of birth: {currentUser.dateOfBirth}
+                </p>
+                <p className="mb-6 text-gray-500 dark:text-gray-400">
+                    Qualification: {currentUser.qualification}
+                </p>
+                <p className="mb-6 text-gray-500 dark:text-gray-400">
+                    Experience: {currentUser.experience}
+                </p>
+                <p className="mb-6 text-gray-500 dark:text-gray-400">
+                    Date of joining: {currentUser.dateOfJoining}
+                </p>
+                <p className="mb-6 text-gray-500 dark:text-gray-400">
+                    Specilization: {currentUser.specilization}
+                </p>
+                <p className="mb-6 text-gray-500 dark:text-gray-400">
+                    Emergency contact: {currentUser.emergencyContact}
+                </p>
+                <p className="mb-6 text-gray-500 dark:text-gray-400">
+                    Current address: {currentUser.currentAddress}
+                </p>
+                <p className="mb-6 text-gray-500 dark:text-gray-400">
+                    Permanent address: {currentUser.permanentAddress}
+                </p>
+            </div>
         </div>
     </>)
 }
@@ -142,13 +144,13 @@ function UserProfileShimmer() {
     return (<>
         <div className="shrink-0 max-w-md lg:max-w-lg mx-auto animate-pulse">
             <div className="text-center text-gray-500 dark:text-gray-400">
-                <svg className="w-36 h-36 text-gray-400 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                <svg className="mx-auto w-36 h-36 text-gray-400 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
                     <path fillRule="evenodd" d="M12 20a7.966 7.966 0 0 1-5.002-1.756l.002.001v-.683c0-1.794 1.492-3.25 3.333-3.25h3.334c1.84 0 3.333 1.456 3.333 3.25v.683A7.966 7.966 0 0 1 12 20ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10c0 5.5-4.44 9.963-9.932 10h-.138C6.438 21.962 2 17.5 2 12Zm10-5c-1.84 0-3.333 1.455-3.333 3.25S10.159 13.5 12 13.5c1.84 0 3.333-1.455 3.333-3.25S13.841 7 12 7Z" clipRule="evenodd" />
                 </svg>
 
-                <h3 className="mb-1 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-                </h3>
-                <div className="mb-1 h-4 bg-gray-400 rounded-full dark:bg-gray-700 w-36"></div>
+                <div className="mt-3 flex justify-center">
+                    <div className="mb-1 h-4 bg-gray-400 rounded-full dark:bg-gray-700 w-36"></div>
+                </div>
 
                 <ul className="flex justify-center mt-4 space-x-4">
                     <li>
@@ -169,14 +171,16 @@ function UserProfileShimmer() {
             </div>
         </div>
 
-        <div className="mt-6 sm:mt-8 lg:mt-0 animate-pulse">
-            <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
-            <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
-            <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
-            <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
-            <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
-            <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
-            <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
+        <div className="mt-6 sm:mt-8 lg:mt-0 flex justify-center">
+            <div className="animate-pulse">
+                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
+                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
+                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
+                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
+                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
+                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
+                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
+            </div>
         </div>
     </>)
 }

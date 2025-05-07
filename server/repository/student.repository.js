@@ -1,16 +1,19 @@
 import Database from "../db-config/database";
-import { Student } from "../models/student.model";
+import { ClassStudentView, ExcelImportRequest, Student, StudentClassMapping } from "../models";
 import ClassRepository from "./class.repository";
 
 export default class StudentRepository {
 
     constructor(user) {
-        this.studentDb = new Database("Student", Student, user);
+        this.studentTable = new Database(Student, user);
+        this.studentClassMappingTable = new Database(StudentClassMapping, user);
+        this.classStudentView = new Database(ClassStudentView, user);
+        this.excelImportRequestTable = new Database(ExcelImportRequest, user);
         this.classRepository = new ClassRepository(user);
     }
 
     async getStudentAsync(id) {
-        return await this.studentDb.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } });
+        return await this.classStudentView.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } });
     }
 
     async getAllStudentAsync(queryParams) {
@@ -22,55 +25,80 @@ export default class StudentRepository {
             })
         }
 
-        return await this.studentDb.fetchAsync(filters);
+        return await this.classStudentView.fetchAsync(filters);
     }
 
     async getAllStudentExportableDataAsync() {
-        return await this.studentDb.fetchAsync({}, ["firstName", "lastName", "classId", "sectionId", "dateOfBirth", "parentName", "localGuardian", "emergencyContact", "currentAddress", "permanentAddress"]);
+        return await this.classStudentView.fetchAsync({}, ["firstName", "lastName", "classId", "sectionId", "dateOfBirth", "parentName", "localGuardian", "emergencyContact", "currentAddress", "permanentAddress"]);
     }
 
-    async saveStudentAsync(model) {
-        const classModel = await this.classRepository.getOnlyClassAsync(model.classId);
+    async saveStudentAsync(student) {
+        const classModel = await this.classRepository.getOnlyClassAsync(student.classId);
         classModel.regNoConfig = JSON.parse(classModel.regNoConfig ?? "{}");
 
-        model.regNo = classModel.regNoConfig && classModel.regNoConfig.LastUsedNumber ? classModel.regNoConfig.LastUsedNumber + 1 : 1;
-        model.admissionNumber = (new Date()).getFullYear() + '' + model.regNo;
+        student.regNo = classModel.regNoConfig && classModel.regNoConfig.LastUsedNumber ? classModel.regNoConfig.LastUsedNumber + 1 : 1;
+        student.admissionNumber = (new Date()).getFullYear() + '' + student.regNo;
 
-        classModel.regNoConfig.LastUsedNumber = model.regNo;
-        await this.classRepository.updateOnlyClassAsync(model.classId, classModel);
+        classModel.regNoConfig.LastUsedNumber = student.regNo;
+        await this.classRepository.updateOnlyClassAsync(student.classId, classModel);
 
-        return await this.studentDb.insertAsync(model);
+        student.id = await this.studentTable.insertAsync(student);
+        await this.saveStudentClassMapping([student], student.classId, student.sectionId);
+        return student.id;
     }
 
-    async updateStudentAsync(id, model) {
-        return await this.studentDb.updateAsync(id, model);
+    async updateStudentAsync(id, student) {
+        return await this.studentTable.updateAsync(id, student);
     }
 
     async deleteStudentAsync(id) {
-        return await this.studentDb.deleteAsync(id);
+        return await this.studentTable.deleteAsync(id);
     }
 
-    async importStudentsAsync(classId, sectionId, headers, records) {
+    async saveStudentClassMapping(students, classId, sectionId) {
+        let studentClassMappings = [];
+        students.forEach(student => {
+            studentClassMappings.push({
+                studentId: student.id,
+                classId: classId,
+                sectionId: sectionId
+            })
+        })
+
+        await this.studentClassMappingTable.insertBulkAsync(studentClassMappings);
+    }
+
+    async importStudentsAsync(fileName, classId, sectionId, headers, records) {
+        const excelImportRequest = {
+            fileName: fileName,
+            importType: "student",
+            headers: JSON.stringify(headers),
+            records: JSON.stringify(records)
+        }
+
+        const batchId = await this.excelImportRequestTable.insertAsync(excelImportRequest);
         const classModel = await this.classRepository.getOnlyClassAsync(classId);
         classModel.regNoConfig = JSON.parse(classModel.regNoConfig ?? "{}");
 
         let lastUsedRegNo = classModel.regNoConfig && classModel.regNoConfig.LastUsedNumber ? classModel.regNoConfig.LastUsedNumber : 0;
 
-        const students = this.getStudentsData(classId, sectionId, headers, records, lastUsedRegNo);
+        const students = this.getStudentsData(batchId, headers, records, lastUsedRegNo);
         classModel.regNoConfig.LastUsedNumber = lastUsedRegNo + records.length;
         await this.classRepository.updateOnlyClassAsync(classId, classModel);
-        return await this.studentDb.insertBulkAsync(students);
+        await this.studentTable.insertBulkAsync(students);
+        const studentData = await this.studentTable.fetchAsync({ "importBatchId": { [Database.Operators.EQUALS]: batchId } }, ["id"]);
+        await this.saveStudentClassMapping(studentData, classId, sectionId);
+        return true;
     }
 
-    getStudentsData(classId, sectionId, headers, records, lastUsedRegNo) {
+    getStudentsData(batchId, headers, records, lastUsedRegNo) {
         let students = [];
         const date = new Date();
         const year = date.getFullYear();
         records.forEach(record => {
             lastUsedRegNo = lastUsedRegNo + 1;
             let student = {
-                classId: classId,
-                sectionId: sectionId != 'undefined' ? sectionId : 0,
+                importBatchId: batchId,
                 regNo: lastUsedRegNo,
                 admissionNumber: year + '' + lastUsedRegNo,
             };

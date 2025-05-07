@@ -60,18 +60,6 @@ CREATE TABLE User (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE AccountVerificationRequest (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    tenantId VARCHAR(64) NULL,
-    userId INT NOT NULL,
-    identifier VARCHAR(64) NOT NULL DEFAULT(UUID()),
-    userType SMALLINT NOT NULL,
-    actionType SMALLINT NOT NULL,
-    expiresIn VARCHAR(20) NULL DEFAULT(24),
-    createdBy INT NULL,
-    createdOn DATETIME NOT NULL DEFAULT(NOW())
-);
-
 CREATE TABLE UserRole (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
@@ -93,6 +81,38 @@ CREATE TABLE UserRoleMapping (
     createdOn DATETIME NOT NULL DEFAULT(NOW()),
     updatedBy INT NOT NULL,
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
+
+CREATE VIEW UserBasicDetailsView
+AS
+(SELECT
+  U.id as userId,
+  U.tenantId,
+  U.firstName,
+  U.lastName,
+  COALESCE(UR.permissions, '[]') AS permissions,
+  O.id AS orgId,
+  O.fullName AS orgFullName,
+  O.shortName AS orgShortName,
+  AD.noOfPeriods,
+  COALESCE(AD.weekends, '[]') AS weekends
+FROM User U
+INNER JOIN Org O ON O.tenantId = U.tenantId
+LEFT JOIN UserRoleMapping URM ON URM.userId = u.id AND URM.tenantId = U.tenantId
+LEFT JOIN UserRole UR ON UR.id = URM.userRoleId AND URM.tenantId = U.tenantId
+LEFT JOIN AcademicDetails AD ON AD.tenantId = U.tenantId
+);
+
+CREATE TABLE AccountVerificationRequest (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NULL,
+    userId INT NOT NULL,
+    identifier VARCHAR(64) NOT NULL DEFAULT(UUID()),
+    userType SMALLINT NOT NULL,
+    actionType SMALLINT NOT NULL,
+    expiresIn VARCHAR(20) NULL DEFAULT(24),
+    createdBy INT NULL,
+    createdOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
 CREATE TABLE Class (
@@ -139,18 +159,54 @@ CREATE TABLE Student (
     admissionNumber VARCHAR(50) NULL,
     firstName VARCHAR(100) NOT NULL,
     lastName VARCHAR(100) NULL,
-    classId INT NOT NULL,
-    sectionId INT NULL,
     dateOfBirth VARCHAR(20) NULL,
     parentName VARCHAR(100) NULL,
     localGuardian VARCHAR(100) NULL,
     emergencyContact VARCHAR(100) NULL,
     currentAddress VARCHAR(100) NULL,
     permanentAddress VARCHAR(100) NULL,
+    importBatchId INT NULL,
     createdBy INT NOT NULL,
     createdOn DATETIME NOT NULL DEFAULT(NOW()),
     updatedBy INT NOT NULL,
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
+
+CREATE TABLE StudentClassMapping (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    studentId INT NOT NULL,
+    classId INT NOT NULL,
+    sectionId INT NULL,
+    createdBy INT NOT NULL,
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL,
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
+
+CREATE VIEW ClassStudentView 
+AS
+(SELECT
+    s.id,
+    s.tenantId,
+    s.regNo,
+    s.admissionNumber,
+    s.firstName,
+    s.lastName,
+    c.name as className,
+    sec.name as sectionName,
+    scm.classId,
+    scm.sectionId,
+    s.dateOfBirth,
+    s.parentName,
+    s.localGuardian,
+    s.emergencyContact,
+    s.currentAddress,
+    s.permanentAddress
+FROM Student s
+INNER JOIN StudentClassMapping scm ON scm.studentId = s.id AND scm.tenantId = s.tenantId
+INNER JOIN Class c ON c.id = scm.classId and c.tenantId = s.tenantId
+LEFT JOIN Section sec ON sec.id = scm.sectionId and sec.tenantId = s.tenantId
 );
 
 CREATE TABLE TimeTable (
@@ -167,62 +223,6 @@ CREATE TABLE TimeTable (
     updatedBy INT NOT NULL,
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
-
-START TRANSACTION;
-    BEGIN
-
-        -- Declare and assign a UUID to the variable
-        SET @newTenantId = UUID();
-        SET @email = 'admin@gmail.com';
-        SET @password = 'admin';
-
-        INSERT INTO Org (
-            tenantId, fullName, shortName, establishedOn, registrationNumber, contactNumber, fullAddress, createdBy, createdOn, updatedBy, updatedOn
-        )
-        VALUES (
-            @newTenantId, 'Nidhi Tech Labs', 'N.T.L', '01-01-1990', '98765678', '0987654321', 'Birgunj, Nepal', '0', NOW(), '0', NOW()
-        );
-
-        -- Insert into User table
-        INSERT INTO User (
-          tenantId, firstName, lastName, email, phoneNumber, dateOfBirth, qualification, experience, dateOfJoining,
-          specilization, emergencyContact, currentAddress, permanentAddress, createdBy, createdOn, updatedBy, updatedOn
-        )
-        VALUES (
-          @newTenantId, 'Admin', 'Kumar', @email, '0987654321', '1990-01-01', 'B-Tech', '10 years',
-          '2020-01-01', 'Math, Science, English', '0987654321', 'Nepal', 'Nepal', 0, NOW(), 0, NOW()
-        );
-
-        -- Insert into OAuthUser table
-        INSERT INTO OAuthUser (
-          tenantId, userId, name, email, phoneNumber, hashedPassword, userType, status
-        )
-        VALUES (
-          @newTenantId,
-          (SELECT id FROM User WHERE email = @email ORDER BY id DESC LIMIT 1),
-          'Admin', @email, '0987654321', @password, 1, 1
-        );
-    COMMIT;
-END;
-
-CREATE VIEW UserBasicView
-AS
-SELECT
-  U.id as userId,
-  U.tenantId,
-  U.firstName,
-  U.lastName,
-  COALESCE(UR.permissions, '[]') AS permissions,
-  O.id AS orgId,
-  O.fullName AS orgFullName,
-  O.shortName AS orgShortName,
-  AD.noOfPeriods,
-  AD.weekends
-FROM User U
-INNER JOIN Org O ON O.tenantId = U.tenantId
-LEFT JOIN UserRoleMapping URM ON URM.userId = u.id AND URM.tenantId = U.tenantId
-LEFT JOIN UserRole UR ON UR.id = URM.userRoleId AND URM.tenantId = U.tenantId
-LEFT JOIN AcademicDetails AD ON AD.tenantId = U.tenantId
 
 CREATE TABLE FeeComponent (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -267,3 +267,89 @@ CREATE TABLE FeePayment (
     updatedBy INT NOT NULL DEFAULT(0),
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
+
+CREATE TABLE AttendanceLogs (
+    id INT(11) AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    year INT(11) NOT NULL,
+    month INT(11) NOT NULL,
+    day INT(11) NOT NULL,
+    studentId INT(11) NOT NULL,
+    classId INT(11) NOT NULL,
+    sectionId INT(11) NULL,
+    subjectId INT(11) NOT NULL,
+    status VARCHAR(2) NOT NULL,
+    createdBy INT NOT NULL DEFAULT(0),
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL DEFAULT(0),
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
+
+CREATE TABLE ErrorLogs (
+    id INT(11) AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    method VARCHAR(10) NOT NULL,
+    url VARCHAR(1000) NOT NULL,
+    exception VARCHAR(2048) NOT NULL,
+    createdBy INT NOT NULL DEFAULT(0),
+    createdOn DATETIME NOT NULL DEFAULT(NOW())
+);
+
+CREATE TABLE ExcelImportRequest (
+    id INT(11) AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    fileName VARCHAR(500) NOT NULL,
+    importType VARCHAR(100) NOT NULL,
+    headers VARCHAR(1000) NOT NULL,
+    records VARCHAR(2048) NOT NULL,
+    createdBy INT NOT NULL,
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL,
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- Declare and assign a UUID to the variable
+SET @newTenantId = UUID();
+SET @email = 'admin@gmail.com';
+SET @password = 'admin';
+
+INSERT INTO Org (
+    tenantId, fullName, shortName, establishedOn, registrationNumber, contactNumber, fullAddress, createdBy, createdOn, updatedBy, updatedOn
+   )
+   VALUES (
+    @newTenantId, 'Nidhi Tech Labs', 'N.T.L', '01-01-1990', '98765678', '0987654321', 'Birgunj, Nepal', '0', NOW(), '0', NOW()
+   );
+
+-- Insert into User table
+INSERT INTO User (
+    tenantId, firstName, lastName, email, phoneNumber, dateOfBirth, qualification, experience, dateOfJoining,
+    specilization, emergencyContact, currentAddress, permanentAddress, createdBy, createdOn, updatedBy, updatedOn
+   )
+   VALUES (
+    @newTenantId, 'Admin', 'Kumar', @email, '0987654321', '1990-01-01', 'B-Tech', '10 years',
+    '2020-01-01', 'Math, Science, English', '0987654321', 'Nepal', 'Nepal', 0, NOW(), 0, NOW()
+   );
+
+-- Insert into OAuthUser table
+INSERT INTO OAuthUser (
+    tenantId, userId, email, phoneNumber, hashedPassword, userType, status
+   )
+   VALUES (
+    @newTenantId,
+    (SELECT id FROM User WHERE email = @email ORDER BY id DESC LIMIT 1),
+    @email, '0987654321', @password, 1, 1
+   );

@@ -281,10 +281,10 @@ function StudentProfile({ currentStudent, showModal }) {
                     Admission no: {currentStudent.admissionNumber}
                 </p>
                 <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Class: {currentStudent.classId}
+                    Class: {currentStudent.className}
                 </p>
                 <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Section: {currentStudent.sectionId}
+                    Section: {currentStudent.sectionName}
                 </p>
                 <p className="mb-6 text-gray-500 dark:text-gray-400">
                     Parent name: {currentStudent.parentName}

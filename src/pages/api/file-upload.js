@@ -26,27 +26,22 @@ const handler = async (req, res, token) => {
             res.status(200).send(workbook);
             break;
         case "POST":
-            try {
-                const { classId, sectionId } = req.query;
-                const form = new IncomingForm();
-                const [fields, files] = await new Promise((resolve, reject) => {
-                    form.parse(req, (err, fields, files) => {
-                        if (err) reject(err);
-                        else resolve([fields, files]);
-                    });
+            const { classId, sectionId } = req.query;
+            const form = new IncomingForm();
+            const [fields, files] = await new Promise((resolve, reject) => {
+                form.parse(req, (err, fields, files) => {
+                    if (err) reject(err);
+                    else resolve([fields, files]);
                 });
+            });
 
-                if (!files.file) {
-                    return res.status(400).json({ error: "No file uploaded" });
-                }
-
-                const { headers, records } = await ExcelImportExtension.extractData(files.file[0]);
-                await studentRepository.importStudentsAsync(classId, sectionId, headers, records);
-                res.status(200).json({ message: "File uploaded successfully" });
-            } catch (error) {
-                console.error("Error processing file:", error);
-                res.status(500).json({ error: "Error processing file" });
+            if (!files.file) {
+                return res.status(400).json({ error: "No file uploaded" });
             }
+
+            const { headers, records } = await ExcelImportExtension.extractData(files.file[0]);
+            await studentRepository.importStudentsAsync(files.file[0].originalFilename, classId, sectionId, headers, records);
+            res.status(200).json({ message: "File uploaded successfully" });
             break;
         default:
             res.status(405).json('Method not allowed');

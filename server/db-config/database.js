@@ -1,8 +1,9 @@
 import MariaDB from "./mariadb";
 
 class Database extends MariaDB {
-    constructor(tableName, schema, user) {
-        super(tableName, schema, user?.tenantId);
+    constructor(schema, user) {
+        super(schema, user?.tenantId);
+        if (!schema.TableName) throw new Error("Schema does not have TableName property");
         this.user = user;
     }
 
@@ -27,7 +28,7 @@ class Database extends MariaDB {
         if (!model) throw new Error("Unable to insert null");
 
         this.setAuditFieldOnInsert(model);
-        return await super.insertAsync(model);
+        return await super.insertAsync(this.getCleanData(model));
     }
 
     async insertBulkAsync(models) {
@@ -38,13 +39,13 @@ class Database extends MariaDB {
             this.setAuditFieldOnInsert(model);
         });
 
-        return await super.insertBulkAsync(models);
+        return await super.insertBulkAsync(this.getCleanDatas(models));
     }
 
     async updateAsync(id, model, filters) {
         if (!id || !model) throw new Error("Unable to update null");
         this.setAuditFieldOnUpdate(model);
-        return await super.updateAsync(id, model, filters);
+        return await super.updateAsync(id, this.getCleanData(model), filters);
     }
 
     async updateBulkAsync(models, filters) {
@@ -55,7 +56,7 @@ class Database extends MariaDB {
             this.setAuditFieldOnUpdate(model);
         });
 
-        return await super.updateBulkAsync(models, filters);
+        return await super.updateBulkAsync(this.getCleanDatas(models), filters);
     }
 
     async deleteAsync(id) {
@@ -75,6 +76,28 @@ class Database extends MariaDB {
         if (!filters) throw new Error("Invalid data");
 
         return await super.deleteBulkByFilterAsync(filters);
+    }
+
+    getCleanData(data) {
+        Object.keys(data).forEach(key => {
+            if (data[key] == "" && data[key] != 0 && data[key] != "0") {
+                delete (data[key]);
+            }
+        })
+
+        return data;
+    }
+
+    getCleanDatas(datas) {
+        datas.forEach(data => {
+            Object.keys(data).forEach(key => {
+                if (data[key] == "") {
+                    delete (data[key]);
+                }
+            })
+        })
+
+        return datas;
     }
 
     setAuditFieldOnInsert(model) {

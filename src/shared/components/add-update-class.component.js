@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
-import { useToaster } from "../contexts";
-import { Constants } from "../models";
 import { ClassService } from "@/services";
+import { useEffect, useState } from "react";
+import { useLoader, useToaster } from "../contexts";
+import { Constants } from "../models";
 
 export default function AddOrUpdateClassComponent({ selectedClass, closeModal, fetchData }) {
 
     const { showToaster } = useToaster();
     const [currentClass, setCurrentClass] = useState({ identifier: "KG", name: "Kindergarden", noOfPeriods: "7", sections: [], subjects: [] });
+    const { showLoader, hideLoader } = useLoader();
+
     useEffect(() => {
         if (selectedClass) {
             selectedClass.sections.forEach((sec, index) => {
@@ -80,10 +82,12 @@ export default function AddOrUpdateClassComponent({ selectedClass, closeModal, f
     };
 
     const saveOrUpdateClass = async () => {
+        showLoader();
         (selectedClass ?
             ClassService.updateClassAsync(selectedClass.id, currentClass) :
             ClassService.saveClassAsync(currentClass)
         ).then(() => {
+            hideLoader();
             closeModal();
             showToaster("success", selectedClass ? "Class updated successfully" : "Class added successfully");
             fetchData();

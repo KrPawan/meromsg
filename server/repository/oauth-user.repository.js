@@ -1,37 +1,37 @@
 import Database from "../db-config/database";
-import { OAuthUser } from "../models/oauth-user.model";
+import { OAuthUser } from "../models";
 
 export default class OAuthUserRepository {
 
     constructor(user) {
-        this.oAuthDb = new Database("OAuthUser", OAuthUser, user);
+        this.oAuthUserTable = new Database(OAuthUser, user);
     }
 
     async getOAuthUserByEmailAsync(email) {
-        return await this.oAuthDb.singleOrDefault({ "email": { [Database.Operators.EQUALS]: email } }, ["tenantId", "userId", "email", "hashedPassword", "phoneNumber", "userType", "status"]);
+        return await this.oAuthUserTable.singleOrDefault({ "email": { [Database.Operators.EQUALS]: email } }, ["tenantId", "userId", "email", "hashedPassword", "phoneNumber", "userType", "status"]);
     }
 
     async getOAuthUserByUserIdAsync(userId) {
-        return await this.oAuthDb.singleOrDefault({ "userId": { [Database.Operators.EQUALS]: userId } });
+        return await this.oAuthUserTable.singleOrDefault({ "userId": { [Database.Operators.EQUALS]: userId } });
     }
 
     async getOAuthUserAsync(id) {
-        return await this.oAuthDb.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } });
+        return await this.oAuthUserTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } });
     }
 
     async getAllUsersAsync() {
-        return await this.oAuthDb.fetchAsync();
+        return await this.oAuthUserTable.fetchAsync();
     }
 
     async saveOAuthUserAsync(oauthUser) {
-        return await this.oAuthDb.insertAsync(oauthUser);
+        return await this.oAuthUserTable.insertAsync(oauthUser);
     }
 
     async updateOAuthUserAsync(id, oauthUser) {
-        return await this.oAuthDb.updateAsync(id, oauthUser);
+        return await this.oAuthUserTable.updateAsync(id, oauthUser);
     }
 
     async deleteOAuthUserAsync(id) {
-        return await this.oAuthDb.deleteAsync(id);
+        return await this.oAuthUserTable.deleteAsync(id);
     }
 }

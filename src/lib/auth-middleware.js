@@ -1,4 +1,5 @@
 import { getToken } from "next-auth/jwt";
+import { LogsRepository } from "../../server/repository";
 
 export const withAuthMiddleware = (handler) => async (req, res) => {
 
@@ -17,6 +18,8 @@ export const withAuthMiddleware = (handler) => async (req, res) => {
         const result = await handler(req, res, token);
         return res.status(200).json(result ?? "");
     } catch (error) {
+        const logRepository = new LogsRepository(token);
+        logRepository.saveErrorLog({ url: req.url, method: req.method, exception: error.message });
         console.log(error)
         return res.status(500).json({ error: error.message });
     }

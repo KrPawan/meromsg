@@ -89,7 +89,7 @@ export default function TimeTableItemComponent({ selectedClass, openModal }) {
                                                 </td>
                                             ))}
                                             {day.isWeekend &&
-                                                <td colSpan={day.periods.length} className="text-center bg-gray-100 dark:bg-gray-900">W e e k e n d</td>
+                                                <td colSpan={selectedClass.noOfPeriods} className="text-center bg-gray-100 dark:bg-gray-900">W e e k e n d</td>
                                             }
                                         </tr>
                                     ))}

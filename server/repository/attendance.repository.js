@@ -1,11 +1,10 @@
 import Database from "../db-config/database";
-import { AttendanceLogs } from "../models/attendance.model";
+import { AttendanceLogs } from "../models";
 
 export default class AttendanceRepository {
 
     constructor(user) {
-        this.attendanceLogsTable = new Database("AttendanceLogs", AttendanceLogs, user);
-        this.user = user;
+        this.attendanceLogsTable = new Database(AttendanceLogs, user);
     }
 
     async saveAttendanceLogs(attendanceLogs) {

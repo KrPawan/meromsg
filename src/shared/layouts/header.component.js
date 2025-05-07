@@ -46,7 +46,7 @@ export default function HeaderComponent({ user, org }) {
                             className="mr-3 h-8"
                             alt="Flowbite Logo"
                         />
-                        <span className="self-center text-2xl font-semibold whitespace-nowrap dark:text-white">{org.fullName}</span>
+                        <span className="self-center text-2xl font-semibold whitespace-nowrap dark:text-white text-primary-900">{org.fullName}</span>
                     </a>
                     <form action="#" method="GET" className="hidden md:block md:pl-2">
                         <label htmlFor="topbar-search" className="sr-only">Search</label>

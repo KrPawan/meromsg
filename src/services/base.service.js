@@ -5,7 +5,7 @@ export default class BaseService {
             headers: { 'Content-Type': 'application/json' }
         });
 
-        return await data.json();
+        return await this.convertResponse(data);
     }
 
     async postAsync(url, body) {
@@ -15,7 +15,7 @@ export default class BaseService {
             body: JSON.stringify(body)
         });
 
-        return await data.json();
+        return await this.convertResponse(data);
     }
 
     async putAsync(url, body) {
@@ -25,7 +25,7 @@ export default class BaseService {
             body: JSON.stringify(body)
         });
 
-        return await data.json();
+        return await this.convertResponse(data);
     }
 
     async deleteAsync(url) {
@@ -34,7 +34,7 @@ export default class BaseService {
             headers: { 'Content-Type': 'application/json' }
         });
 
-        return await data.json();
+        return await this.convertResponse(data);
     }
 
     async sendFileAsync(url, formData) {
@@ -43,6 +43,15 @@ export default class BaseService {
             body: formData
         });
 
-        return await data.json();
+        return await this.convertResponse(data);
+    }
+
+    async convertResponse(data) {
+        const result = await data.json();
+        if (data.ok) {
+            return result;
+        } else {
+            throw new Error(result.error)
+        }
     }
 }

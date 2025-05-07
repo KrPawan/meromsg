@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { StudentService } from "@/services";
+import { useLoader, useToaster } from "../contexts";
 
 export default function StudentImportComponent({ headerTitle, modalid, closeModal, allClasses, selectedClassId, fetchData }) {
 
     const [fileDetails, setFileDetails] = useState(null);
     const [classDetails, setClassDetails] = useState({ classId: selectedClassId, sectionId: "" });
     const [allSections, setAllSections] = useState([]);
+    const { showLoader, hideLoader } = useLoader();
+    const { showToaster } = useToaster();
 
     const selectClassDetail = (e) => {
         const { name, value } = e.target;
@@ -44,9 +47,15 @@ export default function StudentImportComponent({ headerTitle, modalid, closeModa
         const formData = new FormData();
         formData.append('file', fileDetails, fileDetails.name);
 
+        showLoader();
         StudentService.importCandidates(classDetails.classId, classDetails.sectionId, formData).then(data => {
+            hideLoader();
+            showToaster("success", "Students imported successfully");
             closeModal();
             fetchData();
+        }).catch(err => {
+            hideLoader();
+            showToaster("error", "Unable to import the students");
         })
 
     }

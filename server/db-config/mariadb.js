@@ -13,21 +13,20 @@ const dbPool = pool.promise();
 
 export default class MariaDB {
 
-    constructor(tableName, model, tenantId) {
-        this.tableName = tableName;
-        this.model = model;
+    constructor(schema, tenantId) {
+        this.schema = schema;
         this.tenantId = tenantId;
     }
 
     async singleOrDefault(filters, columns = []) {
         const { columnsToFetch, whereClause, values } = this.getWhereClauseWithColumns(filters, columns);
-        const result = await dbPool.query(`SELECT ${columnsToFetch} FROM ${this.tableName} ${whereClause} LIMIT 1`, values);
+        const result = await dbPool.query(`SELECT ${columnsToFetch} FROM ${this.schema.TableName} ${whereClause} LIMIT 1`, values);
         return result[0];
     }
 
     async fetchAsync(filters = {}, columns = []) {
         const { columnsToFetch, whereClause, values } = this.getWhereClauseWithColumns(filters, columns);
-        const result = await dbPool.query(`SELECT ${columnsToFetch} FROM ${this.tableName} ${whereClause}`, values);
+        const result = await dbPool.query(`SELECT ${columnsToFetch} FROM ${this.schema.TableName} ${whereClause}`, values);
         return result[0];
     }
 
@@ -39,16 +38,16 @@ export default class MariaDB {
     }
 
     async countAsync() {
-        const result = await dbPool.query(`SELECT COUNT(1) as 'Count' FROM ${this.tableName}`);
+        const result = await dbPool.query(`SELECT COUNT(1) as 'Count' FROM ${this.schema.TableName}`);
         return result[0][0].Count;
     }
 
     async insertAsync(model) {
-        let keys = Object.keys(model).filter(col => col.toLowerCase() != this.model.PrimaryKey.toLowerCase());
+        let keys = Object.keys(model).filter(col => col.toLowerCase() != this.schema.PrimaryKey.toLowerCase());
         let params = [];
         var columns = [];
         keys.forEach(key => {
-            if (this.model.Columns.find(col => col.toLowerCase() == key.toLowerCase())) {
+            if (this.schema.Columns.find(col => col.toLowerCase() == key.toLowerCase())) {
                 columns.push(key);
                 params.push(model[key]);
             }
@@ -56,7 +55,7 @@ export default class MariaDB {
 
         const parameterList = params.map(_ => "?").join(", ");
         const columnList = columns.join(", ");
-        const result = await dbPool.query(`INSERT INTO ${this.tableName} (${columnList}) VALUES (${parameterList})`, params);
+        const result = await dbPool.query(`INSERT INTO ${this.schema.TableName} (${columnList}) VALUES (${parameterList})`, params);
 
         return result[0].insertId;
     }
@@ -66,8 +65,8 @@ export default class MariaDB {
         if (!models || !Array.isArray(models)) throw new Error("Invalid arguments");
 
         let columns = Object.keys(models[0]); // Get column names from first object
-        columns = columns.filter(col => col.toLowerCase() !== this.model.PrimaryKey.toLowerCase()); // Remove "id" if auto-incremented
-        columns = columns.filter(col => this.model.Columns.some(_ => _.toLowerCase() == col.toLowerCase())); // Remove unwanted columns
+        columns = columns.filter(col => col.toLowerCase() !== this.schema.PrimaryKey.toLowerCase()); // Remove "id" if auto-incremented
+        columns = columns.filter(col => this.schema.Columns.some(_ => _.toLowerCase() == col.toLowerCase())); // Remove unwanted columns
 
         let columnList = columns.join(", ");
         let parameterPlaceholders = `(${columns.map(_ => "?").join(", ")})`; // (?,?,?)
@@ -78,7 +77,7 @@ export default class MariaDB {
             values.push(params);
         });
 
-        let query = `INSERT INTO ${this.tableName} (${columnList}) VALUES ${models.map(_ => parameterPlaceholders).join(", ")}`;
+        let query = `INSERT INTO ${this.schema.TableName} (${columnList}) VALUES ${models.map(_ => parameterPlaceholders).join(", ")}`;
 
         const result = await dbPool.query(query, values.flat());
         return result[0].affectedRows;
@@ -86,7 +85,7 @@ export default class MariaDB {
 
     async updateAsync(id, model, filters = {}) {
         const excludeFields = ["createdBy", "createdOn", "tenantId"];
-        let keys = Object.keys(model).filter(col => col.toLowerCase() != this.model.PrimaryKey.toLowerCase() && !excludeFields.some(_ => _.toLowerCase() == col.toLowerCase()));
+        let keys = Object.keys(model).filter(col => col.toLowerCase() != this.schema.PrimaryKey.toLowerCase() && !excludeFields.some(_ => _.toLowerCase() == col.toLowerCase()));
 
         if (filters && typeof filters == "object") {
             const operatorType = Object.keys(filters)[0];
@@ -101,14 +100,14 @@ export default class MariaDB {
         let params = [];
         var updateColumns = [];
         keys.forEach(key => {
-            if (this.model.Columns.find(col => col.toLowerCase() == key.toLowerCase())) {
+            if (this.schema.Columns.find(col => col.toLowerCase() == key.toLowerCase())) {
                 updateColumns.push(`${key} = ?`);
                 params.push(model[key]);
             }
         })
 
-        const { whereClause, values } = this.getWhereClause({ [this.model.PrimaryKey]: { [MariaDB.Operators.EQUALS]: id } }, params);
-        const result = await dbPool.query(`UPDATE ${this.tableName} SET ${updateColumns.join(", ")} ${whereClause}`, values);
+        const { whereClause, values } = this.getWhereClause({ [this.schema.PrimaryKey]: { [MariaDB.Operators.EQUALS]: id } }, params);
+        const result = await dbPool.query(`UPDATE ${this.schema.TableName} SET ${updateColumns.join(", ")} ${whereClause}`, values);
 
         return result[0].affectedRows;
     }
@@ -123,8 +122,8 @@ export default class MariaDB {
     }
 
     async deleteAsync(id) {
-        const { whereClause, values } = this.getWhereClause({ [this.model.PrimaryKey]: { [MariaDB.Operators.EQUALS]: id } });
-        const result = await dbPool.query(`DELETE FROM ${this.tableName} ${whereClause}`, values);
+        const { whereClause, values } = this.getWhereClause({ [this.schema.PrimaryKey]: { [MariaDB.Operators.EQUALS]: id } });
+        const result = await dbPool.query(`DELETE FROM ${this.schema.TableName} ${whereClause}`, values);
         return result[0].affectedRows;
     }
 
@@ -132,15 +131,15 @@ export default class MariaDB {
         if (ids && ids.length == 0) return;
         if (!ids || !Array.isArray(ids)) throw new Error("Invalid argument");
 
-        const { whereClause, values } = this.getWhereClause({ [this.model.PrimaryKey]: { [MariaDB.Operators.IN]: ids } });
-        const result = await dbPool.query(`DELETE FROM ${this.tableName} ${whereClause}`, values);
+        const { whereClause, values } = this.getWhereClause({ [this.schema.PrimaryKey]: { [MariaDB.Operators.IN]: ids } });
+        const result = await dbPool.query(`DELETE FROM ${this.schema.TableName} ${whereClause}`, values);
         return result[0].affectedRows;
     }
 
     async deleteBulkByFilterAsync(filters) {
         if (!filters) throw new Error("Invalid arguments");
         const { whereClause, values } = this.getWhereClause(filters);
-        const result = await dbPool.query(`DELETE FROM ${this.tableName} ${whereClause}`, values);
+        const result = await dbPool.query(`DELETE FROM ${this.schema.TableName} ${whereClause}`, values);
         return result[0].affectedRows;
     }
 
@@ -148,7 +147,7 @@ export default class MariaDB {
         const excludeColumns = ["tenantId", "createdBy", "createdOn", "updatedBy", "updatedOn"];
         const { whereClause, values } = this.getWhereClause(filters);
         const columnsToFetch = columns && columns.length ? columns.join(", ") :
-            this.model.Columns.filter(col => !excludeColumns.includes(col)).join(", ");
+            this.schema.Columns.filter(col => !excludeColumns.includes(col)).join(", ");
 
         return { columnsToFetch, whereClause, values };
     }
@@ -179,7 +178,7 @@ export default class MariaDB {
                     return subConditions.join(` ${key === MariaDB.Operators.OR ? "OR" : "AND"} `);
                 }
 
-                if (!this.model.Columns.find(col => col.toLowerCase() == key.toLowerCase())) {
+                if (!this.schema.Columns.find(col => col.toLowerCase() == key.toLowerCase())) {
                     throw new Error(`Invalid column ${key}`);
                 }
 

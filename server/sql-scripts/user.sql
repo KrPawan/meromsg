@@ -21,6 +21,49 @@ CREATE TABLE User (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
+CREATE TABLE UserRole (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    description VARCHAR(500) NULL,
+    permissions VARCHAR(500) NOT NULL,
+    createdBy INT NOT NULL,
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL,
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
+
+CREATE TABLE UserRoleMapping (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    userId INT NOT NULL,
+    userRoleId INT NOT NULL,
+    createdBy INT NOT NULL,
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL,
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
+
+CREATE VIEW UserBasicDetailsView
+AS
+(SELECT
+  U.id as userId,
+  U.tenantId,
+  U.firstName,
+  U.lastName,
+  COALESCE(UR.permissions, '[]') AS permissions,
+  O.id AS orgId,
+  O.fullName AS orgFullName,
+  O.shortName AS orgShortName,
+  AD.noOfPeriods,
+  COALESCE(AD.weekends, '[]') AS weekends
+FROM User U
+INNER JOIN Org O ON O.tenantId = U.tenantId
+LEFT JOIN UserRoleMapping URM ON URM.userId = u.id AND URM.tenantId = U.tenantId
+LEFT JOIN UserRole UR ON UR.id = URM.userRoleId AND URM.tenantId = U.tenantId
+LEFT JOIN AcademicDetails AD ON AD.tenantId = U.tenantId
+);
+
 CREATE TABLE AccountVerificationRequest (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NULL,
