@@ -1,6 +1,6 @@
 export class FeeComponent {
     static TableName = "FeeComponent";
-    static Columns = ["id", "tenantId", "name", "payFrequency", "amount", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static Columns = ["id", "tenantId", "name", "payFrequency", "amount", "occurances", "createdBy", "createdOn", "updatedBy", "updatedOn"];
     static PrimaryKey = "id";
 }
 

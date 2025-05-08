@@ -12,6 +12,7 @@ CREATE TABLE Student (
     currentAddress VARCHAR(100) NULL,
     permanentAddress VARCHAR(100) NULL,
     importBatchId INT NULL,
+    dueAmount INT NOT NULL DEFAULT(0),
     createdBy INT NOT NULL,
     createdOn DATETIME NOT NULL DEFAULT(NOW()),
     updatedBy INT NOT NULL,
@@ -48,7 +49,8 @@ AS
     s.localGuardian,
     s.emergencyContact,
     s.currentAddress,
-    s.permanentAddress
+    s.permanentAddress,
+    s.dueAmount
 FROM Student s
 INNER JOIN StudentClassMapping scm ON scm.studentId = s.id AND scm.tenantId = s.tenantId
 INNER JOIN Class c ON c.id = scm.classId and c.tenantId = s.tenantId

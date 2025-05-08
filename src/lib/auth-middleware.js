@@ -1,5 +1,5 @@
 import { getToken } from "next-auth/jwt";
-import { LogsRepository } from "../../server/repository";
+import LogsRepository from "../../server/repository/logs.repository";
 
 export const withAuthMiddleware = (handler) => async (req, res) => {
 

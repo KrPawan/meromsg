@@ -1,10 +1,12 @@
+import { BillingService, PaymentService } from "@/services";
 import { useEffect, useState } from "react";
-import { useToaster } from "../contexts";
-import { FeesService, PaymentService } from "@/services";
+import { useLoader, useToaster } from "../contexts";
+import { Constants } from "../models";
 
-export default function PayStudentFeeComponent({ classId, studentId, closeModal }) {
+export default function PayStudentFeeComponent({ classId, studentId, closeModal, isOpen }) {
 
     const { showToaster } = useToaster();
+    const { showLoader, hideLoader } = useLoader();
 
     const [showAddFeeComponent, setShowAddFeeComponent] = useState(false);
     const [feeStructures, setFeeStructures] = useState([]);
@@ -12,21 +14,34 @@ export default function PayStudentFeeComponent({ classId, studentId, closeModal 
     const [remainingFeeComponents, setRemainingFeeComponents] = useState([]);
     const [isFormSubmitted, setIsFormSubmitted] = useState(false);
     const [showDiscount, setShowDiscount] = useState(false);
-    const [fees, setFees] = useState({ subTotal: 0, total: 0, discount: 0 });
+    const [fees, setFees] = useState({ subTotal: 0, total: 0, discount: 0, paymentMethod: "cash", transactionId: "", note: "", amountReceived: 0, pendingAmount: 0 });
+    const [previousDues, setPreviousDues] = useState(0);
+    const [showPartialPayment, setShowPartialPayment] = useState(false);
 
     const getFeeComponentsAndStructure = () => {
-        FeesService.getClassFeeStructuresAsync(classId).then(data => {
-            const feeStructures = data.feeStructures.length > 0 ? data.feeStructures : data.feeComponents;
-            recalculateTotal(feeStructures);
-            setFeeStructures(feeStructures);
+        recalculateTotal([]);
+        setFeeStructures([]);
+        setFeeComponents([]);
+        setRemainingFeeComponents([]);
+        setShowDiscount(false);
+        setIsFormSubmitted(false);
+        setShowAddFeeComponent(false);
+        setShowPartialPayment(false);
+        BillingService.getBillingDetails(studentId).then(data => {
+            if (data.previousDues) {
+                setPreviousDues(data.previousDues);
+            }
+            recalculateTotal(data.feeStructures, fees.discount, data.previousDues);
+            setFeeStructures(data.feeStructures);
             setFeeComponents(data.feeComponents);
-        })
+            setRemainingFeeComponents(data.feeComponents.filter(fc => !data.feeStructures.some(fs => fs.feeComponentId == fc.id)));
+        });
     }
 
     useEffect(() => {
-        if (classId)
+        if (isOpen && classId)
             getFeeComponentsAndStructure();
-    }, [classId])
+    }, [isOpen, classId])
 
     const addNewFeeComponent = () => {
         setFeeStructures([...feeStructures, { isEditable: true, classId: classId, name: "", payFrequency: "onetime", amount: "" }])
@@ -37,17 +52,17 @@ export default function PayStudentFeeComponent({ classId, studentId, closeModal 
         newFeeStructures.splice(index, 1);
         setFeeStructures(newFeeStructures);
         setRemainingFeeComponents(feeComponents.filter(fc => !newFeeStructures.some(fs => fs.feeComponentId == fc.id)));
-        recalculateTotal(newFeeStructures);
+        recalculateTotal(newFeeStructures, fees.discount, previousDues);
     }
 
     const selectFromFeeComponents = (e) => {
         const { value } = e.target;
         const component = feeComponents.find(fc => fc.id == value);
-        const newFeeStructures = [...feeStructures, { classId: classId, feeComponentId: value, name: component.name, payFrequency: component.payFrequency, amount: component.amount }];
+        const newFeeStructures = [...feeStructures, { isEditable: true, classId: classId, feeComponentId: value, name: component.name, payFrequency: component.payFrequency, amount: component.amount }];
         setFeeStructures(newFeeStructures);
         setShowAddFeeComponent(false);
         setRemainingFeeComponents(feeComponents.filter(fc => !newFeeStructures.some(fs => fs.feeComponentId == fc.id)));
-        recalculateTotal(newFeeStructures);
+        recalculateTotal(newFeeStructures, fees.discount, previousDues);
     }
 
     const handleInputChange = (index, e) => {
@@ -55,55 +70,64 @@ export default function PayStudentFeeComponent({ classId, studentId, closeModal 
         const updatedStructures = [...feeStructures];
         updatedStructures[index][name] = value;
         setFeeStructures(updatedStructures);
-        recalculateTotal(updatedStructures);
+        recalculateTotal(updatedStructures, fees.discount, previousDues);
+    }
+
+    const handleFeeChange = (e) => {
+        const { name, value } = e.target;
+        setFees((prev) => ({
+            ...prev,
+            [name]: value
+        }))
     }
 
     const handleDiscountChange = (e) => {
         const { value } = e.target;
-        recalculateTotal(feeStructures, value);
+        recalculateTotal(feeStructures, value, previousDues);
     }
 
     const removeDiscount = () => {
         setShowDiscount(false);
-        recalculateTotal(feeStructures);
+        recalculateTotal(feeStructures, 0, previousDues);
     }
 
-    const recalculateTotal = (allComponents, discount) => {
-        let total = 0;
+    const handleAmountReceived = (e) => {
+        const { value } = e.target;
+        setFees((prev) => ({ ...prev, amountReceived: +value, pendingAmount: fees.total - (+value) }));
+    }
+
+    const recalculateTotal = (allComponents, discount, previousDues) => {
+        let subTotal = 0;
         allComponents.forEach(fs => {
-            total += (+fs.amount || 0);
+            subTotal += (+fs.amount || 0);
         });
 
-        if (!discount)
-            discount = +fees.discount;
+        subTotal += (+previousDues);
 
-        total -= (+discount);
+        const total = subTotal - (+discount);
 
-        setFees({ subTotal: total, total: total, discount: discount });
+        setFees((prev) => ({ ...prev, subTotal: subTotal, total: total, discount: discount, amountReceived: total, pendingAmount: 0 }));
     }
 
     const payFee = () => {
-        const feePayment = {
+        const paymentDetails = {
             studentId: studentId,
-            classId: classId,
             subTotal: fees.subTotal,
             discount: fees.discount,
             total: fees.total,
-            feeComponents: feeStructures.map(fs => {
-                return {
-                    id: fs.id,
-                    feeComponentId: fs.feeComponentId,
-                    name: fs.name,
-                    payFrequency: fs.payFrequency,
-                    amount: fs.amount
-                }
-            }),
+            paymentMethod: fees.paymentMethod,
+            note: fees.note,
+            transactionId: fees.transactionId,
+            amountReceived: fees.amountReceived,
+            pendingAmount: fees.pendingAmount
         };
 
-        PaymentService.saveFeePaymentAsync(feePayment).then(data => {
-            showToaster("success", "Fee component save successfully");
+        showLoader();
+        BillingService.payBill(studentId, paymentDetails).then(data => {
+            showToaster("success", "Payment successful");
+            hideLoader();
             closeModal();
-        });
+        }).catch(error => { });
     }
 
     return (
@@ -161,49 +185,61 @@ export default function PayStudentFeeComponent({ classId, studentId, closeModal 
                                                 }
                                             </td>
                                             <td className="px-4 py-2 flex items-center">
-                                                <svg className="w-4 h-4 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                                                    <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.779 17.779 4.36 19.918 6.5 13.5m4.279 4.279 8.364-8.643a3.027 3.027 0 0 0-2.14-5.165 3.03 3.03 0 0 0-2.14.886L6.5 13.5m4.279 4.279L6.499 13.5m2.14 2.14 6.213-6.504M12.75 7.04 17 11.28" />
-                                                </svg>
-                                                <span className="text-sm text-red-600 dark:hover:text-white ml-3">
-                                                    <svg onClick={() => removeFeeComponent(index)} className="w-4 h-4 cursor-pointer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                                                        <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1ZM6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7Z" />
-                                                    </svg>
-                                                </span>
+                                                {feeStructure.isEditable &&
+                                                    <span className="text-sm text-red-600 dark:hover:text-white ml-3">
+                                                        <svg onClick={() => removeFeeComponent(index)} className="w-4 h-4 cursor-pointer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                                            <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1ZM6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7Z" />
+                                                        </svg>
+                                                    </span>
+                                                }
                                             </td>
                                         </tr>
                                     )}
+                                    {previousDues > 0 &&
+                                        <tr>
+                                            <td className="ps-3 col-w-10">{feeStructures.length + 1}</td>
+                                            <td className="px-6 py-2 col-w-50">
+                                                <p className="font-medium text-gray-900 whitespace-nowrap dark:text-white">Previous dues</p>
+                                            </td>
+                                            <td className="px-6 py-2 col-w-30 text-right">
+                                                <p className="text-gray-900 whitespace-nowrap dark:text-white">{previousDues}</p>
+                                            </td>
+                                            <td className="px-4 py-2 flex items-center">
+                                            </td>
+                                        </tr>
+                                    }
                                     <tr className="border-t">
                                         <td className="ps-3 py-3"></td>
                                         <td className="px-6 py-3 col-w-50">
-                                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Sub Total</p>
+                                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Sub Total:</p>
                                         </td>
                                         <td className="px-6 py-3 text-right">
                                             <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {fees.subTotal}</p>
                                         </td>
                                         <td className="px-4 py-3"></td>
                                     </tr>
-                                    {showDiscount &&
+                                    {true &&
                                         <tr>
                                             <td className="ps-3 col-w-10"></td>
                                             <td className="px-6 py-1 col-w-50">
-                                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Discount</p>
+                                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Discount:</p>
                                             </td>
                                             <td className="px-6 py-1 col-w-30 text-right">
-                                                <input type="number" name="name" id="name" className={`bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full text-xs dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 text-right ${isFormSubmitted && !feeStructure.name ? 'border-red-300' : ''}`} placeholder="" required="" onChange={handleDiscountChange} />
+                                                <input type="text" name="name" id="name" className={`bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full text-xs dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 text-right ${isFormSubmitted && !feeStructure.name ? 'border-red-300' : ''}`} placeholder="" value={fees.discount  || 0} onChange={handleDiscountChange} />
                                             </td>
                                             <td className="px-4 pt-2 flex items-center">
-                                                <span className="text-sm text-red-600 dark:hover:text-white ml-3">
-                                                    <svg onClick={removeDiscount} className="w-4 h-4 cursor-pointer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                                                        <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1ZM6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7Z" />
-                                                    </svg>
-                                                </span>
+                                                {/*<span className="text-sm text-red-600 dark:hover:text-white ml-3">*/}
+                                                {/*    <svg onClick={removeDiscount} className="w-4 h-4 cursor-pointer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">*/}
+                                                {/*        <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1ZM6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7Z" />*/}
+                                                {/*    </svg>*/}
+                                                {/*</span>*/}
                                             </td>
                                         </tr>
                                     }
                                     <tr className="border-t">
                                         <td className="ps-3 py-3 col-w-10"></td>
                                         <td className="px-6 py-3 col-w-50">
-                                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Total</p>
+                                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Total:</p>
                                         </td>
                                         <td className="px-6 py-3 col-w-30 text-right">
                                             <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {fees.total}</p>
@@ -211,38 +247,86 @@ export default function PayStudentFeeComponent({ classId, studentId, closeModal 
                                         <td className="px-4 py-3"></td>
                                     </tr>
 
-                                    <tr>
-                                        <td colSpan="4" className="py-2">
+                                    {showPartialPayment && <>
+                                        <tr className="border-t">
+                                            <td className="ps-3 col-w-10"></td>
+                                            <td className="px-6 py-3 col-w-50">
+                                                <p className="font-medium text-gray-900 whitespace-nowrap dark:text-white">Pending amount</p>
+                                            </td>
+                                            <td className="px-6 py-1 col-w-30 text-right">
+                                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {fees.pendingAmount}</p>
+                                            </td>
+                                            <td className="px-4 pt-2 flex items-center">
+                                            </td>
+                                        </tr>
 
+                                        <tr>
+                                            <td className="ps-3 col-w-10"></td>
+                                            <td className="px-6 py-1 col-w-50">
+                                                <p className="font-medium text-gray-900 whitespace-nowrap dark:text-white">Amount received:</p>
+                                            </td>
+                                            <td className="px-6 py-1 col-w-30 text-right">
+                                                <input type="text" name="name" id="name" className={`bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full text-xs dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 text-right font-bold ${isFormSubmitted && !fees.amountReceived ? 'border-red-300' : ''}`} placeholder="" value={fees.amountReceived} onChange={handleAmountReceived} />
+                                            </td>
+                                            <td className="px-4 pt-2 flex items-center">
+                                            </td>
+                                        </tr>
+                                    </>}
+
+                                    <tr>
+                                        <td colSpan="4" className="ps-3 py-3">
+                                            {!showPartialPayment && <span className="text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={() => setShowPartialPayment(true)}>Partial payment</span>}
+                                            {/*{showPartialPayment && <span className="text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={() => setShowPartialPayment(false)}>Hide partial payment</span>}*/}
                                         </td>
                                     </tr>
-
 
                                 </tbody>
                             </table>
                         </div>
                         <div className="ml-3">
-                            <div className="mt-3">
-                                <span className="text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={addNewFeeComponent}>Add new component</span>
-                            </div>
-                            {!showDiscount &&
+                            {/*<div className="mt-3">*/}
+                            {/*    <span className="text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={addNewFeeComponent}>Add new component</span>*/}
+                            {/*</div>*/}
+                            {false &&
                                 <div className="mt-3">
                                     <span className="text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={() => setShowDiscount(true)}>Add discount</span>
                                 </div>
                             }
-                            {remainingFeeComponents.length > 0 &&
-                                <div className="mt-3 flex items-center">
-                                    <div className="mr-4">
-                                        <span className="text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={() => setShowAddFeeComponent(true)}>Select from component</span>
-                                    </div>
-                                    {showAddFeeComponent &&
-                                        <select id="category" className="bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded-lg focus:ring-primary-600 focus:border-primary-600 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" value="" onChange={selectFromFeeComponents}>
-                                            <option value="" disabled>Select component</option>
-                                            {remainingFeeComponents.map(fc => <option key={fc.id} value={fc.id}>{fc.name}</option>)}
-                                        </select>
-                                    }
+                            {/*{remainingFeeComponents.length > 0 &&*/}
+                            {/*    <div className="mt-3 flex items-center">*/}
+                            {/*        <div className="mr-4">*/}
+                            {/*            <span className="text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={() => setShowAddFeeComponent(true)}>Select from component</span>*/}
+                            {/*        </div>*/}
+                            {/*        {showAddFeeComponent &&*/}
+                            {/*            <select id="category" className="bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded-lg focus:ring-primary-600 focus:border-primary-600 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" value="" onChange={selectFromFeeComponents}>*/}
+                            {/*                <option value="" disabled>Select component</option>*/}
+                            {/*                {remainingFeeComponents.map(fc => <option key={fc.id} value={fc.id}>{fc.name}</option>)}*/}
+                            {/*            </select>*/}
+                            {/*        }*/}
+                            {/*    </div>*/}
+                            {/*}*/}
+                        </div>
+                        <div className="grid gap-4 my-4 sm:grid-cols-2">
+                            <div>
+                                <label htmlFor="paymentMethod" className="block mb-2 text-xs font-medium text-gray-900 dark:text-white">Payment method</label>
+                                <select id="paymentMethod" name="paymentMethod" className="bg-gray-50 border border-gray-300 text-gray-900 text-xs w-full rounded-lg focus:ring-primary-600 focus:border-primary-600 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" value={fees.paymentMethod} onChange={handleFeeChange}>
+                                    <option value="" disabled>Select payment method</option>
+                                    {Constants.PaymentMethods.map(pm => <option key={pm.id} value={pm.id}>{pm.name}</option>)}
+                                </select>
+                            </div>
+                            {fees.paymentMethod == "online" &&
+                                <div>
+                                    <label htmlFor="transactionId" className="block mb-2 text-xs font-medium text-gray-900 dark:text-white">Transaction Id</label>
+                                    <input type="text" name="transactionId" id="transactionId" className="bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full text-xs dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="000000000" value={fees.transactionId} onChange={handleFeeChange} />
                                 </div>
                             }
+                            <div className="sm:col-span-2">
+                                <label htmlFor="note" className="block mb-2 text-xs font-medium text-gray-900 dark:text-white">Comment (Optional)</label>
+                                <textarea type="text" name="note" id="note"
+                                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                    placeholder="Comment (Optional)" value={fees.note} onChange={handleFeeChange}>
+                                </textarea>
+                            </div>
                         </div>
                         <div className="flex justify-end mt-6">
                             <button type="button"

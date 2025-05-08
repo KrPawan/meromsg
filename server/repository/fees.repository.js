@@ -9,14 +9,21 @@ export default class FeesRepository {
     }
 
     async getAllFeeComponentsAsync() {
-        return await this.feeComponentTable.fetchAsync();
+        const feeComponents = await this.feeComponentTable.fetchAsync();
+        feeComponents.forEach(fc => {
+            fc.occurances = JSON.parse(fc.occurances);
+        });
+
+        return feeComponents;
     }
 
     async saveFeeComponentAsync(feeComponent) {
+        feeComponent.occurances = JSON.stringify(feeComponent.occurances);
         return await this.feeComponentTable.insertAsync(feeComponent);
     }
 
     async updateFeeComponentAsync(id, feeComponent) {
+        feeComponent.occurances = JSON.stringify(feeComponent.occurances);
         return await this.feeComponentTable.updateAsync(id, feeComponent);
     }
 

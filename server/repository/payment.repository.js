@@ -1,17 +1,32 @@
 import Database from "../db-config/database";
-import { FeePayment } from "../models";
+import { Payment, PaymentDetails } from "../models";
 
-export default class FeesRepository {
+export default class PaymentRepository {
 
     constructor(user) {
-        this.feePaymentTable = new Database(FeePayment, user);
+        this.paymentTable = new Database(Payment, user);
+        this.paymentDetailsTable = new Database(PaymentDetails, user);
         this.user = user;
     }
 
-    async saveFeePaymentAsync(feePayment) {
-        feePayment.paidOn = this.feePaymentTable.currentDateTime();
-        feePayment.recievedBy = this.user.name;
-        feePayment.feeComponents = JSON.stringify(feePayment.feeComponents);
-        return await this.feePaymentTable.insertAsync(feePayment);
+    async savePaymentAsync(payment) {
+        payment.paidOn = this.paymentTable.currentDateTime();
+        payment.recievedBy = this.user.name;
+        return await this.paymentTable.insertAsync(payment);
+    }
+
+    async savePaymentDetailsAsync(paymentId, paymentDetails) {
+        paymentDetails.forEach(p => {
+            p.paymentId = paymentId;
+        })
+
+        return await this.paymentDetailsTable.insertBulkAsync(paymentDetails);
+    }
+
+    async getPaymentDetails(billIds) {
+        const paymentDetails = await this.paymentDetailsTable.fetchAsync({ "billId": { [Database.Operators.IN]: billIds } });
+        if (paymentDetails.length)
+            return this.paymentTable.fetchAsync({ "id": { [Database.Operators.IN]: paymentDetails.map(fp => fp.paymentId) } });
+        return [];
     }
 }

@@ -4,7 +4,7 @@ Drop Table AttendanceLogs;
 Drop Table Class;
 Drop Table ErrorLogs;
 Drop Table FeeComponent;
-Drop Table FeePayment;
+Drop Table Payment;
 Drop Table FeeStructure;
 Drop Table OAuthUser;
 Drop Table Org;

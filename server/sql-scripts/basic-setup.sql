@@ -166,6 +166,7 @@ CREATE TABLE Student (
     currentAddress VARCHAR(100) NULL,
     permanentAddress VARCHAR(100) NULL,
     importBatchId INT NULL,
+    dueAmount INT NOT NULL DEFAULT(0),
     createdBy INT NOT NULL,
     createdOn DATETIME NOT NULL DEFAULT(NOW()),
     updatedBy INT NOT NULL,
@@ -202,7 +203,8 @@ AS
     s.localGuardian,
     s.emergencyContact,
     s.currentAddress,
-    s.permanentAddress
+    s.permanentAddress,
+    s.dueAmount
 FROM Student s
 INNER JOIN StudentClassMapping scm ON scm.studentId = s.id AND scm.tenantId = s.tenantId
 INNER JOIN Class c ON c.id = scm.classId and c.tenantId = s.tenantId
@@ -251,17 +253,29 @@ CREATE TABLE FeeStructure (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE FeePayment (
+CREATE TABLE Payment (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     studentId INT NOT NULL,
-    classId INT NOT NULL,
     subTotal INT NOT NULL,
     discount INT NULL,
     total INT NOT NULL,
     paidOn DATETIME NOT NULL DEFAULT(NOW()),
-    feeComponents VARCHAR(1024) NOT NULL,
+    paymentMethod VARCHAR(100) NOT NULL,
+    note VARCHAR(1000) NOT NULL,
+    transactionId VARCHAR(200) NULL,
     recievedBy VARCHAR(200) NOT NULL,
+    createdBy INT NOT NULL DEFAULT(0),
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL DEFAULT(0),
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
+
+CREATE TABLE PaymentDetails (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    billId INT NOT NULL,
+    paymentId INT NOT NULL,
     createdBy INT NOT NULL DEFAULT(0),
     createdOn DATETIME NOT NULL DEFAULT(NOW()),
     updatedBy INT NOT NULL DEFAULT(0),
@@ -308,7 +322,19 @@ CREATE TABLE ExcelImportRequest (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-
+CREATE TABLE Billing (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    studentId INT NOT NULL,
+    totalAmount INT NOT NULL,
+    status VARCHAR(10) NOT NULL,
+    generatedOn DATETIME NOT NULL DEFAULT(NOW()),
+    feeComponents VARCHAR(1024) NOT NULL,
+    createdBy INT NOT NULL DEFAULT(0),
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL DEFAULT(0),
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
 
 
 

@@ -6,7 +6,7 @@ class PaymentService extends BaseService {
         this.baseUrl = '/api/payment';
     }
 
-    async saveFeePaymentAsync(model) {
+    async savePaymentAsync(model) {
         return await this.postAsync(this.baseUrl, model);
     }
 }

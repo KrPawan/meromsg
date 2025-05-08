@@ -1,5 +1,6 @@
 export { AcademicDetails } from "./academic-details.model";
 export { AttendanceLogs } from "./attendance.model";
+export { Billing } from './billing.model';
 export { Class, Section, Subject } from "./class.model";
 export { AccountStatus, AccountVerificationActionType, InvitationStatus, OAuthUserStatus, UserType } from "./constants.model";
 export { FeeComponent, FeeStructure } from "./fees.model";
@@ -7,7 +8,7 @@ export { ExcelImportRequest } from "./file-import-request";
 export { ErrorLogs } from "./logs.model";
 export { OAuthUser } from "./oauth-user.model";
 export { Org } from "./org.model";
-export { FeePayment } from "./payment.model";
+export { Payment, PaymentDetails } from "./payment.model";
 export { ClassStudentView, Student, StudentClassMapping } from "./student.model";
 export { TimeTable } from "./time-table.model";
 export { AccountVerificationRequest, User, UserBasicDetailsView, UserRole, UserRoleMapping } from "./user.model";

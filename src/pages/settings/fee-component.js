@@ -13,6 +13,7 @@ export default function FeeComponentsComponent() {
     const [isDataLoading, setIsDataLoading] = useState(false);
     const { hasPrivilege } = useRoleGuard();
     const [selectedFeeComponent, setSelectedFeeComponent] = useState();
+    const [isPopupOpen, setIsPopupOpen] = useState(false);
     const { showLoader, hideLoader } = useLoader();
     const { showToaster } = useToaster();
 
@@ -37,10 +38,10 @@ export default function FeeComponentsComponent() {
         const modalOptions = {
             onHide: () => {
                 modalRef.current = null;
-                console.log('modal is hidden');
+                setIsPopupOpen(false);
             },
             onShow: () => {
-                console.log('modal is shown');
+                setIsPopupOpen(true);
             },
             onToggle: () => {
                 console.log('modal has been toggled');
@@ -136,7 +137,7 @@ export default function FeeComponentsComponent() {
                     </div>
                 </div>
             </section>
-            {<AddOrUpdateFeeComponentsComponent modalid="addOrUpdateFeeComponentModal" closeModal={closeModal} selectedComponent={selectedFeeComponent} fetchData={fetchAllFeeComponents} showToaster={showToaster} />}
+            {<AddOrUpdateFeeComponentsComponent modalid="addOrUpdateFeeComponentModal" closeModal={closeModal} selectedComponent={selectedFeeComponent} fetchData={fetchAllFeeComponents} showToaster={showToaster} isOpen={isPopupOpen} />}
             {<DeleteConfirmationComponent onYesSelected={deleteFeeComponet} onNoSelected={closeModal} closeModal={closeModal} />}
         </>
     )
@@ -185,26 +186,58 @@ function FeeComponentsRowItemShimmer() {
     );
 }
 
-function AddOrUpdateFeeComponentsComponent({ closeModal, selectedComponent, fetchData, showToaster }) {
+function AddOrUpdateFeeComponentsComponent({ closeModal, selectedComponent, fetchData, showToaster, isOpen }) {
 
-    const [feeComponent, setFeeComponent] = useState({ name: "", payFrequency: "monthly", amount: "" });
+    const [feeComponent, setFeeComponent] = useState({ name: "", payFrequency: "monthly", amount: "", occurances: [] });
+    const [occuranceDetails, setOccuranceDetails] = useState(false);
     const [errors, setErrors] = useState({});
 
     useEffect(() => {
-        if (selectedComponent) {
+        if (isOpen && selectedComponent) {
             setFeeComponent(selectedComponent);
+            if (selectedComponent.payFrequency == "quaterly" || selectedComponent.payFrequency == "halfyearly")
+                setOccuranceDetails({ showOccuranceSelecttion: true, occurance: Constants.PayFequency.find(m => m.id == selectedComponent.payFrequency).occurance });
+            else
+                setOccuranceDetails({ showOccuranceSelecttion: false, occurance: 0 });
+
         } else {
-            setFeeComponent({ name: "", payFrequency: "monthly", amount: "" });
+            setFeeComponent({ name: "", payFrequency: "monthly", amount: "", occurances: [] });
+            setOccuranceDetails({ showOccuranceSelecttion: false, occurance: 0 });
         }
-    }, [selectedComponent]);
+
+    }, [isOpen, selectedComponent]);
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
+        if (name == "payFrequency" && (value == "quaterly" || value == "halfyearly")) {
+            setOccuranceDetails({ showOccuranceSelecttion: true, occurance: Constants.PayFequency.find(m => m.id == value).occurance });
+        } else {
+            setOccuranceDetails({ showOccuranceSelecttion: false, occurance: 0 });
+        }
+
         setFeeComponent((prev) => ({
             ...prev,
             [name]: value,
+            occurances: []
         }));
     };
+
+    const addOccurance = (e) => {
+        const { value } = e.target;
+        let newOccurance = [...feeComponent.occurances, value];
+        setFeeComponent((prev) => ({
+            ...prev,
+            occurances: newOccurance
+        }));
+    }
+
+    const removeOccurance = (id) => {
+        let newOccurance = feeComponent.occurances.filter(o => o != id);
+        setFeeComponent((prev) => ({
+            ...prev,
+            occurances: newOccurance
+        }));
+    }
 
     const isFormValid = () => {
         let tempErrors = {};
@@ -222,9 +255,11 @@ function AddOrUpdateFeeComponentsComponent({ closeModal, selectedComponent, fetc
             FeesService.updateFeeComponentAsync(feeComponent.id, feeComponent) :
             FeesService.saveFeeComponentAsync(feeComponent)
         ).then(data => {
-            showToaster("success", "Fee component save successfully");
+            showToaster("success", "Fee component saved successfully");
             closeModal();
             fetchData();
+        }).catch(error => {
+            showToaster("error", "Error in saving fee component");
         });
     }
 
@@ -246,13 +281,20 @@ function AddOrUpdateFeeComponentsComponent({ closeModal, selectedComponent, fetc
                     {/* <!-- Modal body --> */}
                     <div>
                         <div className="grid gap-4 mb-4 sm:grid-cols-2">
-                            <div>
+                            <div className="sm:col-span-2">
                                 <label htmlFor="name" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Component name</label>
                                 <input type="text" name="name" id="name" value={feeComponent.name}
                                     className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                     placeholder="Component name" required=""
                                     onChange={handleInputChange} />
                                 {errors.name && <p className="text-red-500 text-xs">{errors.name}</p>}
+                            </div>
+                            <div>
+                                <label htmlFor="amount" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Default amount</label>
+                                <input type="text" name="amount" id="amount" value={feeComponent.amount}
+                                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                    placeholder="1000" required=""
+                                    onChange={handleInputChange} />
                             </div>
                             <div>
                                 <label htmlFor="payFrequency" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Pay frequency</label>
@@ -262,13 +304,32 @@ function AddOrUpdateFeeComponentsComponent({ closeModal, selectedComponent, fetc
                                 </select>
                                 {errors.payFrequency && <p className="text-red-500 text-xs">{errors.payFrequency}</p>}
                             </div>
-                            <div>
-                                <label htmlFor="amount" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Default amount</label>
-                                <input type="text" name="amount" id="amount" value={feeComponent.amount}
-                                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                                    placeholder="1000" required=""
-                                    onChange={handleInputChange} />
-                            </div>
+
+                            {occuranceDetails && occuranceDetails.showOccuranceSelecttion &&
+                                <div className="sm:col-span-2">
+                                    <label htmlFor="occurance" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Occurance <span className="text-xs">(Exactly {occuranceDetails.occurance} allowed)</span></label>
+                                    <div className="flex items-center">
+                                        <select id="occurance" name="occurance" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 mr-4"
+                                            onChange={addOccurance} disabled={occuranceDetails.occurance == feeComponent.occurances.length}>
+                                            <option value="" disabled>Select month</option>
+                                            {Constants.MonthsOfYear.map(month => <option key={month.id} value={month.id}>{month.name}</option>)}
+                                        </select>
+                                        <div className="flex">
+                                            {Constants.MonthsOfYear.filter(month => feeComponent.occurances.some(id => id == month.id)).map(month =>
+                                                <span key={month.id} id="badge-dismiss-dark" className="inline-flex items-center px-2 py-1 mr-4 text-sm font-medium text-gray-800 bg-gray-100 rounded-lg dark:bg-gray-700 dark:text-gray-300">
+                                                    {month.name}
+                                                    <button type="button" className="inline-flex items-center p-1 ms-2 text-sm text-gray-400 bg-transparent rounded-xs hover:bg-gray-200 hover:text-gray-900 dark:hover:bg-gray-600 dark:hover:text-gray-300" data-dismiss-target="#badge-dismiss-dark" aria-label="Remove" onClick={() => removeOccurance(month.id)}>
+                                                        <svg className="w-2 h-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                                                            <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
+                                                        </svg>
+                                                        <span className="sr-only">Remove badge</span>
+                                                    </button>
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            }
                         </div>
                         <div className="flex justify-end">
                             <button type="button"

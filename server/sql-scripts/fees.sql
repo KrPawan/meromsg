@@ -4,6 +4,7 @@ CREATE TABLE FeeComponent (
     name VARCHAR(100) NOT NULL,
     payFrequency VARCHAR(50) NOT NULL,
     amount VARCHAR(50) NULL,
+    occurances VARCHAR(200) NULL DEFAULT('[]'),
     createdBy INT NOT NULL DEFAULT(0),
     createdOn DATETIME NOT NULL DEFAULT(NOW()),
     updatedBy INT NOT NULL DEFAULT(0),

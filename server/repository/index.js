@@ -2,10 +2,10 @@ export { default as AcademicDetailsRepository } from "./academic-details.reposit
 export { default as AccountManagementRepository } from "./account-management.repository";
 export { default as AccountVerificationRepository } from "./account-verification.repository";
 export { default as AttendanceRepository } from "./attendance.repository";
+export { default as BillingRepository } from "./billing.repository";
 export { default as ClassRepository } from "./class.repository";
 export { default as ExcelImportExtension } from "./extensions/excel.extension";
 export { default as FeesRepository } from "./fees.repository";
-export { default as LogsRepository } from "./logs.repository";
 export { default as OAuthUserRepository } from "./oauth-user.repository";
 export { default as OrgRepository } from "./org.repository";
 export { default as PaymentRepository } from "./payment.repository";

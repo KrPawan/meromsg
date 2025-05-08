@@ -75,11 +75,30 @@ export default class Constants {
     ];
 
     static PayFequency = [
-        { id: 'daily', name: 'Daily' },
-        { id: 'monthly', name: 'Monthly' },
-        { id: 'quaterly', name: 'Quaterly' },
-        { id: 'halfyearly', name: 'Half yearly' },
-        { id: 'yearly', name: 'Yearly' },
-        { id: 'onetime', name: 'One time' },
+        { id: 'monthly', name: 'Monthly', occurance: 12 },
+        { id: 'quaterly', name: 'Quaterly', occurance: 4 },
+        { id: 'halfyearly', name: 'Half yearly', occurance: 2 },
+        { id: 'yearly', name: 'Yearly', occurance: 1 },
+        { id: 'onetime', name: 'One time', occurance: 1 },
+    ];
+
+    static MonthsOfYear = [
+        { id: 1, name: 'January' },
+        { id: 2, name: 'February' },
+        { id: 3, name: 'March' },
+        { id: 4, name: 'April' },
+        { id: 5, name: 'May' },
+        { id: 6, name: 'June' },
+        { id: 7, name: 'July' },
+        { id: 8, name: 'August' },
+        { id: 9, name: 'September' },
+        { id: 10, name: 'October' },
+        { id: 11, name: 'November' },
+        { id: 12, name: 'December' },
+    ];
+
+    static PaymentMethods = [
+        { id: 'cash', name: 'Cash' },
+        { id: 'online', name: 'Online' },
     ]
 }

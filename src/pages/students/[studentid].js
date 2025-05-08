@@ -12,10 +12,12 @@ export default function StudentDetails() {
     const [currentStudent, setCurrentStudent] = useState(null);
     const router = useRouter();
     const { studentid } = router.query; // Get studentid from URL
+    const [isPopupOpen, setIsPopupOpen] = useState(false);
 
     const fetchStudent = async () => {
-        const data = await StudentService.getStudentsAsync(studentid);
-        setCurrentStudent(data);
+        StudentService.getStudentsAsync(studentid).then(data => {
+            setCurrentStudent(data);
+        }).catch(err => { });
     };
 
     useEffect(() => {
@@ -31,10 +33,10 @@ export default function StudentDetails() {
             // backdropClasses: 'bg-gray-900/50 dark:bg-gray-900/80 fixed inset-0 z-40',
             onHide: () => {
                 modalRef.current = null;
-                console.log('modal is hidden');
+                setIsPopupOpen(false);
             },
             onShow: () => {
-                console.log('modal is shown');
+                setIsPopupOpen(true);
             },
             onToggle: () => {
                 console.log('modal has been toggled');
@@ -69,7 +71,7 @@ export default function StudentDetails() {
                 </div>
             </section>
             {currentStudent && <AddOrUpdateStudentComponent closeModal={closeModal} selectedStudent={currentStudent} />}
-            {currentStudent && <PayStudentFeeComponent classId={currentStudent.classId} studentId={studentid} closeModal={closeModal} />}
+            {currentStudent && <PayStudentFeeComponent classId={currentStudent.classId} studentId={studentid} closeModal={closeModal} isOpen={isPopupOpen} />}
         </div>
     )
 }
