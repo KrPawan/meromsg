@@ -1,10 +1,9 @@
 import { FeesService, StudentService } from '@/services';
-import { AddOrUpdateStudentComponent } from '@/shared/components';
+import { AddOrUpdateStudentComponent, PayStudentFeeComponent } from '@/shared/components';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
 import { useToaster } from '../../shared/contexts';
 import { Constants } from '../../shared/models';
-import PayStudentFeeComponent from '../../shared/components/fee-payment.component';
 
 export default function StudentDetails() {
 

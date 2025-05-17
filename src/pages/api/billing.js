@@ -2,14 +2,15 @@ import { withAuthMiddleware } from "@/lib/auth-middleware";
 import { BillingRepository } from "../../../server/repository";
 
 const handler = async (req, res, token) => {
-    const billingRepository = new BillingRepository(token)
-    const { studentId } = req.query;
+    const billingRepository = new BillingRepository(token);
+    const { studentId, action } = req.query;
 
     switch (req.method) {
         case 'GET':
-            return billingRepository.getBillingDetails(studentId);
+            return billingRepository.getEstimatedBillAsync(studentId);
         case 'POST':
-            return billingRepository.payStudentBill(studentId, req.body);
+            if (action == 'generatebill')
+                return billingRepository.generateBillAsync(studentId, req.body);
     }
 }
 

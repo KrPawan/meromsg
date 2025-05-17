@@ -1,32 +1,30 @@
 import Database from "../db-config/database";
-import { Payment, PaymentDetails } from "../models";
+import { Payment } from "../models";
+import BillingRepository from "./billing.repository";
 
 export default class PaymentRepository {
 
     constructor(user) {
         this.paymentTable = new Database(Payment, user);
-        this.paymentDetailsTable = new Database(PaymentDetails, user);
         this.user = user;
+        this.billingRepository = new BillingRepository(user);
     }
 
-    async savePaymentAsync(payment) {
-        payment.paidOn = this.paymentTable.currentDateTime();
-        payment.recievedBy = this.user.name;
-        return await this.paymentTable.insertAsync(payment);
-    }
+    async savePaymentAsync(billId, paymentDetails) {
+        let amountReceived = 0;
+        let payments = paymentDetails.payments.map(payment => {
+            payment.billId = billId;
+            payment.paidOn = this.paymentTable.currentDateTime();
+            payment.recievedBy = this.user.name;
+            amountReceived += (+payment.amount);
+            return payment;
+        });
 
-    async savePaymentDetailsAsync(paymentId, paymentDetails) {
-        paymentDetails.forEach(p => {
-            p.paymentId = paymentId;
-        })
+        if (amountReceived != paymentDetails.totalPaymentAmount)
+            throw new Error('Error while making payment');
 
-        return await this.paymentDetailsTable.insertBulkAsync(paymentDetails);
-    }
+        await this.billingRepository.updateAmountReceived(billId, amountReceived)
 
-    async getPaymentDetails(billIds) {
-        const paymentDetails = await this.paymentDetailsTable.fetchAsync({ "billId": { [Database.Operators.IN]: billIds } });
-        if (paymentDetails.length)
-            return this.paymentTable.fetchAsync({ "id": { [Database.Operators.IN]: paymentDetails.map(fp => fp.paymentId) } });
-        return [];
+        return await this.paymentTable.insertBulkAsync(payments);
     }
 }

@@ -256,26 +256,12 @@ CREATE TABLE FeeStructure (
 CREATE TABLE Payment (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
-    studentId INT NOT NULL,
-    subTotal INT NOT NULL,
-    discount INT NULL,
-    total INT NOT NULL,
+    billId INT NOT NULL,
+    amount INT NOT NULL,
     paidOn DATETIME NOT NULL DEFAULT(NOW()),
     paymentMethod VARCHAR(100) NOT NULL,
-    note VARCHAR(1000) NOT NULL,
     transactionId VARCHAR(200) NULL,
     recievedBy VARCHAR(200) NOT NULL,
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
-);
-
-CREATE TABLE PaymentDetails (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    tenantId VARCHAR(64) NOT NULL,
-    billId INT NOT NULL,
-    paymentId INT NOT NULL,
     createdBy INT NOT NULL DEFAULT(0),
     createdOn DATETIME NOT NULL DEFAULT(NOW()),
     updatedBy INT NOT NULL DEFAULT(0),
@@ -322,14 +308,35 @@ CREATE TABLE ExcelImportRequest (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
+CREATE TABLE FeeEstimate (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    studentId INT NOT NULL,
+    year INT NOT NULL,
+    month INT NOT NULL,
+    totalAmount INT NOT NULL,
+    feeComponents VARCHAR(1024) NOT NULL,
+    status VARCHAR(10) NOT NULL,
+    billId INT NULL,
+    createdBy INT NOT NULL DEFAULT(0),
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL DEFAULT(0),
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
+
 CREATE TABLE Billing (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     studentId INT NOT NULL,
-    totalAmount INT NOT NULL,
-    status VARCHAR(10) NOT NULL,
-    generatedOn DATETIME NOT NULL DEFAULT(NOW()),
     feeComponents VARCHAR(1024) NOT NULL,
+    previousDues INT NOT NULL DEFAULT(0),
+    subTotal INT NOT NULL,
+    discountAmount INT NOT NULL DEFAULT(0),
+    previousBillDues INT NOT NULL DEFAULT(0),
+    totalAmount INT NOT NULL,
+    note VARCHAR(1000) NULL,
+    amountReceived INT NOT NULL DEFAULT(0),
+    status VARCHAR(10) NOT NULL,
     createdBy INT NOT NULL DEFAULT(0),
     createdOn DATETIME NOT NULL DEFAULT(NOW()),
     updatedBy INT NOT NULL DEFAULT(0),

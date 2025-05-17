@@ -6,13 +6,17 @@ class BillingService extends BaseService {
         this.baseUrl = '/api/billing';
     }
 
-    async getBillingDetails(studentId) {
+    async getEstimatedBillingAsync(studentId) {
         return await this.getAsync(this.baseUrl + `?studentId=${studentId}`);
     }
 
-    async payBill(studentId, paymentDetails) {
-        return await this.postAsync(this.baseUrl + `?studentId=${studentId}`, paymentDetails)
+    async generateBillAsync(studentId, billDetails) {
+        return await this.postAsync(this.baseUrl + `?studentId=${studentId}&action=generatebill`, billDetails)
     }
+
+    //async reGenerateBillAsync(studentId, billDetails) {
+    //    return await this.putAsync(this.baseUrl + `?studentId=${studentId}&action=generatebill`, paymentDetails)
+    //}
 }
 
 export default BillingService = new BillingService();

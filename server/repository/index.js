@@ -5,6 +5,7 @@ export { default as AttendanceRepository } from "./attendance.repository";
 export { default as BillingRepository } from "./billing.repository";
 export { default as ClassRepository } from "./class.repository";
 export { default as ExcelImportExtension } from "./extensions/excel.extension";
+export { default as FeeEstimateRepository } from "./fee-estimate.repository";
 export { default as FeesRepository } from "./fees.repository";
 export { default as OAuthUserRepository } from "./oauth-user.repository";
 export { default as OrgRepository } from "./org.repository";

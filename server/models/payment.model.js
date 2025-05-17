@@ -1,6 +1,6 @@
 export class Payment {
     static TableName = "Payment";
-    static Columns = ["id", "tenantId", "studentId", "subTotal", "discount", "total", "paidOn", "paymentMethod", "note", "transactionId", "recievedBy", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static Columns = ["id", "tenantId", "billId", "amount", "paidOn", "paymentMethod", "transactionId", "recievedBy", "createdBy", "createdOn", "updatedBy", "updatedOn"];
     static PrimaryKey = "id";
 }
 

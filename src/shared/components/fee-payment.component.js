@@ -8,33 +8,22 @@ export default function PayStudentFeeComponent({ classId, studentId, closeModal,
     const { showToaster } = useToaster();
     const { showLoader, hideLoader } = useLoader();
 
-    const [showAddFeeComponent, setShowAddFeeComponent] = useState(false);
-    const [feeStructures, setFeeStructures] = useState([]);
+    const [currentStep, setCurrentStep] = useState(1);
+
     const [feeComponents, setFeeComponents] = useState([]);
-    const [remainingFeeComponents, setRemainingFeeComponents] = useState([]);
     const [isFormSubmitted, setIsFormSubmitted] = useState(false);
-    const [showDiscount, setShowDiscount] = useState(false);
-    const [fees, setFees] = useState({ subTotal: 0, total: 0, discount: 0, paymentMethod: "cash", transactionId: "", note: "", amountReceived: 0, pendingAmount: 0 });
-    const [previousDues, setPreviousDues] = useState(0);
-    const [showPartialPayment, setShowPartialPayment] = useState(false);
+    const [billDetails, setBillDetails] = useState({ billId: "", subTotal: 0, totalAmount: 0, discountAmount: 0, discountPercentage: 0, previousDues: 0, previousBillDues: 0, amountReceived: 0 });
 
     const getFeeComponentsAndStructure = () => {
-        recalculateTotal([]);
-        setFeeStructures([]);
         setFeeComponents([]);
-        setRemainingFeeComponents([]);
-        setShowDiscount(false);
         setIsFormSubmitted(false);
-        setShowAddFeeComponent(false);
-        setShowPartialPayment(false);
-        BillingService.getBillingDetails(studentId).then(data => {
-            if (data.previousDues) {
-                setPreviousDues(data.previousDues);
-            }
-            recalculateTotal(data.feeStructures, fees.discount, data.previousDues);
-            setFeeStructures(data.feeStructures);
+        setCurrentStep(1);
+        BillingService.getEstimatedBillingAsync(studentId).then(data => {
+            if (data.billId > 0)
+                setCurrentStep(3);
+
+            calculateBillDetails(data);
             setFeeComponents(data.feeComponents);
-            setRemainingFeeComponents(data.feeComponents.filter(fc => !data.feeStructures.some(fs => fs.feeComponentId == fc.id)));
         });
     }
 
@@ -43,96 +32,42 @@ export default function PayStudentFeeComponent({ classId, studentId, closeModal,
             getFeeComponentsAndStructure();
     }, [isOpen, classId])
 
-    const addNewFeeComponent = () => {
-        setFeeStructures([...feeStructures, { isEditable: true, classId: classId, name: "", payFrequency: "onetime", amount: "" }])
-    }
-
-    const removeFeeComponent = (index) => {
-        const newFeeStructures = [...feeStructures];
-        newFeeStructures.splice(index, 1);
-        setFeeStructures(newFeeStructures);
-        setRemainingFeeComponents(feeComponents.filter(fc => !newFeeStructures.some(fs => fs.feeComponentId == fc.id)));
-        recalculateTotal(newFeeStructures, fees.discount, previousDues);
-    }
-
-    const selectFromFeeComponents = (e) => {
-        const { value } = e.target;
-        const component = feeComponents.find(fc => fc.id == value);
-        const newFeeStructures = [...feeStructures, { isEditable: true, classId: classId, feeComponentId: value, name: component.name, payFrequency: component.payFrequency, amount: component.amount }];
-        setFeeStructures(newFeeStructures);
-        setShowAddFeeComponent(false);
-        setRemainingFeeComponents(feeComponents.filter(fc => !newFeeStructures.some(fs => fs.feeComponentId == fc.id)));
-        recalculateTotal(newFeeStructures, fees.discount, previousDues);
-    }
-
-    const handleInputChange = (index, e) => {
-        const { name, value } = e.target;
-        const updatedStructures = [...feeStructures];
-        updatedStructures[index][name] = value;
-        setFeeStructures(updatedStructures);
-        recalculateTotal(updatedStructures, fees.discount, previousDues);
-    }
-
-    const handleFeeChange = (e) => {
-        const { name, value } = e.target;
-        setFees((prev) => ({
-            ...prev,
-            [name]: value
-        }))
-    }
-
-    const handleDiscountChange = (e) => {
-        const { value } = e.target;
-        recalculateTotal(feeStructures, value, previousDues);
-    }
-
-    const removeDiscount = () => {
-        setShowDiscount(false);
-        recalculateTotal(feeStructures, 0, previousDues);
-    }
-
-    const handleAmountReceived = (e) => {
-        const { value } = e.target;
-        setFees((prev) => ({ ...prev, amountReceived: +value, pendingAmount: fees.total - (+value) }));
-    }
-
-    const recalculateTotal = (allComponents, discount, previousDues) => {
+    const calculateBillDetails = (billDetail) => {
         let subTotal = 0;
-        allComponents.forEach(fs => {
+        billDetail.feeComponents.forEach(fs => {
             subTotal += (+fs.amount || 0);
         });
 
-        subTotal += (+previousDues);
+        subTotal += (+billDetail.previousDues);
 
-        const total = subTotal - (+discount);
+        let total = subTotal - (+billDetail.discountAmount || 0);
+        total += (+billDetail.previousBillDues);
 
-        setFees((prev) => ({ ...prev, subTotal: subTotal, total: total, discount: discount, amountReceived: total, pendingAmount: 0 }));
+        setBillDetails({ isBillGenerated: billDetail.billId > 0, billId: billDetail.billId, subTotal: subTotal, totalAmount: total, discountAmount: 0, discountPercentage: 0, previousDues: billDetail.previousDues, previousBillDues: billDetail.previousBillDues, note: "", amountReceived: billDetail.amountReceived || 0 });
     }
 
-    const payFee = () => {
-        const paymentDetails = {
-            studentId: studentId,
-            subTotal: fees.subTotal,
-            discount: fees.discount,
-            total: fees.total,
-            paymentMethod: fees.paymentMethod,
-            note: fees.note,
-            transactionId: fees.transactionId,
-            amountReceived: fees.amountReceived,
-            pendingAmount: fees.pendingAmount
-        };
+    const generateBill = () => {
+        billDetails.feeComponents = feeComponents;
+        BillingService.generateBillAsync(studentId, billDetails).then(data => {
+            setBillDetails((prev) => ({ ...prev, billId: data }));
+        })
+    }
+
+    const payStudentFee = () => {
+        setIsFormSubmitted(true);
+        if (billDetails.paymentDetails.payments.some(p => !p.paymentMethod)) return;
 
         showLoader();
-        BillingService.payBill(studentId, paymentDetails).then(data => {
+        PaymentService.savePaymentAsync(billDetails.billId, billDetails.paymentDetails).then(data => {
             showToaster("success", "Payment successful");
             hideLoader();
             closeModal();
-        }).catch(error => { });
+        }).catch(error => { console.log(error); });
     }
 
     return (
         <div id="addOrUpdateFeeStructureModal" tabIndex="-1" aria-hidden="true" className="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
-            <div className="relative p-4 w-full max-w-2xl h-full">
+            <div className="relative p-4 w-full max-w-screen-md h-full">
                 {/* <!-- Modal content --> */}
                 <div className="relative p-4 bg-white rounded-lg shadow dark:bg-gray-800 sm:p-5">
                     {/* <!-- Modal header --> */}
@@ -147,197 +82,509 @@ export default function PayStudentFeeComponent({ classId, studentId, closeModal,
                     </div>
                     {/* <!-- Modal body --> */}
                     <div>
-                        <div>
-                            <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-                                <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                                    <tr>
-                                        <th scope="col" className="ps-3 py-3">S.No.</th>
-                                        <th scope="col" className="px-6 py-3">Name</th>
-                                        {/*<th scope="col" className="px-6 py-3">Frequency</th>*/}
-                                        <th scope="col" className="px-6 py-3 text-right">Amount</th>
-                                        <th scope="col" className="px-6 py-3"></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {feeStructures.map((feeStructure, index) =>
-                                        <tr key={index}>
-                                            <td className="ps-3 col-w-10">{index + 1}</td>
-                                            <td className="px-6 py-2 col-w-50">
-                                                {!feeStructure.isEditable &&
-                                                    <p className="font-medium text-gray-900 whitespace-nowrap dark:text-white">{feeStructure.name}</p>
-                                                }
-                                                {feeStructure.isEditable &&
-                                                    <input type="text" name="name" id="name" className={`bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full text-xs dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 ${isFormSubmitted && !feeStructure.name ? 'border-red-300' : ''}`} placeholder="" required="" value={feeStructure.name} onChange={(e) => handleInputChange(index, e)} />
-                                                }
-                                            </td>
-                                            {/*<td className="px-4 py-2">*/}
-                                            {/*    <select name="payFrequency" id="payFrequency" className="bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" value={feeStructure.payFrequency} onChange={(e) => handleInputChange(index, e)}>*/}
-                                            {/*        <option value="" disabled>Select option</option>*/}
-                                            {/*        {Constants.PayFequency.map(pf => <option key={pf.id} value={pf.id}>{pf.name}</option>)}*/}
-                                            {/*    </select>*/}
-                                            {/*</td>*/}
-                                            <td className="px-6 py-2 col-w-30 text-right">
-                                                {!feeStructure.isEditable &&
-                                                    <p className="text-gray-900 whitespace-nowrap dark:text-white">{feeStructure.amount}</p>
-                                                }
-                                                {feeStructure.isEditable &&
-                                                    <input type="text" name="amount" id="amount" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full text-xs dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="" required="" value={feeStructure.amount} onChange={(e) => handleInputChange(index, e)} />
-                                                }
-                                            </td>
-                                            <td className="px-4 py-2 flex items-center">
-                                                {feeStructure.isEditable &&
-                                                    <span className="text-sm text-red-600 dark:hover:text-white ml-3">
-                                                        <svg onClick={() => removeFeeComponent(index)} className="w-4 h-4 cursor-pointer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                                                            <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1ZM6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7Z" />
-                                                        </svg>
-                                                    </span>
-                                                }
-                                            </td>
-                                        </tr>
-                                    )}
-                                    {previousDues > 0 &&
-                                        <tr>
-                                            <td className="ps-3 col-w-10">{feeStructures.length + 1}</td>
-                                            <td className="px-6 py-2 col-w-50">
-                                                <p className="font-medium text-gray-900 whitespace-nowrap dark:text-white">Previous dues</p>
-                                            </td>
-                                            <td className="px-6 py-2 col-w-30 text-right">
-                                                <p className="text-gray-900 whitespace-nowrap dark:text-white">{previousDues}</p>
-                                            </td>
-                                            <td className="px-4 py-2 flex items-center">
-                                            </td>
-                                        </tr>
-                                    }
-                                    <tr className="border-t">
-                                        <td className="ps-3 py-3"></td>
-                                        <td className="px-6 py-3 col-w-50">
-                                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Sub Total:</p>
-                                        </td>
-                                        <td className="px-6 py-3 text-right">
-                                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {fees.subTotal}</p>
-                                        </td>
-                                        <td className="px-4 py-3"></td>
-                                    </tr>
-                                    {true &&
-                                        <tr>
-                                            <td className="ps-3 col-w-10"></td>
-                                            <td className="px-6 py-1 col-w-50">
-                                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Discount:</p>
-                                            </td>
-                                            <td className="px-6 py-1 col-w-30 text-right">
-                                                <input type="text" name="name" id="name" className={`bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full text-xs dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 text-right ${isFormSubmitted && !feeStructure.name ? 'border-red-300' : ''}`} placeholder="" value={fees.discount  || 0} onChange={handleDiscountChange} />
-                                            </td>
-                                            <td className="px-4 pt-2 flex items-center">
-                                                {/*<span className="text-sm text-red-600 dark:hover:text-white ml-3">*/}
-                                                {/*    <svg onClick={removeDiscount} className="w-4 h-4 cursor-pointer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">*/}
-                                                {/*        <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1ZM6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7Z" />*/}
-                                                {/*    </svg>*/}
-                                                {/*</span>*/}
-                                            </td>
-                                        </tr>
-                                    }
-                                    <tr className="border-t">
-                                        <td className="ps-3 py-3 col-w-10"></td>
-                                        <td className="px-6 py-3 col-w-50">
-                                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Total:</p>
-                                        </td>
-                                        <td className="px-6 py-3 col-w-30 text-right">
-                                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {fees.total}</p>
-                                        </td>
-                                        <td className="px-4 py-3"></td>
-                                    </tr>
 
-                                    {showPartialPayment && <>
-                                        <tr className="border-t">
-                                            <td className="ps-3 col-w-10"></td>
-                                            <td className="px-6 py-3 col-w-50">
-                                                <p className="font-medium text-gray-900 whitespace-nowrap dark:text-white">Pending amount</p>
-                                            </td>
-                                            <td className="px-6 py-1 col-w-30 text-right">
-                                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {fees.pendingAmount}</p>
-                                            </td>
-                                            <td className="px-4 pt-2 flex items-center">
-                                            </td>
-                                        </tr>
+                        {!billDetails.isBillGenerated &&
+                            <ol className="flex items-center w-full justify-between mb-8 px-6">
+                                <li className={`flex items-center space-x-2.5 rtl:space-x-reverse ${currentStep == 1 ? 'text-blue-600 dark:text-blue-500' : 'text-gray-500 dark:text-gray-400'} ${currentStep > 1 ? 'cursor-pointer' : ''}`} onClick={() => currentStep > 1 && setCurrentStep(1)}>
+                                    <span className={`flex items-center justify-center w-8 h-8 border rounded-full shrink-0 ${currentStep == 1 ? 'border-blue-600 dark:border-blue-500' : 'border-gray-500 dark:border-gray-400'}`}>
+                                        1
+                                    </span>
+                                    <span>
+                                        <h3 className="font-medium">Bill estimate</h3>
+                                    </span>
+                                </li>
+                                <li className={`flex items-center space-x-2.5 rtl:space-x-reverse ${currentStep == 2 ? 'text-blue-600 dark:text-blue-500' : 'text-gray-500 dark:text-gray-400'} ${currentStep > 2 ? 'cursor-pointer' : ''}`} onClick={() => currentStep > 2 && setCurrentStep(2)}>
+                                    <span className={`flex items-center justify-center w-8 h-8 border rounded-full shrink-0 ${currentStep == 2 ? 'border-blue-600 dark:border-blue-500' : 'border-gray-500 dark:border-gray-400'}`}>
+                                        2
+                                    </span>
+                                    <span>
+                                        <h3 className="font-medium">Generate Bill</h3>
+                                    </span>
+                                </li>
+                                <li className={`flex items-center space-x-2.5 rtl:space-x-reverse ${currentStep == 3 ? 'text-blue-600 dark:text-blue-500' : 'text-gray-500 dark:text-gray-400'}`}>
+                                    <span className={`flex items-center justify-center w-8 h-8 border rounded-full shrink-0 ${currentStep == 3 ? 'border-blue-600 dark:border-blue-500' : 'border-gray-500 dark:border-gray-400'}`}>
+                                        3
+                                    </span>
+                                    <span>
+                                        <h3 className="font-medium">Payment</h3>
+                                    </span>
+                                </li>
+                            </ol>
+                        }
 
-                                        <tr>
-                                            <td className="ps-3 col-w-10"></td>
-                                            <td className="px-6 py-1 col-w-50">
-                                                <p className="font-medium text-gray-900 whitespace-nowrap dark:text-white">Amount received:</p>
-                                            </td>
-                                            <td className="px-6 py-1 col-w-30 text-right">
-                                                <input type="text" name="name" id="name" className={`bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full text-xs dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 text-right font-bold ${isFormSubmitted && !fees.amountReceived ? 'border-red-300' : ''}`} placeholder="" value={fees.amountReceived} onChange={handleAmountReceived} />
-                                            </td>
-                                            <td className="px-4 pt-2 flex items-center">
-                                            </td>
-                                        </tr>
-                                    </>}
-
-                                    <tr>
-                                        <td colSpan="4" className="ps-3 py-3">
-                                            {!showPartialPayment && <span className="text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={() => setShowPartialPayment(true)}>Partial payment</span>}
-                                            {/*{showPartialPayment && <span className="text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={() => setShowPartialPayment(false)}>Hide partial payment</span>}*/}
-                                        </td>
-                                    </tr>
-
-                                </tbody>
-                            </table>
-                        </div>
-                        <div className="ml-3">
-                            {/*<div className="mt-3">*/}
-                            {/*    <span className="text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={addNewFeeComponent}>Add new component</span>*/}
-                            {/*</div>*/}
-                            {false &&
-                                <div className="mt-3">
-                                    <span className="text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={() => setShowDiscount(true)}>Add discount</span>
-                                </div>
+                        <div className="px-6 ms-2 me-2">
+                            {!billDetails.isBillGenerated && currentStep == 1 &&
+                                <PreviewBillEstimateComponent feeComponents={feeComponents} billDetails={billDetails} />
                             }
-                            {/*{remainingFeeComponents.length > 0 &&*/}
-                            {/*    <div className="mt-3 flex items-center">*/}
-                            {/*        <div className="mr-4">*/}
-                            {/*            <span className="text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={() => setShowAddFeeComponent(true)}>Select from component</span>*/}
-                            {/*        </div>*/}
-                            {/*        {showAddFeeComponent &&*/}
-                            {/*            <select id="category" className="bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded-lg focus:ring-primary-600 focus:border-primary-600 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" value="" onChange={selectFromFeeComponents}>*/}
-                            {/*                <option value="" disabled>Select component</option>*/}
-                            {/*                {remainingFeeComponents.map(fc => <option key={fc.id} value={fc.id}>{fc.name}</option>)}*/}
-                            {/*            </select>*/}
-                            {/*        }*/}
-                            {/*    </div>*/}
-                            {/*}*/}
-                        </div>
-                        <div className="grid gap-4 my-4 sm:grid-cols-2">
-                            <div>
-                                <label htmlFor="paymentMethod" className="block mb-2 text-xs font-medium text-gray-900 dark:text-white">Payment method</label>
-                                <select id="paymentMethod" name="paymentMethod" className="bg-gray-50 border border-gray-300 text-gray-900 text-xs w-full rounded-lg focus:ring-primary-600 focus:border-primary-600 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" value={fees.paymentMethod} onChange={handleFeeChange}>
-                                    <option value="" disabled>Select payment method</option>
-                                    {Constants.PaymentMethods.map(pm => <option key={pm.id} value={pm.id}>{pm.name}</option>)}
-                                </select>
-                            </div>
-                            {fees.paymentMethod == "online" &&
-                                <div>
-                                    <label htmlFor="transactionId" className="block mb-2 text-xs font-medium text-gray-900 dark:text-white">Transaction Id</label>
-                                    <input type="text" name="transactionId" id="transactionId" className="bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full text-xs dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="000000000" value={fees.transactionId} onChange={handleFeeChange} />
-                                </div>
+
+                            {!billDetails.isBillGenerated && currentStep == 2 &&
+                                <GenerateBillComponent feeComponents={feeComponents} billDetails={billDetails} setBillDetails={setBillDetails} />
                             }
-                            <div className="sm:col-span-2">
-                                <label htmlFor="note" className="block mb-2 text-xs font-medium text-gray-900 dark:text-white">Comment (Optional)</label>
-                                <textarea type="text" name="note" id="note"
-                                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                                    placeholder="Comment (Optional)" value={fees.note} onChange={handleFeeChange}>
-                                </textarea>
-                            </div>
+
+                            {currentStep == 3 &&
+                                <PreviewAndPayBillComponent feeComponents={feeComponents} billDetails={billDetails} setBillDetails={setBillDetails} isFormSubmitted={isFormSubmitted} />
+                            }
                         </div>
-                        <div className="flex justify-end mt-6">
-                            <button type="button"
-                                className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                                onClick={payFee}>
-                                Pay
-                            </button>
+
+                        <div className="flex justify-end sm:mt-8 mt-6">
+                            {currentStep == 1 &&
+                                <button type="button"
+                                    className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                                    onClick={() => setCurrentStep(2)}>
+                                    Generate bill
+                                </button>
+                            }
+                            {currentStep == 2 &&
+                                <button type="button"
+                                    className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                                    onClick={() => { setCurrentStep(3); generateBill(); }}>
+                                    Confirm and pay
+                                </button>
+                            }
+                            {currentStep == 3 && (billDetails.totalAmount - billDetails.amountReceived > 0) &&
+                                <button type="button"
+                                    className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                                    onClick={payStudentFee}>
+                                    Pay
+                                </button>
+                            }
+
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     )
+}
+
+function PreviewBillEstimateComponent({ feeComponents, billDetails }) {
+
+    const [billDetail, setBillDetail] = useState({});
+
+    useEffect(() => {
+        if (billDetails.totalAmount) {
+            let subTotal = 0;
+            feeComponents.forEach(fs => {
+                subTotal += (+fs.amount || 0);
+            });
+
+            subTotal += (+billDetails.previousDues);
+
+            let total = subTotal + (+billDetails.previousBillDues);
+
+            setBillDetail({ subTotal: subTotal, totalAmount: total, previousDues: billDetails.previousDues, previousBillDues: billDetails.previousBillDues });
+        }
+    }, [billDetails.totalAmount]);
+
+    return (
+        <>
+            <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+                <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                    <tr>
+                        <th scope="col" className="ps-3 py-3">S.No.</th>
+                        <th scope="col" className="px-6 py-3">Name</th>
+                        <th scope="col" className="px-6 py-3 text-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {feeComponents.map((feeComponent, index) =>
+                        <tr key={index}>
+                            <td className="ps-3">{index + 1}</td>
+                            <td className="px-6 py-2">
+                                <p className="font-medium text-gray-900 whitespace-nowrap dark:text-white">{feeComponent.name}</p>
+                            </td>
+                            <td className="px-6 py-2 text-right">
+                                <p className="text-gray-900 whitespace-nowrap dark:text-white">{feeComponent.amount}</p>
+                            </td>
+                        </tr>
+                    )}
+                    {billDetail.previousDues > 0 &&
+                        <tr>
+                            <td className="ps-3">{feeComponents.length + 1}</td>
+                            <td className="px-6 py-2">
+                                <p className="font-medium text-gray-900 whitespace-nowrap dark:text-white">Previous dues</p>
+                            </td>
+                            <td className="px-6 py-2 text-right">
+                                <p className="text-gray-900 whitespace-nowrap dark:text-white">{billDetail.previousDues}</p>
+                            </td>
+                        </tr>
+                    }
+                    <tr className="border-t">
+                        <td className="ps-3 py-3"></td>
+                        <td className="px-6 py-3">
+                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Sub Total:</p>
+                        </td>
+                        <td className="px-6 py-3 text-right">
+                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {billDetail.subTotal}</p>
+                        </td>
+                    </tr>
+                    {billDetail.previousBillDues > 0 &&
+                        <tr className="border-t">
+                            <td className="ps-3 py-3"></td>
+                            <td className="px-6 py-3">
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Previous bill dues:</p>
+                            </td>
+                            <td className="px-6 py-3 text-right">
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {billDetail.previousBillDues}</p>
+                            </td>
+                        </tr>
+                    }
+                    <tr className="border-t">
+                        <td className="ps-3 py-3"></td>
+                        <td className="px-6 py-3">
+                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Total:</p>
+                        </td>
+                        <td className="px-6 py-3 text-right">
+                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {billDetail.totalAmount}</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </>
+    );
+}
+
+function GenerateBillComponent({ feeComponents, billDetails, setBillDetails }) {
+
+    const handleDiscountAmountChange = (e) => {
+        const { value } = e.target;
+        recalculateBillDetails(feeComponents, value);
+    }
+
+    const handleDiscountPercentageChange = (e) => {
+        const { value } = e.target;
+        const discountAmount = ((+value) * (+billDetails.subTotal)) / 100;
+        recalculateBillDetails(feeComponents, discountAmount);
+    }
+
+    const recalculateBillDetails = (allComponents, discountAmount) => {
+        let subTotal = 0;
+        allComponents.forEach(fs => {
+            subTotal += (+fs.amount || 0);
+        });
+
+        subTotal += (+billDetails.previousDues);
+
+        let discountPercentage = 0;
+        if (discountAmount) {
+            discountPercentage = ((discountAmount / subTotal) * 100);
+            if (discountPercentage % 1 != 0) {
+                discountPercentage = discountPercentage.toFixed(2);
+            }
+        }
+
+        let total = subTotal - (+discountAmount);
+        total += (+billDetails.previousBillDues);
+
+        setBillDetails((prev) => ({ ...prev, subTotal: subTotal, totalAmount: total, discountAmount: discountAmount, discountPercentage: discountPercentage, note: "" }));
+    }
+
+    return (
+        <>
+            <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+                <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                    <tr>
+                        <th scope="col" className="ps-3 py-3">S.No.</th>
+                        <th scope="col" className="px-6 py-3">Name</th>
+                        <th scope="col" className="px-6 py-3 text-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {feeComponents.map((feeComponent, index) =>
+                        <tr key={index}>
+                            <td className="ps-3">{index + 1}</td>
+                            <td className="px-6 py-2">
+                                <p className="font-medium text-gray-900 whitespace-nowrap dark:text-white">{feeComponent.name}</p>
+                            </td>
+                            <td className="px-6 py-2 text-right">
+                                <p className="text-gray-900 whitespace-nowrap dark:text-white">{feeComponent.amount}</p>
+                            </td>
+                        </tr>
+                    )}
+                    {billDetails.previousDues > 0 &&
+                        <tr>
+                            <td className="ps-3">{feeComponents.length + 1}</td>
+                            <td className="px-6 py-2">
+                                <p className="font-medium text-gray-900 whitespace-nowrap dark:text-white">Previous dues</p>
+                            </td>
+                            <td className="px-6 py-2 text-right">
+                                <p className="text-gray-900 whitespace-nowrap dark:text-white">{billDetails.previousDues}</p>
+                            </td>
+                        </tr>
+                    }
+                    <tr className="border-t">
+                        <td className="ps-3 py-3"></td>
+                        <td className="px-6 py-3">
+                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Sub Total:</p>
+                        </td>
+                        <td className="px-6 py-3 text-right">
+                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {billDetails.subTotal}</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td className="ps-3"></td>
+                        <td className="px-6 py-1">
+                            <div className="flex items-center">
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white mr-3">Discount:</p>
+                                <input type="text" name="name" id="name" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-32 text-xs dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 text-right" placeholder="" value={billDetails.discountPercentage} onChange={handleDiscountPercentageChange} />
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white ml-1">%</p>
+                            </div>
+                        </td>
+                        <td className="px-6 py-1">
+                            <div className="flex items-center justify-end">
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white mr-1">Rs.</p>
+                                <input type="text" name="name" id="name" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-32 text-xs dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 text-right" placeholder="" value={billDetails.discountAmount} onChange={handleDiscountAmountChange} />
+                            </div>
+                        </td>
+                    </tr>
+                    {billDetails.previousBillDues > 0 &&
+                        <tr className="border-t">
+                            <td className="ps-3 py-3"></td>
+                            <td className="px-6 py-3">
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Previous bill dues:</p>
+                            </td>
+                            <td className="px-6 py-3 text-right">
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {billDetails.previousBillDues}</p>
+                            </td>
+                        </tr>
+                    }
+                    <tr className="border-t">
+                        <td className="ps-3 py-3"></td>
+                        <td className="px-6 py-3">
+                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Total:</p>
+                        </td>
+                        <td className="px-6 py-3 text-right">
+                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {billDetails.totalAmount}</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div className="sm:col-span-2 mt-6">
+                <label htmlFor="note" className="block mb-2 text-xs font-medium text-gray-900 dark:text-white">Note (Optional)</label>
+                <textarea type="text" name="note" id="note"
+                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                    placeholder="Note (Optional)" value={billDetails.note} onChange={(e) => setBillDetails((prev) => ({ ...prev, note: e.target.value }))}>
+                </textarea>
+            </div>
+        </>
+    );
+}
+
+function PreviewAndPayBillComponent({ feeComponents, billDetails, setBillDetails, isFormSubmitted }) {
+
+    const [paymentDetails, setPaymentDetails] = useState({ totalPaymentAmount: billDetails.totalAmount - billDetails.amountReceived, remainingAmount: 0, payments: [{ paymentMethod: "cash", amount: billDetails.totalAmount - billDetails.amountReceived, availablePaymentOptions: Constants.PaymentMethods }] })
+
+    const addNewPaymentMethod = () => {
+        const newPayments = [...paymentDetails.payments, { paymentMethod: "", amount: "", availablePaymentOptions: [] }];
+        updatePaymentDetails(newPayments);
+    }
+
+    const deletePaymentMethod = (index) => {
+        const newPayments = [...paymentDetails.payments];
+        newPayments.splice(index, 1);
+
+        updatePaymentDetails(newPayments);
+    }
+
+    const onPaymentChange = (index, e) => {
+        const { name, value } = e.target;
+        let newPayments = [...paymentDetails.payments];
+        newPayments[index][name] = value;
+        updatePaymentDetails(newPayments);
+    }
+
+    const updatePaymentDetails = (newPayments) => {
+        const usedPaymentMethods = newPayments.map(p => p.paymentMethod);
+        newPayments.forEach(payment => {
+            payment.availablePaymentOptions = Constants.PaymentMethods.filter(pm => pm.id == payment.paymentMethod || !usedPaymentMethods.includes(pm.id));
+        });
+
+        let totalPaymentAmount = 0;
+        newPayments.forEach(payment => {
+            totalPaymentAmount += (+payment.amount);
+        });
+
+        const newPaymentDetails = { totalPaymentAmount: totalPaymentAmount, remainingAmount: billDetails.totalAmount - totalPaymentAmount, payments: newPayments };
+        setPaymentDetails(newPaymentDetails);
+        setBillDetails((prev) => ({ ...prev, paymentDetails: newPaymentDetails }));
+    }
+
+    return (
+        <>
+            <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+                <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                    <tr>
+                        <th scope="col" className="ps-3 py-3">S.No.</th>
+                        <th scope="col" className="px-6 py-3">Name</th>
+                        <th scope="col" className="px-6 py-3 text-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {feeComponents.map((feeComponent, index) =>
+                        <tr key={index}>
+                            <td className="ps-3">{index + 1}</td>
+                            <td className="px-6 py-2">
+                                <p className="font-medium text-gray-900 whitespace-nowrap dark:text-white">{feeComponent.name}</p>
+                            </td>
+                            <td className="px-6 py-2 text-right">
+                                <p className="text-gray-900 whitespace-nowrap dark:text-white">{feeComponent.amount}</p>
+                            </td>
+                        </tr>
+                    )}
+                    {billDetails.previousDues > 0 &&
+                        <tr>
+                            <td className="ps-3">{feeComponents.length + 1}</td>
+                            <td className="px-6 py-2">
+                                <p className="font-medium text-gray-900 whitespace-nowrap dark:text-white">Previous dues</p>
+                            </td>
+                            <td className="px-6 py-2 text-right">
+                                <p className="text-gray-900 whitespace-nowrap dark:text-white">{billDetails.previousDues}</p>
+                            </td>
+                        </tr>
+                    }
+                    <tr className="border-t">
+                        <td className="ps-3 py-3"></td>
+                        <td className="px-6 py-3">
+                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Sub Total:</p>
+                        </td>
+                        <td className="px-6 py-3 text-right">
+                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {billDetails.subTotal}</p>
+                        </td>
+                    </tr>
+                    <tr className="border-t">
+                        <td className="ps-3 py-3"></td>
+                        <td className="px-6 py-3">
+                            <div className="flex items-center">
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white mr-3">Discount:</p>
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">{billDetails.discountPercentage}%</p>
+                            </div>
+                        </td>
+                        <td className="px-6 py-3">
+                            <div className="flex items-center justify-end">
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {billDetails.discountAmount}</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {billDetails.previousBillDues > 0 &&
+                        <tr className="border-t">
+                            <td className="ps-3 py-3"></td>
+                            <td className="px-6 py-3">
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Previous bill dues:</p>
+                            </td>
+                            <td className="px-6 py-3 text-right">
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {billDetails.previousBillDues}</p>
+                            </td>
+                        </tr>
+                    }
+                    <tr className="border-t">
+                        <td className="ps-3 py-3"></td>
+                        <td className="px-6 py-3">
+                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Total:</p>
+                        </td>
+                        <td className="px-6 py-3 text-right">
+                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {billDetails.totalAmount}</p>
+                        </td>
+                    </tr>
+                    {billDetails.amountReceived > 0 &&
+                        <tr className="border-t">
+                            <td className="ps-3 py-3"></td>
+                            <td className="px-6 py-3">
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Amount Received:</p>
+                            </td>
+                            <td className="px-6 py-3 text-right">
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {billDetails.amountReceived}</p>
+                            </td>
+                        </tr>
+                    }
+                    {billDetails.amountReceived > 0 &&
+                        <tr className="border-t">
+                            <td className="ps-3 py-3"></td>
+                            <td className="px-6 py-3">
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Dues Amount:</p>
+                            </td>
+                            <td className="px-6 py-3 text-right">
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {billDetails.totalAmount - billDetails.amountReceived}</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            {billDetails.note &&
+                <div className="sm:col-span-2 mt-6">
+                    <label htmlFor="note" className="block mb-2 text-xs font-medium text-gray-900 dark:text-white">Note (Optional)</label>
+                    <p className="text-gray-900 whitespace-nowrap dark:text-white text-sm">{billDetails.note}</p>
+                </div>
+            }
+
+            <p className="text-center text-xl font-bold text-gray-900 dark:text-white my-6">Payment details</p>
+
+            {(billDetails.totalAmount - billDetails.amountReceived > 0) &&
+                <>
+                    <label htmlFor="paymentMethod" className="block text-sm font-bold text-gray-900 dark:text-white">Payment method</label>
+
+                    {paymentDetails.payments.map((payment, index) =>
+                        <div key={index} className="grid gap-8 my-4 sm:grid-cols-3 items-center">
+                            <select id="paymentMethod" name="paymentMethod" className={`bg-gray-50 border text-gray-900 text-xs rounded-lg focus:ring-primary-600 focus:border-primary-600 dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 w-full ${isFormSubmitted && !payment.paymentMethod ? 'border-red-300 dark:border-red-600' : 'border-gray-300 dark:border-gray-600'}`} value={payment.paymentMethod} onChange={(e) => onPaymentChange(index, e)}>
+                                <option value="" disabled>Select payment method</option>
+                                {payment.availablePaymentOptions.map(pm => <option key={pm.id} value={pm.id}>{pm.name}</option>)}
+                            </select>
+                            <div className="flex items-center">
+                                <span className="mr-1">Rs.</span>
+                                <input type="text" name="amount" id="amount" className="bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded-lg focus:ring-primary-600 focus:border-primary-600 block text-xs dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 w-full" placeholder="000000000" value={payment.amount} onChange={(e) => onPaymentChange(index, e)} />
+                            </div>
+                            {paymentDetails.payments.length > 1 &&
+                                <span className="text-sm text-red-600 dark:hover:text-white">
+                                    <svg onClick={() => deletePaymentMethod(index)} className="w-5 h-5 cursor-pointer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                        <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1ZM6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7Z" />
+                                    </svg>
+                                </span>
+                            }
+                        </div>
+                    )}
+
+                    {paymentDetails.payments.length < Constants.PaymentMethods.length &&
+                        <div className="pb-6">
+                            <a className="text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={addNewPaymentMethod}>New payment method</a>
+                        </div>
+                    }
+
+                    <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 mt-6 sm:mt-8">
+                        <tbody>
+                            <tr className={`border-t ${paymentDetails.totalPaymentAmount == billDetails.totalAmount ? 'bg-green-100' : ''}`}>
+                                <td className="px-6 py-3">
+                                    <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Total recieved</p>
+                                </td>
+                                <td className="px-6 py-3 text-right">
+                                    <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {paymentDetails.totalPaymentAmount}</p>
+                                </td>
+                            </tr>
+                            <tr className={`border-t ${paymentDetails.remainingAmount != 0 ? 'bg-red-100' : ''}`}>
+                                <td className="px-6 py-3">
+                                    <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Remaining amount</p>
+                                </td>
+                                <td className="px-6 py-3 text-right">
+                                    <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {paymentDetails.remainingAmount}</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </>
+            }
+            {(billDetails.totalAmount - billDetails.amountReceived == 0) &&
+                <>
+                    <div className="flex items-center justify-center">
+                        <span className="text-green-500 dark:hover:text-white">
+                            <svg className="w-32 h-32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m8.032 12 1.984 1.984 4.96-4.96m4.55 5.272.893-.893a1.984 1.984 0 0 0 0-2.806l-.893-.893a1.984 1.984 0 0 1-.581-1.403V7.04a1.984 1.984 0 0 0-1.984-1.984h-1.262a1.983 1.983 0 0 1-1.403-.581l-.893-.893a1.984 1.984 0 0 0-2.806 0l-.893.893a1.984 1.984 0 0 1-1.403.581H7.04A1.984 1.984 0 0 0 5.055 7.04v1.262c0 .527-.209 1.031-.581 1.403l-.893.893a1.984 1.984 0 0 0 0 2.806l.893.893c.372.372.581.876.581 1.403v1.262a1.984 1.984 0 0 0 1.984 1.984h1.262c.527 0 1.031.209 1.403.581l.893.893a1.984 1.984 0 0 0 2.806 0l.893-.893a1.985 1.985 0 0 1 1.403-.581h1.262a1.984 1.984 0 0 0 1.984-1.984V15.7c0-.527.209-1.031.581-1.403Z" />
+                            </svg>
+                        </span>
+                    </div>
+                    <p className="text-center text-xl dark:text-white">No pending dues.</p>
+                </>
+            }
+
+        </>
+    );
 }
