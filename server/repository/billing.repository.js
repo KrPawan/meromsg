@@ -28,8 +28,13 @@ export default class BillingRepository {
                         previousDues += (+e.totalAmount);
                     });
 
-                    currentMonthEstimate.previousDues = previousDues || 500;
                     currentMonthEstimate.feeComponents = JSON.parse(currentMonthEstimate.feeComponents);
+                    if (previousDues > 0) {
+                        currentMonthEstimate.feeComponents.push({
+                            name: 'Previous Dues',
+                            amount: previousDues
+                        })
+                    }
                 }
 
                 const pendingBills = await this.getPendingBillsAsync(studentId);
@@ -38,7 +43,7 @@ export default class BillingRepository {
                     previousBillDues += ((+b.totalAmount) - (+b.amountReceived));
                 })
 
-                currentMonthEstimate.previousBillDues = previousBillDues || 400;
+                currentMonthEstimate.previousBillDues = previousBillDues;
 
                 return currentMonthEstimate;
             }

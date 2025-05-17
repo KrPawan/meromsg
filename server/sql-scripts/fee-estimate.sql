@@ -6,7 +6,6 @@ CREATE TABLE FeeEstimate (
     month INT NOT NULL,
     totalAmount INT NOT NULL,
     feeComponents VARCHAR(1024) NOT NULL,
-    status VARCHAR(10) NOT NULL,
     billId INT NULL,
     createdBy INT NOT NULL DEFAULT(0),
     createdOn DATETIME NOT NULL DEFAULT(NOW()),

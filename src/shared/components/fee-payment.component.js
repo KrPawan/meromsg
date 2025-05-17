@@ -12,7 +12,7 @@ export default function PayStudentFeeComponent({ classId, studentId, closeModal,
 
     const [feeComponents, setFeeComponents] = useState([]);
     const [isFormSubmitted, setIsFormSubmitted] = useState(false);
-    const [billDetails, setBillDetails] = useState({ billId: "", subTotal: 0, totalAmount: 0, discountAmount: 0, discountPercentage: 0, previousDues: 0, previousBillDues: 0, amountReceived: 0 });
+    const [billDetails, setBillDetails] = useState({ billId: "", subTotal: 0, totalAmount: 0, discountAmount: 0, discountPercentage: 0, previousBillDues: 0, amountReceived: 0 });
 
     const getFeeComponentsAndStructure = () => {
         setFeeComponents([]);
@@ -38,12 +38,20 @@ export default function PayStudentFeeComponent({ classId, studentId, closeModal,
             subTotal += (+fs.amount || 0);
         });
 
-        subTotal += (+billDetail.previousDues);
+        let total = subTotal;
+        let discountPercentage = 0;
+        if (billDetail.discountAmount) {
+            discountPercentage = ((billDetail.discountAmount / subTotal) * 100);
+            if (discountPercentage % 1 != 0) {
+                discountPercentage = discountPercentage.toFixed(2);
+            }
 
-        let total = subTotal - (+billDetail.discountAmount || 0);
+            total -= (+billDetail.discountAmount);
+        }
+
         total += (+billDetail.previousBillDues);
 
-        setBillDetails({ isBillGenerated: billDetail.billId > 0, billId: billDetail.billId, subTotal: subTotal, totalAmount: total, discountAmount: 0, discountPercentage: 0, previousDues: billDetail.previousDues, previousBillDues: billDetail.previousBillDues, note: "", amountReceived: billDetail.amountReceived || 0 });
+        setBillDetails({ isBillGenerated: billDetail.billId > 0, billId: billDetail.billId, subTotal: subTotal, totalAmount: total, discountAmount: billDetail.discountAmount, discountPercentage: discountPercentage, previousBillDues: billDetail.previousBillDues, note: "", amountReceived: billDetail.amountReceived || 0 });
     }
 
     const generateBill = () => {
@@ -55,7 +63,7 @@ export default function PayStudentFeeComponent({ classId, studentId, closeModal,
 
     const payStudentFee = () => {
         setIsFormSubmitted(true);
-        if (billDetails.paymentDetails.payments.some(p => !p.paymentMethod)) return;
+        if (billDetails.paymentDetails.payments.some(p => !p.paymentMethod || !p.amount)) return;
 
         showLoader();
         PaymentService.savePaymentAsync(billDetails.billId, billDetails.paymentDetails).then(data => {
@@ -168,11 +176,9 @@ function PreviewBillEstimateComponent({ feeComponents, billDetails }) {
                 subTotal += (+fs.amount || 0);
             });
 
-            subTotal += (+billDetails.previousDues);
-
             let total = subTotal + (+billDetails.previousBillDues);
 
-            setBillDetail({ subTotal: subTotal, totalAmount: total, previousDues: billDetails.previousDues, previousBillDues: billDetails.previousBillDues });
+            setBillDetail({ subTotal: subTotal, totalAmount: total, previousBillDues: billDetails.previousBillDues });
         }
     }, [billDetails.totalAmount]);
 
@@ -198,17 +204,6 @@ function PreviewBillEstimateComponent({ feeComponents, billDetails }) {
                             </td>
                         </tr>
                     )}
-                    {billDetail.previousDues > 0 &&
-                        <tr>
-                            <td className="ps-3">{feeComponents.length + 1}</td>
-                            <td className="px-6 py-2">
-                                <p className="font-medium text-gray-900 whitespace-nowrap dark:text-white">Previous dues</p>
-                            </td>
-                            <td className="px-6 py-2 text-right">
-                                <p className="text-gray-900 whitespace-nowrap dark:text-white">{billDetail.previousDues}</p>
-                            </td>
-                        </tr>
-                    }
                     <tr className="border-t">
                         <td className="ps-3 py-3"></td>
                         <td className="px-6 py-3">
@@ -263,8 +258,6 @@ function GenerateBillComponent({ feeComponents, billDetails, setBillDetails }) {
             subTotal += (+fs.amount || 0);
         });
 
-        subTotal += (+billDetails.previousDues);
-
         let discountPercentage = 0;
         if (discountAmount) {
             discountPercentage = ((discountAmount / subTotal) * 100);
@@ -301,17 +294,6 @@ function GenerateBillComponent({ feeComponents, billDetails, setBillDetails }) {
                             </td>
                         </tr>
                     )}
-                    {billDetails.previousDues > 0 &&
-                        <tr>
-                            <td className="ps-3">{feeComponents.length + 1}</td>
-                            <td className="px-6 py-2">
-                                <p className="font-medium text-gray-900 whitespace-nowrap dark:text-white">Previous dues</p>
-                            </td>
-                            <td className="px-6 py-2 text-right">
-                                <p className="text-gray-900 whitespace-nowrap dark:text-white">{billDetails.previousDues}</p>
-                            </td>
-                        </tr>
-                    }
                     <tr className="border-t">
                         <td className="ps-3 py-3"></td>
                         <td className="px-6 py-3">
@@ -375,6 +357,10 @@ function PreviewAndPayBillComponent({ feeComponents, billDetails, setBillDetails
 
     const [paymentDetails, setPaymentDetails] = useState({ totalPaymentAmount: billDetails.totalAmount - billDetails.amountReceived, remainingAmount: 0, payments: [{ paymentMethod: "cash", amount: billDetails.totalAmount - billDetails.amountReceived, availablePaymentOptions: Constants.PaymentMethods }] })
 
+    useEffect(() => {
+        updatePaymentDetails([{ paymentMethod: "cash", amount: billDetails.totalAmount - billDetails.amountReceived, availablePaymentOptions: Constants.PaymentMethods }]);
+    }, [])
+
     const addNewPaymentMethod = () => {
         const newPayments = [...paymentDetails.payments, { paymentMethod: "", amount: "", availablePaymentOptions: [] }];
         updatePaymentDetails(newPayments);
@@ -405,7 +391,7 @@ function PreviewAndPayBillComponent({ feeComponents, billDetails, setBillDetails
             totalPaymentAmount += (+payment.amount);
         });
 
-        const newPaymentDetails = { totalPaymentAmount: totalPaymentAmount, remainingAmount: billDetails.totalAmount - totalPaymentAmount, payments: newPayments };
+        const newPaymentDetails = { totalPaymentAmount: totalPaymentAmount, remainingAmount: billDetails.totalAmount - billDetails.amountReceived - totalPaymentAmount, payments: newPayments };
         setPaymentDetails(newPaymentDetails);
         setBillDetails((prev) => ({ ...prev, paymentDetails: newPaymentDetails }));
     }
@@ -432,17 +418,6 @@ function PreviewAndPayBillComponent({ feeComponents, billDetails, setBillDetails
                             </td>
                         </tr>
                     )}
-                    {billDetails.previousDues > 0 &&
-                        <tr>
-                            <td className="ps-3">{feeComponents.length + 1}</td>
-                            <td className="px-6 py-2">
-                                <p className="font-medium text-gray-900 whitespace-nowrap dark:text-white">Previous dues</p>
-                            </td>
-                            <td className="px-6 py-2 text-right">
-                                <p className="text-gray-900 whitespace-nowrap dark:text-white">{billDetails.previousDues}</p>
-                            </td>
-                        </tr>
-                    }
                     <tr className="border-t">
                         <td className="ps-3 py-3"></td>
                         <td className="px-6 py-3">
@@ -532,7 +507,7 @@ function PreviewAndPayBillComponent({ feeComponents, billDetails, setBillDetails
                             </select>
                             <div className="flex items-center">
                                 <span className="mr-1">Rs.</span>
-                                <input type="text" name="amount" id="amount" className="bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded-lg focus:ring-primary-600 focus:border-primary-600 block text-xs dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 w-full" placeholder="000000000" value={payment.amount} onChange={(e) => onPaymentChange(index, e)} />
+                                <input type="text" name="amount" id="amount" className={`bg-gray-50 border text-gray-900 text-xs rounded-lg focus:ring-primary-600 focus:border-primary-600 block text-xs dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 w-full ${isFormSubmitted && !payment.amount ? 'border-red-300 dark:border-red-600' : 'border-gray-300 dark:border-gray-600'}`} placeholder="000000000" value={payment.amount} onChange={(e) => onPaymentChange(index, e)} />
                             </div>
                             {paymentDetails.payments.length > 1 &&
                                 <span className="text-sm text-red-600 dark:hover:text-white">
@@ -552,9 +527,9 @@ function PreviewAndPayBillComponent({ feeComponents, billDetails, setBillDetails
 
                     <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 mt-6 sm:mt-8">
                         <tbody>
-                            <tr className={`border-t ${paymentDetails.totalPaymentAmount == billDetails.totalAmount ? 'bg-green-100' : ''}`}>
+                        <tr className={`border-t ${paymentDetails.remainingAmount == 0 ? 'bg-green-100' : ''}`}>
                                 <td className="px-6 py-3">
-                                    <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Total recieved</p>
+                                    <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">New Payment Amount</p>
                                 </td>
                                 <td className="px-6 py-3 text-right">
                                     <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {paymentDetails.totalPaymentAmount}</p>
@@ -562,7 +537,7 @@ function PreviewAndPayBillComponent({ feeComponents, billDetails, setBillDetails
                             </tr>
                             <tr className={`border-t ${paymentDetails.remainingAmount != 0 ? 'bg-red-100' : ''}`}>
                                 <td className="px-6 py-3">
-                                    <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Remaining amount</p>
+                                    <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Remaining Dues</p>
                                 </td>
                                 <td className="px-6 py-3 text-right">
                                     <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {paymentDetails.remainingAmount}</p>

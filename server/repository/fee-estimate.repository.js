@@ -14,12 +14,14 @@ export default class FeeEstimateRepository {
     async getStudentCurrentMonthFeeEstimatesAsync(studentId) {
         const currentDate = this.getCurrentDate();
         let currentMonthFeeEstimate = await this.feeEstimateTable.singleOrDefault({ [Database.Operators.AND]: [{ "year": { [Database.Operators.EQUALS]: currentDate.year } }, { "month": { [Database.Operators.EQUALS]: currentDate.month } }, { "studentId": { [Database.Operators.EQUALS]: studentId } }] });
-        currentMonthFeeEstimate.feeComponents = JSON.parse(currentMonthFeeEstimate.feeComponents);
+        if (currentMonthFeeEstimate)
+            currentMonthFeeEstimate.feeComponents = JSON.parse(currentMonthFeeEstimate.feeComponents);
+
         return currentMonthFeeEstimate;
     }
 
     async getStudentPendingFeeEstimatesAsync(studentId) {
-        return await this.feeEstimateTable.fetchAsync({ [Database.Operators.AND]: [{ "status": { [Database.Operators.EQUALS]: "open" } }, { "studentId": { [Database.Operators.EQUALS]: studentId } }] });
+        return await this.feeEstimateTable.fetchAsync({ [Database.Operators.AND]: [{ "billId": { [Database.Operators.IS]: null } }, { "studentId": { [Database.Operators.EQUALS]: studentId } }] });
     }
 
     async generateStudentFeeEstimateAsync(studentId) {
@@ -42,7 +44,6 @@ export default class FeeEstimateRepository {
                 month: currentDate.month,
                 totalAmount: totalAmount,
                 feeComponents: JSON.stringify(classFees.feeStructures),
-                status: "open",
             }
 
             await this.feeEstimateTable.insertAsync(feeEstimate);

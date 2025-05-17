@@ -3,7 +3,6 @@ CREATE TABLE Billing (
     tenantId VARCHAR(64) NOT NULL,
     studentId INT NOT NULL,
     feeComponents VARCHAR(1024) NOT NULL,
-    previousDues INT NOT NULL DEFAULT(0),
     subTotal INT NOT NULL,
     discountAmount INT NOT NULL DEFAULT(0),
     previousBillDues INT NOT NULL DEFAULT(0),

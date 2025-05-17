@@ -214,6 +214,9 @@ export default class MariaDB {
                         case MariaDB.Operators.BETWEEN:
                             values.push(value[0], value[1]);
                             return `${key} BETWEEN ? AND ?`;
+                        case MariaDB.Operators.IS:
+                            values.push(value);
+                            return `${key} IS ?`;
                         default:
                             throw new Error(`Unsupported operator: ${operator}`);
                     }
@@ -255,6 +258,7 @@ export default class MariaDB {
         IN: "$in",
         LIKE: "$like",
         BETWEEN: "$between",
+        IS: "$is",
         INCLUDE: "include",
         EXCLUDE: "exclude",
     }
