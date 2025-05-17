@@ -1,8 +1,8 @@
 import { UserService } from '@/services';
-import { AddOrUpdateUserComponent } from '@/shared/components';
 import { useToaster } from '@/shared/contexts';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import { AddOrUpdateUserModal } from '@/shared/modals';
 
 export default function UserDetails() {
 
@@ -71,7 +71,7 @@ export default function UserDetails() {
                     </div>
                 </div>
             </section>
-            {currentUser && <AddOrUpdateUserComponent closeModal={closeModal} selectedUser={currentUser} fetchData={fetchUserDetails} />}
+            {currentUser && <AddOrUpdateUserModal closeModal={closeModal} selectedUser={currentUser} fetchData={fetchUserDetails} />}
         </div>
     )
 }

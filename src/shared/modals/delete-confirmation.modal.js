@@ -1,4 +1,4 @@
-export default function DeleteConfirmationComponent({ onYesSelected, onNoSelected, closeModal }) {
+export default function DeleteConfirmationModal({ onYesSelected, onNoSelected, closeModal }) {
     return (
         <>
             {/* <!-- Main modal --> */}

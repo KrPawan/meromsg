@@ -1,6 +1,7 @@
 import { UserRoleService } from '@/services';
-import { DeleteConfirmationComponent, NoResultFound } from '@/shared/components';
+import { NoResultFoundComponent } from '@/shared/components';
 import { useToaster } from '@/shared/contexts';
+import { DeleteConfirmationModal } from '@/shared/modals';
 import { Permissions } from '@/shared/models';
 import { Modal } from 'flowbite';
 import { useEffect, useRef, useState } from 'react';
@@ -120,13 +121,13 @@ export default function UserRolesComponent() {
                     <div>
                         {isDataLoading && Array.from(Array(2).keys()).map(key => <UserRoleCardItemShimmer key={key} />)}
                         {!isDataLoading && filteredUserRoles.length > 0 && filteredUserRoles.map(userRole => <UserRoleCardItem key={userRole.id} userRole={userRole} setSelectedUserRole={setSelectedUserRole} openModal={openModal} />)}
-                        {!isDataLoading && filteredUserRoles.length == 0 && <NoResultFound />}
+                        {!isDataLoading && filteredUserRoles.length == 0 && <NoResultFoundComponent />}
                     </div>
                 </div>
             </section>
 
             {allUserRoles && <AddOrUpdateUserRole ref={modalRef} closeModal={closeModal} currentUserRole={selectedUserRole} fetchData={fetchAllUserRoles} />}
-            {allUserRoles && <DeleteConfirmationComponent onYesSelected={deleteUserRole} onNoSelected={closeModal} closeModal={closeModal} />}
+            {allUserRoles && <DeleteConfirmationModal onYesSelected={deleteUserRole} onNoSelected={closeModal} closeModal={closeModal} />}
         </>
     )
 }

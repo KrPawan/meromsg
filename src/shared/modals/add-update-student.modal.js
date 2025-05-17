@@ -2,7 +2,7 @@ import { ClassService, StudentService } from "@/services";
 import { useEffect, useState } from "react";
 import { useLoader, useToaster } from "../contexts";
 
-export default function AddOrUpdateStudentComponent({ closeModal, classId, selectedStudent, fetchData }) {
+export default function AddOrUpdateStudentModal({ closeModal, classId, selectedStudent, fetchData }) {
 
     const [student, setStudent] = useState({ firstName: "", lastName: "", classId: classId ?? "", sectionId: "", dateOfBirth: "", parentName: "", localGuardian: "", emergencyContact: "", currentAddress: "", permanentAddress: "" });
     const [allClasses, setAllClasses] = useState([]);

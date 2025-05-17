@@ -1,6 +1,7 @@
 import { UserService } from "@/services";
-import { AddOrUpdateUserComponent, NoResultFound } from "@/shared/components";
+import { NoResultFoundComponent } from "@/shared/components";
 import { useRoleGuard } from "@/shared/contexts";
+import { AddOrUpdateUserModal } from "@/shared/modals";
 import { Modal } from "flowbite";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -104,12 +105,12 @@ export default function UsersComponent() {
                                 {!isDataLoading && filteredUsers && filteredUsers.length > 0 && filteredUsers.map(user => <UserProfile key={user.id} userDetails={user} />)}
                                 {isDataLoading && Array.from(Array(8).keys()).map(id => <UserProfileShimmer key={id} />)}
                             </div>
-                            {!isDataLoading && filteredUsers && filteredUsers.length == 0 && <NoResultFound />}
+                            {!isDataLoading && filteredUsers && filteredUsers.length == 0 && <NoResultFoundComponent />}
                         </div>
                     </div>
                 </div>
             </section>
-            <AddOrUpdateUserComponent closeModal={closeModal} fetchData={fetchAllUsers} />
+            <AddOrUpdateUserModal closeModal={closeModal} fetchData={fetchAllUsers} />
         </>
     )
 }

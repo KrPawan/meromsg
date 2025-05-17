@@ -1,7 +1,8 @@
 import { ClassService, FeesService } from "@/services";
-import { AddOrUpdateFeeStructureComponent, FeeStructureItemComponent, FeeStructureItemShimmer, NoResultFound } from "@/shared/components";
+import { FeeStructureItemComponent, FeeStructureItemShimmer, NoResultFoundComponent } from "@/shared/components";
+import { FeeStructureHelper } from "@/shared/extensions";
+import { AddOrUpdateFeeStructureModal } from "@/shared/modals";
 import { useEffect, useRef, useState } from "react";
-import { FeeStructureHelper } from "../../shared/extensions";
 
 export default function FeeStructureComponent() {
 
@@ -108,11 +109,11 @@ export default function FeeStructureComponent() {
                             </div>
                         )}
                     </div>
-                    {!isDataLoading && filteredClassFeeStructures.length == 0 && <NoResultFound />}
+                    {!isDataLoading && filteredClassFeeStructures.length == 0 && <NoResultFoundComponent />}
                 </div>
             </section>
 
-            {(filteredClassFeeStructures && filteredClassFeeStructures.length > 0) && <AddOrUpdateFeeStructureComponent ref={modalRef} selectedClass={selectedClass} feeComponents={feeComponents} fetchData={getAllFeeStructures} closeModal={closeModal} isVisible={isPopupVisible} />}
+            {(filteredClassFeeStructures && filteredClassFeeStructures.length > 0) && <AddOrUpdateFeeStructureModal ref={modalRef} selectedClass={selectedClass} feeComponents={feeComponents} fetchData={getAllFeeStructures} closeModal={closeModal} isVisible={isPopupVisible} />}
         </>
     )
 }

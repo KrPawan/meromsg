@@ -1,7 +1,7 @@
 import { AcademicDetailsService } from "@/services";
 import { useLoader, useToaster } from "@/shared/contexts";
+import { Constants } from "@/shared/models";
 import { useEffect, useState } from "react";
-import { Constants } from "../../shared/models";
 
 export default function AcademicDetailsComponent() {
 

@@ -1,6 +1,6 @@
 import { FileUploadService } from "@/services";
 
-export default function FileUploadComponent({ headerTitle, modalid, closeModal }) {
+export default function FileUploadModal({ headerTitle, closeModal }) {
 
     const handleFileUpload = async (file) => {
         const formData = new FormData();
@@ -11,7 +11,7 @@ export default function FileUploadComponent({ headerTitle, modalid, closeModal }
     }
 
     return (
-        <div id={modalid} tabIndex="-1" aria-hidden="true" className="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
+        <div id="fileUploadModal" tabIndex="-1" aria-hidden="true" className="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
             <div className="relative p-4 w-full max-w-2xl h-full">
                 {/* <!-- Modal content --> */}
                 <div className="relative p-4 bg-white rounded-lg shadow dark:bg-gray-800 sm:p-5">

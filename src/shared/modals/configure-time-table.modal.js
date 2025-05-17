@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useToaster } from "../contexts";
 import { Constants } from "../models";
 
-export default function ConfigureTimeTableComponent({ selectedClass, fetchData, closeModal }) {
+export default function ConfigureTimeTableModal({ selectedClass, fetchData, closeModal }) {
     const { showToaster } = useToaster();
     const [currentClass, setCurrentClass] = useState({ id: "", noOfPeriods: 7, subjects: [], faculties: [], timeTables: [] });
     const [isFormSubmitted, setIsFormSubmitted] = useState(false);
@@ -60,7 +60,7 @@ export default function ConfigureTimeTableComponent({ selectedClass, fetchData, 
 
     return (
         <>
-            <div id="configureTimeTable" tabIndex="-1" className="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
+            <div id="configureTimeTableModal" tabIndex="-1" className="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
                 <div className="relative p-4 h-full">
                     {/* <!-- Modal content --> */}
                     <div className="relative p-4 bg-white rounded-lg shadow dark:bg-gray-800 sm:p-5">

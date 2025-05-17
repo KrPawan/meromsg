@@ -1,5 +1,5 @@
 ﻿import { AttendanceService, ClassService, StudentService } from "@/services";
-import { NoResultFound } from "@/shared/components";
+import { NoResultFoundComponent } from "@/shared/components";
 import { useLoader, useToaster } from "@/shared/contexts";
 import { useEffect, useRef, useState } from "react";
 
@@ -196,7 +196,7 @@ export default function AttendanceComponent() {
                             {!selectedClassId && <CustomMessage message="Select class to view students" showIcon="true" />}
                             {selectedClassId && allSections.length > 0 && !selectedSectionId && <CustomMessage message="Select section to view students" showIcon="true" />}
                             {selectedClassId && allSubjects.length > 0 && (allSections.length == 0 || (allSections.length > 0 && selectedSectionId)) && !selectedSubjectId && <CustomMessage message="Select subject to view students" showIcon="true" />}
-                            {selectedClassId && allSubjects.length > 0 && (allSections.length == 0 || (allSections.length > 0 && selectedSectionId)) && selectedSubjectId && !isDataLoading && (filteredStudents.length === 0) && <NoResultFound />}
+                            {selectedClassId && allSubjects.length > 0 && (allSections.length == 0 || (allSections.length > 0 && selectedSectionId)) && selectedSubjectId && !isDataLoading && (filteredStudents.length === 0) && <NoResultFoundComponent />}
                             {selectedClassId && allSubjects.length == 0 && (allSections.length == 0 || (allSections.length > 0 && selectedSectionId)) && <CustomMessage message="No subject configured yet to mark attendance" />}
                         </div>
                     </div>

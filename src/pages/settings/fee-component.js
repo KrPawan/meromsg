@@ -1,8 +1,8 @@
-import { ClassService, FeesService, StudentService } from "@/services";
-import { DeleteConfirmationComponent, NoResultFound } from "@/shared/components";
+import { FeesService } from "@/services";
+import { NoResultFoundComponent } from "@/shared/components";
 import { useLoader, useRoleGuard, useToaster } from "@/shared/contexts";
+import { DeleteConfirmationModal } from "@/shared/modals";
 import { Constants } from "@/shared/models";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 export default function FeeComponentsComponent() {
@@ -132,13 +132,13 @@ export default function FeeComponentsComponent() {
                                     {isDataLoading && Array.from(Array(20).keys()).map(key => <FeeComponentsRowItemShimmer key={key} />)}
                                 </tbody>
                             </table>
-                            {!isDataLoading && (filteredFeeComponents.length === 0) && <NoResultFound />}
+                            {!isDataLoading && (filteredFeeComponents.length === 0) && <NoResultFoundComponent />}
                         </div>
                     </div>
                 </div>
             </section>
-            {<AddOrUpdateFeeComponentsComponent modalid="addOrUpdateFeeComponentModal" closeModal={closeModal} selectedComponent={selectedFeeComponent} fetchData={fetchAllFeeComponents} showToaster={showToaster} isOpen={isPopupOpen} />}
-            {<DeleteConfirmationComponent onYesSelected={deleteFeeComponet} onNoSelected={closeModal} closeModal={closeModal} />}
+            {<AddOrUpdateFeeComponentsComponent  closeModal={closeModal} selectedComponent={selectedFeeComponent} fetchData={fetchAllFeeComponents} showToaster={showToaster} isOpen={isPopupOpen} />}
+            {<DeleteConfirmationModal onYesSelected={deleteFeeComponet} onNoSelected={closeModal} closeModal={closeModal} />}
         </>
     )
 }

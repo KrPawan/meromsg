@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useToaster } from "../contexts";
 import { Constants } from "../models";
 
-export default function AddOrUpdateFeeStructureComponent({ feeComponents, closeModal, selectedClass, fetchData, isVisible }) {
+export default function AddOrUpdateFeeStructureModal({ feeComponents, closeModal, selectedClass, fetchData, isVisible }) {
 
     const { showToaster } = useToaster();
 

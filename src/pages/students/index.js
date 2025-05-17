@@ -1,6 +1,7 @@
 ﻿import { ClassService, StudentService } from "@/services";
-import { AddOrUpdateStudentComponent, NoResultFound, StudentImportComponent } from "@/shared/components";
+import { NoResultFoundComponent } from "@/shared/components";
 import { useRoleGuard, useToaster } from "@/shared/contexts";
+import { AddOrUpdateStudentModal, StudentImportModal } from "@/shared/modals";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -53,7 +54,7 @@ export default function StudentsComponent() {
     }
 
     const showFileUploadModal = () => {
-        const modalElement = document.querySelector('#fileuploadModal');
+        const modalElement = document.querySelector('#studentImportModal');
         const modalOptions = {
             // placement: 'bottom-right',
             // backdrop: 'dynamic',
@@ -197,13 +198,13 @@ export default function StudentsComponent() {
                             </table>
                             {!isDataLoading && allClasses.length > 0 && !selectedClassId && <StartSearching />}
                             {!isDataLoading && allClasses.length == 0 && !selectedClassId && <NoClassFound />}
-                            {selectedClassId && !isDataLoading && (filteredStudents.length === 0) && <NoResultFound />}
+                            {selectedClassId && !isDataLoading && (filteredStudents.length === 0) && <NoResultFoundComponent />}
                         </div>
                     </div>
                 </div>
             </section>
-            {selectedClassId && <AddOrUpdateStudentComponent modalid="addOrUpdateStudentModal" closeModal={closeModal} classId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} />}
-            {selectedClassId && <StudentImportComponent headerTitle="Import Students" modalid="fileuploadModal" closeModal={closeModal} selectedClassId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} allClasses={allClasses} />}
+            {selectedClassId && <AddOrUpdateStudentModal closeModal={closeModal} classId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} />}
+            {selectedClassId && <StudentImportModal headerTitle="Import Students" closeModal={closeModal} selectedClassId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} allClasses={allClasses} />}
         </>
     )
 }

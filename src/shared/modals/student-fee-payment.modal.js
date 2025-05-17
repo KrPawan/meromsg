@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useLoader, useToaster } from "../contexts";
 import { Constants } from "../models";
 
-export default function PayStudentFeeComponent({ classId, studentId, closeModal, isOpen }) {
+export default function StudentFeePaymentModal({ classId, studentId, closeModal, isOpen }) {
 
     const { showToaster } = useToaster();
     const { showLoader, hideLoader } = useLoader();

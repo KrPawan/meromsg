@@ -1,9 +1,7 @@
-import { FeesService, StudentService } from '@/services';
-import { AddOrUpdateStudentComponent, PayStudentFeeComponent } from '@/shared/components';
+import { StudentService } from '@/services';
+import { AddOrUpdateStudentModal, StudentFeePaymentModal } from '@/shared/modals';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
-import { useToaster } from '../../shared/contexts';
-import { Constants } from '../../shared/models';
 
 export default function StudentDetails() {
 
@@ -69,8 +67,8 @@ export default function StudentDetails() {
                     </div>
                 </div>
             </section>
-            {currentStudent && <AddOrUpdateStudentComponent closeModal={closeModal} selectedStudent={currentStudent} />}
-            {currentStudent && <PayStudentFeeComponent classId={currentStudent.classId} studentId={studentid} closeModal={closeModal} isOpen={isPopupOpen} />}
+            {currentStudent && <AddOrUpdateStudentModal closeModal={closeModal} selectedStudent={currentStudent} />}
+            {currentStudent && <StudentFeePaymentModal classId={currentStudent.classId} studentId={studentid} closeModal={closeModal} isOpen={isPopupOpen} />}
         </div>
     )
 }

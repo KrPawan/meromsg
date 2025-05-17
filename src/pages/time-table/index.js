@@ -1,6 +1,7 @@
 import { ClassService, TimeTableService } from "@/services";
-import { ConfigureTimeTableComponent, NoResultFound, TimeTableItemComponent, TimeTableItemShimmer } from "@/shared/components";
+import { NoResultFoundComponent, TimeTableItemComponent, TimeTableItemShimmer } from "@/shared/components";
 import { TimeTableHelper } from "@/shared/extensions";
+import { ConfigureTimeTableModal } from "@/shared/modals";
 import { useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
 
@@ -106,12 +107,12 @@ export default function TimeTableComponent() {
                                 <TimeTableItemComponent selectedClass={cls} openModal={openModal} />
                             </div>
                         )}
-                        {!isDataLoading && filteredClassWiseTimeTables.length == 0 && <NoResultFound />}
+                        {!isDataLoading && filteredClassWiseTimeTables.length == 0 && <NoResultFoundComponent />}
                     </div>
                 </div>
             </section>
 
-            {filteredClassWiseTimeTables && <ConfigureTimeTableComponent ref={modalRef} selectedClass={selectedClass} fetchData={getAllTimeTables} closeModal={closeModal} />}
+            {filteredClassWiseTimeTables && <ConfigureTimeTableModal ref={modalRef} selectedClass={selectedClass} fetchData={getAllTimeTables} closeModal={closeModal} />}
         </>
     )
 }

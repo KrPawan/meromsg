@@ -2,7 +2,7 @@ import { UserRoleService, UserService } from "@/services";
 import { useEffect, useState } from "react";
 import { useToaster } from "../contexts/toaster.context";
 
-export default function AddOrUpdateUserComponent({ closeModal, selectedUser, fetchData }) {
+export default function AddOrUpdateUserModal({ closeModal, selectedUser, fetchData }) {
 
     const [userDetails, setUserDetails] = useState(selectedUser ?? {});
     const [errors, setErrors] = useState({});

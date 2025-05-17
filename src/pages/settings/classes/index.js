@@ -1,6 +1,7 @@
 import { ClassService } from "@/services";
-import { AddOrUpdateClassComponent, AddOrUpdateStudentComponent, DeleteConfirmationComponent, NoResultFound } from "@/shared/components";
+import { NoResultFoundComponent } from "@/shared/components";
 import { useToaster } from "@/shared/contexts";
+import { AddOrUpdateClassModal, AddOrUpdateStudentModal, DeleteConfirmationModal } from "@/shared/modals";
 import { Modal } from "flowbite";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -112,13 +113,13 @@ export default function ClassesComponent() {
                             {!isDataLoading && filteredClasses && filteredClasses.length > 0 && allClasses.map((cls, index) => <ClassCardItem key={index} currentClass={cls} setSelectedClass={setSelectedClass} showModal={showModal} />)}
                             {isDataLoading && Array.from(Array(4).keys()).map(key => <ClassCardItemShimmer key={key} />)}
                         </div>
-                        {!isDataLoading && filteredClasses && filteredClasses.length == 0 && <NoResultFound />}
+                        {!isDataLoading && filteredClasses && filteredClasses.length == 0 && <NoResultFoundComponent />}
                     </div>
                 </div>
             </section>
-            {filteredClasses && <AddOrUpdateClassComponent selectedClass={selectedClass} closeModal={closeModal} fetchData={fetchAllClasses} />}
-            {filteredClasses && filteredClasses.length > 0 && <DeleteConfirmationComponent onYesSelected={deleteClass} onNoSelected={closeModal} closeModal={closeModal} />}
-            {filteredClasses && filteredClasses.length > 0 && <AddOrUpdateStudentComponent closeModal={closeModal} />}
+            {filteredClasses && <AddOrUpdateClassModal selectedClass={selectedClass} closeModal={closeModal} fetchData={fetchAllClasses} />}
+            {filteredClasses && filteredClasses.length > 0 && <DeleteConfirmationModal onYesSelected={deleteClass} onNoSelected={closeModal} closeModal={closeModal} />}
+            {filteredClasses && filteredClasses.length > 0 && <AddOrUpdateStudentModal closeModal={closeModal} />}
         </>
     )
 }

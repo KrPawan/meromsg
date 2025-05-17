@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { StudentService } from "@/services";
 import { useLoader, useToaster } from "../contexts";
 
-export default function StudentImportComponent({ headerTitle, modalid, closeModal, allClasses, selectedClassId, fetchData }) {
+export default function StudentImportModal({ headerTitle, closeModal, allClasses, selectedClassId, fetchData }) {
 
     const [fileDetails, setFileDetails] = useState(null);
     const [classDetails, setClassDetails] = useState({ classId: selectedClassId, sectionId: "" });
@@ -35,8 +35,10 @@ export default function StudentImportComponent({ headerTitle, modalid, closeModa
     }
 
     useEffect(() => {
-        setClassDetails({ classId: selectedClassId });
-        selectSection(selectedClassId);
+        if (selectedClassId) {
+            setClassDetails({ classId: selectedClassId });
+            selectSection(selectedClassId);
+        }
     }, [selectedClassId]);
 
     const handleFileUpload = async (file) => {
@@ -61,7 +63,7 @@ export default function StudentImportComponent({ headerTitle, modalid, closeModa
     }
 
     return (
-        <div id={modalid} tabIndex="-1" aria-hidden="true" className="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
+        <div id="studentImportModal" tabIndex="-1" aria-hidden="true" className="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
             <div className="relative p-4 w-full max-w-2xl h-full">
                 {/* <!-- Modal content --> */}
                 <div className="relative p-4 bg-white rounded-lg shadow dark:bg-gray-800 sm:p-5">

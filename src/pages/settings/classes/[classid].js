@@ -1,6 +1,7 @@
 import { ClassService, FeesService, TimeTableService } from "@/services";
-import { AddOrUpdateClassComponent, AddOrUpdateFeeStructureComponent, ConfigureTimeTableComponent, FeeStructureItemComponent, TimeTableItemComponent } from "@/shared/components";
+import { FeeStructureItemComponent, TimeTableItemComponent } from "@/shared/components";
 import { FeeStructureHelper, TimeTableHelper } from "@/shared/extensions";
+import { AddOrUpdateClassModal, AddOrUpdateFeeStructureModal, ConfigureTimeTableModal } from "@/shared/modals";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";
@@ -56,7 +57,7 @@ export default function ClassDetailsComponent() {
     }, [classid])
 
     const openModal = (id, cls) => {
-        if (id == 'configureTimeTable')
+        if (id == 'configureTimeTableModal')
             setSelectedClass(cls)
         const modalElement = document.querySelector(`#${id}`);
         const modalOptions = {
@@ -186,9 +187,9 @@ export default function ClassDetailsComponent() {
                     </div>
                 </div>
             </section>
-            {currentClass && <ConfigureTimeTableComponent ref={modalRef} selectedClass={selectedClass} fetchData={getClassTimeTables} closeModal={closeModal} />}
-            {currentClass && <AddOrUpdateClassComponent ref={modalRef} selectedClass={currentClass} fetchData={getClassTimeTables} closeModal={closeModal} />}
-            {(currentClass && feeComponents && feeComponents.length > 0) && <AddOrUpdateFeeStructureComponent ref={modalRef} selectedClass={currentClass} feeComponents={feeComponents} fetchData={getClassTimeTables} closeModal={closeModal} isVisible={isPopupVisible} />}
+            {currentClass && <ConfigureTimeTableModal ref={modalRef} selectedClass={selectedClass} fetchData={getClassTimeTables} closeModal={closeModal} />}
+            {currentClass && <AddOrUpdateClassModal ref={modalRef} selectedClass={currentClass} fetchData={getClassTimeTables} closeModal={closeModal} />}
+            {(currentClass && feeComponents && feeComponents.length > 0) && <AddOrUpdateFeeStructureModal ref={modalRef} selectedClass={currentClass} feeComponents={feeComponents} fetchData={getClassTimeTables} closeModal={closeModal} isVisible={isPopupVisible} />}
         </>
     )
 }
