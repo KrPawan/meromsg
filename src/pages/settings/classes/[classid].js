@@ -221,7 +221,7 @@ function RollNumberConfigurationComponent({ classId }) {
     const saveOrUpdateRollNumberConfiguration = async () => {
         showLoader();
         (rollNumberConfiguration.id ?
-            RollNumberConfigurationService.updateRollNumberConfigurationAsync(rollNumberConfiguration) :
+            RollNumberConfigurationService.updateRollNumberConfigurationAsync(rollNumberConfiguration.id, rollNumberConfiguration) :
             RollNumberConfigurationService.saveRollNumberConfigurationAsync(rollNumberConfiguration)
         ).then(data => {
             hideLoader();

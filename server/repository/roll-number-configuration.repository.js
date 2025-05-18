@@ -18,4 +18,18 @@ export default class RollNumberConfigurationRepository {
     async updateRollNumberConfigurationAsync(id, rollNumberConfiguration) {
         return await this.rollNumberConfigurationTable.updateAsync(id, rollNumberConfiguration);
     }
+
+    async updateLastUsedNumberAsync(id, lastUsedNumber) {
+        const rollNumberConfiguration = {
+            lastUsedNumber: lastUsedNumber
+        }
+        return await this.rollNumberConfigurationTable.updateAsync(id, rollNumberConfiguration);
+    }
+
+    getNextRollNumberFromConfiguration(rollNumberConfiguration) {
+        if (!rollNumberConfiguration.lastUsedNumber)
+            rollNumberConfiguration.lastUsedNumber = (+rollNumberConfiguration.startingNumber) - 1;
+
+        return `${rollNumberConfiguration.prefix}${(+rollNumberConfiguration.lastUsedNumber) + 1}${rollNumberConfiguration.suffix}`;
+    }
 }

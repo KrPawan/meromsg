@@ -108,7 +108,7 @@ export default function StudentImportModal({ headerTitle, closeModal, allClasses
                                     </>
                                 }
                                 {fileDetails &&
-                                    <div className="flex flex-col items-center justify-center">
+                                    <div className="flex flex-col items-center justify-center dark:text-white">
                                         {fileDetails.name}
                                     </div>
                                 }

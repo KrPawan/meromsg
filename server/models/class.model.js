@@ -1,6 +1,6 @@
 export class Class {
     static TableName = "Class";
-    static Columns = ["id", "tenantId", "identifier", "name", "noOfPeriods", "regNoConfig", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static Columns = ["id", "tenantId", "identifier", "name", "noOfPeriods", "createdBy", "createdOn", "updatedBy", "updatedOn"];
     static PrimaryKey = "id";
 }
 

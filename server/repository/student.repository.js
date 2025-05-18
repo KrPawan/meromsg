@@ -1,6 +1,6 @@
 import Database from "../db-config/database";
 import { ClassStudentView, ExcelImportRequest, Student, StudentClassMapping } from "../models";
-import ClassRepository from "./class.repository";
+import RollNumberConfigurationRepository from "./roll-number-configuration.repository";
 
 export default class StudentRepository {
 
@@ -9,7 +9,7 @@ export default class StudentRepository {
         this.studentClassMappingTable = new Database(StudentClassMapping, user);
         this.classStudentView = new Database(ClassStudentView, user);
         this.excelImportRequestTable = new Database(ExcelImportRequest, user);
-        this.classRepository = new ClassRepository(user);
+        this.rollNumberConfigurationRepository = new RollNumberConfigurationRepository(user);
     }
 
     async getStudentAsync(id) {
@@ -33,14 +33,12 @@ export default class StudentRepository {
     }
 
     async saveStudentAsync(student) {
-        const classModel = await this.classRepository.getOnlyClassAsync(student.classId);
-        classModel.regNoConfig = JSON.parse(classModel.regNoConfig ?? "{}");
+        const rollNumberConfiguration = await this.rollNumberConfigurationRepository.getRollNumberConfigurationAsync(student.classId);
 
-        student.regNo = classModel.regNoConfig && classModel.regNoConfig.LastUsedNumber ? classModel.regNoConfig.LastUsedNumber + 1 : 1;
+        student.regNo = this.rollNumberConfigurationRepository.getNextRollNumberFromConfiguration(rollNumberConfiguration);
         student.admissionNumber = (new Date()).getFullYear() + '' + student.regNo;
 
-        classModel.regNoConfig.LastUsedNumber = student.regNo;
-        await this.classRepository.updateOnlyClassAsync(student.classId, classModel);
+        await this.rollNumberConfigurationRepository.updateLastUsedNumberAsync(rollNumberConfiguration.id, (+rollNumberConfiguration.lastUsedNumber) + 1);
 
         student.id = await this.studentTable.insertAsync(student);
         await this.saveStudentClassMapping([student], student.classId, student.sectionId);
@@ -77,31 +75,29 @@ export default class StudentRepository {
         }
 
         const batchId = await this.excelImportRequestTable.insertAsync(excelImportRequest);
-        const classModel = await this.classRepository.getOnlyClassAsync(classId);
-        classModel.regNoConfig = JSON.parse(classModel.regNoConfig ?? "{}");
+        const rollNumberConfiguration = await this.rollNumberConfigurationRepository.getRollNumberConfigurationAsync(classId);
 
-        let lastUsedRegNo = classModel.regNoConfig && classModel.regNoConfig.LastUsedNumber ? classModel.regNoConfig.LastUsedNumber : 0;
-
-        const students = this.getStudentsData(batchId, headers, records, lastUsedRegNo);
-        classModel.regNoConfig.LastUsedNumber = lastUsedRegNo + records.length;
-        await this.classRepository.updateOnlyClassAsync(classId, classModel);
+        const students = this.getStudentsData(batchId, headers, records, rollNumberConfiguration);
+        await this.rollNumberConfigurationRepository.updateLastUsedNumberAsync(rollNumberConfiguration.id, rollNumberConfiguration.lastUsedNumber);
         await this.studentTable.insertBulkAsync(students);
         const studentData = await this.studentTable.fetchAsync({ "importBatchId": { [Database.Operators.EQUALS]: batchId } }, ["id"]);
         await this.saveStudentClassMapping(studentData, classId, sectionId);
         return true;
     }
 
-    getStudentsData(batchId, headers, records, lastUsedRegNo) {
+    getStudentsData(batchId, headers, records, rollNumberConfiguration) {
         let students = [];
         const date = new Date();
         const year = date.getFullYear();
         records.forEach(record => {
-            lastUsedRegNo = lastUsedRegNo + 1;
+            const lastUsedRegNo = this.rollNumberConfigurationRepository.getNextRollNumberFromConfiguration(rollNumberConfiguration);
             let student = {
                 importBatchId: batchId,
                 regNo: lastUsedRegNo,
                 admissionNumber: year + '' + lastUsedRegNo,
             };
+
+            rollNumberConfiguration.lastUsedNumber = (+rollNumberConfiguration.lastUsedNumber) + 1;
 
             headers.forEach(headerName => {
                 const mapping = Student.ImportMapping.find(mapping => mapping.headerName == headerName);

@@ -121,7 +121,6 @@ CREATE TABLE Class (
     tenantId VARCHAR(64) NOT NULL,
     identifier VARCHAR(20) NOT NULL,
     name VARCHAR(100) NOT NULL,
-    regNoConfig VARCHAR(100) NULL,
     noOfPeriods INT NOT NULL,
     createdBy INT NOT NULL,
     createdOn DATETIME NOT NULL DEFAULT(NOW()),
