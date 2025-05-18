@@ -10,6 +10,10 @@ export default class PaymentRepository {
         this.billingRepository = new BillingRepository(user);
     }
 
+    async getPaymentReceiptsAsync(billId) {
+        return await this.paymentTable.fetchAsync({ "billId": { [Database.Operators.EQUALS]: billId } });
+    }
+
     async savePaymentAsync(billId, paymentDetails) {
         let amountReceived = 0;
         let payments = paymentDetails.payments.map(payment => {

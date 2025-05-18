@@ -6,6 +6,8 @@ const handler = async (req, res, token) => {
     const { billId } = req.query;
 
     switch (req.method) {
+        case 'GET':
+            return await paymentRepository.getPaymentReceiptsAsync(billId);
         case 'POST':
             return await paymentRepository.savePaymentAsync(billId, req.body);
     }

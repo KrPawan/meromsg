@@ -1,9 +1,13 @@
 import { BillingService, PaymentService } from "@/services";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLoader, useToaster } from "../contexts";
 import { Constants } from "../models";
+import FeePaymentReceiptsModal from "./fee-payment-receipts.modal";
+import { FeePaymentReceiptsComponent } from "../components";
 
 export default function StudentFeePaymentModal({ classId, studentId, closeModal, isOpen }) {
+
+    const modalRef = useRef();
 
     const { showToaster } = useToaster();
     const { showLoader, hideLoader } = useLoader();
@@ -13,6 +17,7 @@ export default function StudentFeePaymentModal({ classId, studentId, closeModal,
     const [feeComponents, setFeeComponents] = useState([]);
     const [isFormSubmitted, setIsFormSubmitted] = useState(false);
     const [billDetails, setBillDetails] = useState({ billId: "", subTotal: 0, totalAmount: 0, discountAmount: 0, discountPercentage: 0, previousBillDues: 0, amountReceived: 0 });
+    const [isReceiptOpen, setIisReceiptOpen] = useState(false);
 
     const getFeeComponentsAndStructure = () => {
         setFeeComponents([]);
@@ -70,98 +75,131 @@ export default function StudentFeePaymentModal({ classId, studentId, closeModal,
             showToaster("success", "Payment successful");
             hideLoader();
             closeModal();
+            openPaymentReceiptsModal();
         }).catch(error => { console.log(error); });
     }
 
+    const openPaymentReceiptsModal = () => {
+        const modalElement = document.querySelector(`#feePaymentReceiptsModal`);
+        const modalOptions = {
+            onHide: () => {
+                modalRef.current = null;
+                setIisReceiptOpen(false);
+            },
+            onShow: () => {
+                setIisReceiptOpen(true);
+            },
+            onToggle: () => {
+            }
+        }
+
+        if (!modalRef.current) {
+            modalRef.current = new Modal(modalElement, modalOptions);
+        }
+
+        closeModal();
+        modalRef.current.show();
+    }
+
+    const closePaymentReceiptsModal = () => {
+        if (modalRef.current) {
+            modalRef.current.hide();
+            modalRef.current = null;
+        }
+    }
+
     return (
-        <div id="addOrUpdateFeeStructureModal" tabIndex="-1" aria-hidden="true" className="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
-            <div className="relative p-4 w-full max-w-screen-md h-full">
-                {/* <!-- Modal content --> */}
-                <div className="relative p-4 bg-white rounded-lg shadow dark:bg-gray-800 sm:p-5">
-                    {/* <!-- Modal header --> */}
-                    <div className="flex justify-between items-center pb-4 mb-4 rounded-t border-b sm:mb-5 dark:border-gray-600">
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                            Payment
-                        </h3>
-                        <button type="button" className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white" onClick={closeModal}>
-                            <svg aria-hidden="true" className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd"></path></svg>
-                            <span className="sr-only">Close modal</span>
-                        </button>
-                    </div>
-                    {/* <!-- Modal body --> */}
-                    <div>
-
-                        {!billDetails.isBillGenerated &&
-                            <ol className="flex items-center w-full justify-between mb-8 px-6">
-                                <li className={`flex items-center space-x-2.5 rtl:space-x-reverse ${currentStep == 1 ? 'text-blue-600 dark:text-blue-500' : 'text-gray-500 dark:text-gray-400'} ${currentStep > 1 ? 'cursor-pointer' : ''}`} onClick={() => currentStep > 1 && setCurrentStep(1)}>
-                                    <span className={`flex items-center justify-center w-8 h-8 border rounded-full shrink-0 ${currentStep == 1 ? 'border-blue-600 dark:border-blue-500' : 'border-gray-500 dark:border-gray-400'}`}>
-                                        1
-                                    </span>
-                                    <span>
-                                        <h3 className="font-medium">Bill estimate</h3>
-                                    </span>
-                                </li>
-                                <li className={`flex items-center space-x-2.5 rtl:space-x-reverse ${currentStep == 2 ? 'text-blue-600 dark:text-blue-500' : 'text-gray-500 dark:text-gray-400'} ${currentStep > 2 ? 'cursor-pointer' : ''}`} onClick={() => currentStep > 2 && setCurrentStep(2)}>
-                                    <span className={`flex items-center justify-center w-8 h-8 border rounded-full shrink-0 ${currentStep == 2 ? 'border-blue-600 dark:border-blue-500' : 'border-gray-500 dark:border-gray-400'}`}>
-                                        2
-                                    </span>
-                                    <span>
-                                        <h3 className="font-medium">Generate Bill</h3>
-                                    </span>
-                                </li>
-                                <li className={`flex items-center space-x-2.5 rtl:space-x-reverse ${currentStep == 3 ? 'text-blue-600 dark:text-blue-500' : 'text-gray-500 dark:text-gray-400'}`}>
-                                    <span className={`flex items-center justify-center w-8 h-8 border rounded-full shrink-0 ${currentStep == 3 ? 'border-blue-600 dark:border-blue-500' : 'border-gray-500 dark:border-gray-400'}`}>
-                                        3
-                                    </span>
-                                    <span>
-                                        <h3 className="font-medium">Payment</h3>
-                                    </span>
-                                </li>
-                            </ol>
-                        }
-
-                        <div className="px-6 ms-2 me-2">
-                            {!billDetails.isBillGenerated && currentStep == 1 &&
-                                <PreviewBillEstimateComponent feeComponents={feeComponents} billDetails={billDetails} />
-                            }
-
-                            {!billDetails.isBillGenerated && currentStep == 2 &&
-                                <GenerateBillComponent feeComponents={feeComponents} billDetails={billDetails} setBillDetails={setBillDetails} />
-                            }
-
-                            {currentStep == 3 &&
-                                <PreviewAndPayBillComponent feeComponents={feeComponents} billDetails={billDetails} setBillDetails={setBillDetails} isFormSubmitted={isFormSubmitted} />
-                            }
+        <>
+            <div id="addOrUpdateFeeStructureModal" tabIndex="-1" aria-hidden="true" className="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
+                <div className="relative p-4 w-full max-w-screen-md h-full">
+                    {/* <!-- Modal content --> */}
+                    <div className="relative p-4 bg-white rounded-lg shadow dark:bg-gray-800 sm:p-5">
+                        {/* <!-- Modal header --> */}
+                        <div className="flex justify-between items-center pb-4 mb-4 rounded-t border-b sm:mb-5 dark:border-gray-600">
+                            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                                Payment
+                            </h3>
+                            <button type="button" className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white" onClick={closeModal}>
+                                <svg aria-hidden="true" className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd"></path></svg>
+                                <span className="sr-only">Close modal</span>
+                            </button>
                         </div>
+                        {/* <!-- Modal body --> */}
+                        <div>
 
-                        <div className="flex justify-end sm:mt-8 mt-6">
-                            {currentStep == 1 &&
-                                <button type="button"
-                                    className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                                    onClick={() => setCurrentStep(2)}>
-                                    Generate bill
-                                </button>
-                            }
-                            {currentStep == 2 &&
-                                <button type="button"
-                                    className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                                    onClick={() => { setCurrentStep(3); generateBill(); }}>
-                                    Confirm and pay
-                                </button>
-                            }
-                            {currentStep == 3 && (billDetails.totalAmount - billDetails.amountReceived > 0) &&
-                                <button type="button"
-                                    className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                                    onClick={payStudentFee}>
-                                    Pay
-                                </button>
+                            {!billDetails.isBillGenerated &&
+                                <ol className="flex items-center w-full justify-between mb-8 px-6">
+                                    <li className={`flex items-center space-x-2.5 rtl:space-x-reverse ${currentStep == 1 ? 'text-blue-600 dark:text-blue-500' : 'text-gray-500 dark:text-gray-400'} ${currentStep > 1 ? 'cursor-pointer' : ''}`} onClick={() => currentStep > 1 && setCurrentStep(1)}>
+                                        <span className={`flex items-center justify-center w-8 h-8 border rounded-full shrink-0 ${currentStep == 1 ? 'border-blue-600 dark:border-blue-500' : 'border-gray-500 dark:border-gray-400'}`}>
+                                            1
+                                        </span>
+                                        <span>
+                                            <h3 className="font-medium">Bill estimate</h3>
+                                        </span>
+                                    </li>
+                                    <li className={`flex items-center space-x-2.5 rtl:space-x-reverse ${currentStep == 2 ? 'text-blue-600 dark:text-blue-500' : 'text-gray-500 dark:text-gray-400'} ${currentStep > 2 ? 'cursor-pointer' : ''}`} onClick={() => currentStep > 2 && setCurrentStep(2)}>
+                                        <span className={`flex items-center justify-center w-8 h-8 border rounded-full shrink-0 ${currentStep == 2 ? 'border-blue-600 dark:border-blue-500' : 'border-gray-500 dark:border-gray-400'}`}>
+                                            2
+                                        </span>
+                                        <span>
+                                            <h3 className="font-medium">Generate Bill</h3>
+                                        </span>
+                                    </li>
+                                    <li className={`flex items-center space-x-2.5 rtl:space-x-reverse ${currentStep == 3 ? 'text-blue-600 dark:text-blue-500' : 'text-gray-500 dark:text-gray-400'}`}>
+                                        <span className={`flex items-center justify-center w-8 h-8 border rounded-full shrink-0 ${currentStep == 3 ? 'border-blue-600 dark:border-blue-500' : 'border-gray-500 dark:border-gray-400'}`}>
+                                            3
+                                        </span>
+                                        <span>
+                                            <h3 className="font-medium">Payment</h3>
+                                        </span>
+                                    </li>
+                                </ol>
                             }
 
+                            <div className="px-6 ms-2 me-2">
+                                {!billDetails.isBillGenerated && currentStep == 1 &&
+                                    <PreviewBillEstimateComponent feeComponents={feeComponents} billDetails={billDetails} />
+                                }
+
+                                {!billDetails.isBillGenerated && currentStep == 2 &&
+                                    <GenerateBillComponent feeComponents={feeComponents} billDetails={billDetails} setBillDetails={setBillDetails} />
+                                }
+
+                                {currentStep == 3 &&
+                                    <PreviewAndPayBillComponent feeComponents={feeComponents} billDetails={billDetails} setBillDetails={setBillDetails} isFormSubmitted={isFormSubmitted} openPaymentReceiptsModal={openPaymentReceiptsModal} />
+                                }
+                            </div>
+
+                            <div className="flex justify-end sm:mt-8 mt-6">
+                                {currentStep == 1 &&
+                                    <button type="button"
+                                        className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                                        onClick={() => setCurrentStep(2)}>
+                                        Generate bill
+                                    </button>
+                                }
+                                {currentStep == 2 &&
+                                    <button type="button"
+                                        className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                                        onClick={() => { setCurrentStep(3); generateBill(); }}>
+                                        Confirm and pay
+                                    </button>
+                                }
+                                {currentStep == 3 && (billDetails.totalAmount - billDetails.amountReceived > 0) &&
+                                    <button type="button"
+                                        className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                                        onClick={payStudentFee}>
+                                        Pay
+                                    </button>
+                                }
+
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+            <FeePaymentReceiptsModal billId={billDetails.billId} isOpen={isReceiptOpen} closeModal={closePaymentReceiptsModal} />
+        </>
     )
 }
 
@@ -353,9 +391,10 @@ function GenerateBillComponent({ feeComponents, billDetails, setBillDetails }) {
     );
 }
 
-function PreviewAndPayBillComponent({ feeComponents, billDetails, setBillDetails, isFormSubmitted }) {
+function PreviewAndPayBillComponent({ feeComponents, billDetails, setBillDetails, isFormSubmitted, openPaymentReceiptsModal }) {
 
     const [paymentDetails, setPaymentDetails] = useState({ totalPaymentAmount: billDetails.totalAmount - billDetails.amountReceived, remainingAmount: 0, payments: [{ paymentMethod: "cash", amount: billDetails.totalAmount - billDetails.amountReceived, availablePaymentOptions: Constants.PaymentMethods }] })
+    const [showReceipts, setShowReceipts] = useState(false);
 
     useEffect(() => {
         updatePaymentDetails([{ paymentMethod: "cash", amount: billDetails.totalAmount - billDetails.amountReceived, availablePaymentOptions: Constants.PaymentMethods }]);
@@ -527,7 +566,7 @@ function PreviewAndPayBillComponent({ feeComponents, billDetails, setBillDetails
 
                     <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 mt-6 sm:mt-8">
                         <tbody>
-                        <tr className={`border-t ${paymentDetails.remainingAmount == 0 ? 'bg-green-100' : ''}`}>
+                            <tr className={`border-t ${paymentDetails.remainingAmount == 0 ? 'bg-green-100' : ''}`}>
                                 <td className="px-6 py-3">
                                     <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">New Payment Amount</p>
                                 </td>
@@ -557,9 +596,11 @@ function PreviewAndPayBillComponent({ feeComponents, billDetails, setBillDetails
                         </span>
                     </div>
                     <p className="text-center text-xl dark:text-white">No pending dues.</p>
+                    {!showReceipts && <p className="text-center text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={() => setShowReceipts(true)}>Show Receipt</p>}
+                    {showReceipts && <p className="text-center text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={() => setShowReceipts(false)}>Hide Receipt</p>}
+                    {showReceipts && < FeePaymentReceiptsComponent billId={billDetails.billId} showReceipts={true} />}
                 </>
             }
-
         </>
     );
 }

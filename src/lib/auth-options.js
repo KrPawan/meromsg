@@ -44,6 +44,7 @@ export const authOptions = {
                     orgId: user.orgId,
                     orgFullName: user.orgFullName,
                     orgShortName: user.orgShortName,
+                    orgFullAddress: user.orgFullAddress,
                     permissions: JSON.parse(user.permissions),
                     noOfPeriods: user.noOfPeriods,
                     weekends: JSON.parse(user.weekends),
@@ -79,6 +80,7 @@ export const authOptions = {
                     id: token.orgId,
                     fullName: token.orgFullName,
                     shortName: token.orgShortName,
+                    fullAddress: token.orgFullAddress,
                     noOfPeriods: token.noOfPeriods,
                     weekends: token.weekends
                 }
@@ -98,6 +100,7 @@ export const authOptions = {
                 token.orgId = user.orgId;
                 token.orgFullName = user.orgFullName;
                 token.orgShortName = user.orgShortName;
+                token.orgFullAddress = user.orgFullAddress;
                 token.noOfPeriods = user.noOfPeriods;
                 token.weekends = user.weekends;
             }

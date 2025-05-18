@@ -9,6 +9,10 @@ class PaymentService extends BaseService {
     async savePaymentAsync(billId, paymentDetails) {
         return await this.postAsync(this.baseUrl + `?billId=${billId}`, paymentDetails);
     }
+
+    async getPaymentReceipts(billId) {
+        return await this.getAsync(this.baseUrl + `?billId=${billId}`);
+    }
 }
 
 export default PaymentService = new PaymentService();

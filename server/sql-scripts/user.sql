@@ -55,6 +55,7 @@ AS
   O.id AS orgId,
   O.fullName AS orgFullName,
   O.shortName AS orgShortName,
+  O.fullAddress AS orgFullAddress,
   AD.noOfPeriods,
   COALESCE(AD.weekends, '[]') AS weekends
 FROM User U

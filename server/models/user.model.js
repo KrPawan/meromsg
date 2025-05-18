@@ -18,7 +18,7 @@ export class UserRoleMapping {
 
 export class UserBasicDetailsView {
     static TableName = "UserBasicDetailsView";
-    static Columns = ["userId", "tenantId", "firstName", "lastName", "permissions", "orgId", "orgFullName", "orgShortName", "noOfPeriods", "weekends"];
+    static Columns = ["userId", "tenantId", "firstName", "lastName", "permissions", "orgId", "orgFullName", "orgShortName", "orgFullAddress", "noOfPeriods", "weekends"];
     static PrimaryKey = "userId";
 }
 
