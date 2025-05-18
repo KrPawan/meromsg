@@ -1,5 +1,6 @@
-import { ClassService, FeesService, TimeTableService } from "@/services";
+import { ClassService, FeesService, RollNumberConfigurationService, TimeTableService } from "@/services";
 import { FeeStructureItemComponent, TimeTableItemComponent } from "@/shared/components";
+import { useLoader, useToaster } from "@/shared/contexts";
 import { FeeStructureHelper, TimeTableHelper } from "@/shared/extensions";
 import { AddOrUpdateClassModal, AddOrUpdateFeeStructureModal, ConfigureTimeTableModal } from "@/shared/modals";
 import { useSession } from "next-auth/react";
@@ -18,7 +19,7 @@ export default function ClassDetailsComponent() {
     const [classTimeTables, setClassTimeTables] = useState([{ isTimeTableConfigured: false, sectionId: 0 }]);
     const { data } = useSession();
     const [feeComponents, setFeeComponents] = useState([]);
-    const [isPopupVisible, setIsPopupVisible] = useState(false);
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     const getClassTimeTables = () => {
         setIsDataLoading(true);
@@ -63,10 +64,10 @@ export default function ClassDetailsComponent() {
         const modalOptions = {
             onHide: () => {
                 modalRef.current = null;
-                setIsPopupVisible(false);
+                setIsModalOpen(false);
             },
             onShow: () => {
-                setIsPopupVisible(true);
+                setIsModalOpen(true);
             },
             onToggle: () => {
                 console.log('modal has been toggled');
@@ -130,9 +131,9 @@ export default function ClassDetailsComponent() {
                                 <li className="me-2" role="presentation">
                                     <button className="inline-block p-4 border-b-2 rounded-t-lg hover:text-gray-600" id="fee-structure-tab" data-tabs-target="#fee-structure" type="button" role="tab" aria-controls="fee-structure" aria-selected="false">Fee structure</button>
                                 </li>
-                                {/*<li role="presentation">*/}
-                                {/*    <button className="inline-block p-4 border-b-2 rounded-t-lg hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300" id="contacts-tab" data-tabs-target="#contacts" type="button" role="tab" aria-controls="contacts" aria-selected="false">Contacts</button>*/}
-                                {/*</li>*/}
+                                <li className="me-2" role="presentation">
+                                    <button className="inline-block p-4 border-b-2 rounded-t-lg hover:text-gray-600" id="roll-number-configuration-tab" data-tabs-target="#roll-number-configuration" type="button" role="tab" aria-controls="roll-number-configuration" aria-selected="false">Roll Number Configuration</button>
+                                </li>
                             </ul>
                         </div>
                         <div id="default-tab-content">
@@ -179,9 +180,9 @@ export default function ClassDetailsComponent() {
                             <div className="hidden p-4 rounded-lg bg-gray-50 dark:bg-gray-800" id="fee-structure" role="tabpanel" aria-labelledby="fee-structure-tab">
                                 <FeeStructureItemComponent selectedClass={currentClass} openModal={openModal} />
                             </div>
-                            {/*<div className="hidden p-4 rounded-lg bg-gray-50 dark:bg-gray-800" id="contacts" role="tabpanel" aria-labelledby="contacts-tab">*/}
-                            {/*    <p className="text-sm text-gray-500 dark:text-gray-400">This is some placeholder content the <strong className="font-medium text-gray-800 dark:text-white">Contacts tab's associated content</strong>. Clicking another tab will toggle the visibility of this one for the next. The tab JavaScript swaps classes to control the content visibility and styling.</p>*/}
-                            {/*</div>*/}
+                            <div className="hidden p-4 rounded-lg bg-gray-50 dark:bg-gray-800" id="roll-number-configuration" role="tabpanel" aria-labelledby="roll-number-configuration-tab">
+                                <RollNumberConfigurationComponent classId={classid} />
+                            </div>
                         </div>
 
                     </div>
@@ -189,7 +190,70 @@ export default function ClassDetailsComponent() {
             </section>
             {currentClass && <ConfigureTimeTableModal ref={modalRef} selectedClass={selectedClass} fetchData={getClassTimeTables} closeModal={closeModal} />}
             {currentClass && <AddOrUpdateClassModal ref={modalRef} selectedClass={currentClass} fetchData={getClassTimeTables} closeModal={closeModal} />}
-            {(currentClass && feeComponents && feeComponents.length > 0) && <AddOrUpdateFeeStructureModal ref={modalRef} selectedClass={currentClass} feeComponents={feeComponents} fetchData={getClassTimeTables} closeModal={closeModal} isVisible={isPopupVisible} />}
+            {(currentClass && feeComponents && feeComponents.length > 0) && <AddOrUpdateFeeStructureModal ref={modalRef} selectedClass={currentClass} feeComponents={feeComponents} fetchData={getClassTimeTables} closeModal={closeModal} isVisible={isModalOpen} />}
         </>
     )
+}
+
+function RollNumberConfigurationComponent({ classId }) {
+
+    const { showToaster } = useToaster();
+    const { showLoader, hideLoader } = useLoader();
+
+    const [rollNumberConfiguration, setRollNumberConfiguration] = useState({ classId: classId, prefix: "", suffix: "", startingNumber: "", lastUsedNumber: "" });
+
+    useEffect(() => {
+        if (classId) {
+            RollNumberConfigurationService.getRollNumberConfigurationAsync(classId).then(data => {
+                if (data)
+                    setRollNumberConfiguration(data);
+                else
+                    setRollNumberConfiguration({ classId: classId, prefix: "", suffix: "", startingNumber: "", lastUsedNumber: "" });
+            }).catch(err => { })
+        }
+    }, [classId])
+
+    const handleRollNumberConfigurationInputChange = (e) => {
+        const { name, value } = e.target;
+        setRollNumberConfiguration((prev) => ({ ...prev, [name]: value }));
+    }
+
+    const saveOrUpdateRollNumberConfiguration = async () => {
+        showLoader();
+        (rollNumberConfiguration.id ?
+            RollNumberConfigurationService.updateRollNumberConfigurationAsync(rollNumberConfiguration) :
+            RollNumberConfigurationService.saveRollNumberConfigurationAsync(rollNumberConfiguration)
+        ).then(data => {
+            hideLoader();
+            showToaster("success", rollNumberConfiguration.id ? "Configuration updated successfully" : "Configuration added successfully");
+        })
+    }
+
+    return (
+        <>
+            <div className="grid gap-4 mb-8 sm:grid-cols-2">
+                <div>
+                    <label htmlFor="prefix" className="block mb-1 text-sm font-medium text-gray-900 dark:text-white">Prefix</label>
+                    <input type="text" name="prefix" id="prefix" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Roll number prefix" required="" value={rollNumberConfiguration.prefix} onChange={handleRollNumberConfigurationInputChange} />
+                </div>
+                <div>
+                    <label htmlFor="suffix" className="block mb-1 text-sm font-medium text-gray-900 dark:text-white">Suffix</label>
+                    <input type="text" name="suffix" id="suffix" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Roll number suffix" required="" value={rollNumberConfiguration.suffix} onChange={handleRollNumberConfigurationInputChange} />
+                </div>
+                <div>
+                    <label htmlFor="startingNumber" className="block mb-1 text-sm font-medium text-gray-900 dark:text-white">Starting Number</label>
+                    <input type="number" name="startingNumber" id="startingNumber" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Roll number starting number" required="" value={rollNumberConfiguration.startingNumber} onChange={handleRollNumberConfigurationInputChange} />
+                </div>
+                <div>
+                    <label htmlFor="lastUsedNumber" className="block mb-1 text-sm font-medium text-gray-900 dark:text-white">Last Used Number</label>
+                    <input type="text" name="lastUsedNumber" id="lastUsedNumber" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Last used roll number" required="" value={rollNumberConfiguration.lastUsedNumber} onChange={handleRollNumberConfigurationInputChange} readOnly />
+                </div>
+            </div>
+            <div className="flex justify-end">
+                <button onClick={saveOrUpdateRollNumberConfiguration} className="inline-flex items-center rounded-lg text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
+                    Save changes
+                </button>
+            </div>
+        </>
+    );
 }

@@ -1,7 +1,7 @@
 export { AcademicDetails } from "./academic-details.model";
 export { AttendanceLogs } from "./attendance.model";
 export { Billing } from "./billing.model";
-export { Class, Section, Subject } from "./class.model";
+export { Class, RollNumberConfiguration, Section, Subject } from "./class.model";
 export { AccountStatus, AccountVerificationActionType, InvitationStatus, OAuthUserStatus, UserType } from "./constants.model";
 export { FeeEstimate } from './fee-estimate.model';
 export { FeeComponent, FeeStructure } from "./fees.model";
