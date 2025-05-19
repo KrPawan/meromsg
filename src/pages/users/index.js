@@ -24,7 +24,7 @@ export default function UsersComponent() {
             setAllUsers(data);
             setFilteredUsers(data);
             setIsDataLoading(false);
-        })
+        }).catch(error => { })
     }
 
     const filterUsers = (searckKey) => {

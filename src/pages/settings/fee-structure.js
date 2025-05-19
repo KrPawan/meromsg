@@ -26,8 +26,8 @@ export default function FeeStructureComponent() {
                     classesData = FeeStructureHelper.buildFeeStructures(classesData, feeComponentsData, feeStructuresData);
                     setClassFeeStructures(classesData);
                     setFilteredClassFeeStructures(classesData);
-                });
-        });
+                }).catch(error => { });
+        }).catch(error => { });
     }
 
     const getAllFeeStructures = () => {
@@ -37,7 +37,7 @@ export default function FeeStructureComponent() {
             setClassFeeStructures(newClassFeeStructures);
             setFilteredClassFeeStructures(newClassFeeStructures);
             setIsDataLoading(false);
-        });
+        }).catch(error => { });
     }
 
     useEffect(() => {

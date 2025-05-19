@@ -42,7 +42,7 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
             if (!selectedStudent && classId) {
                 setStudent((prev) => ({ ...prev, classId: classId, sectionId: sectionData[0]?.id ?? "" }))
             }
-        });
+        }).catch(error => { });
     }
 
     useEffect(() => {

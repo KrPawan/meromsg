@@ -63,7 +63,7 @@ export default function AddOrUpdateFeeStructureModal({ feeComponents, closeModal
             showToaster("success", "Fee component save successfully");
             closeModal();
             fetchData();
-        });
+        }).catch(error => { });
     }
 
     return (

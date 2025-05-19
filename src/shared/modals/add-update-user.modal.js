@@ -12,7 +12,7 @@ export default function AddOrUpdateUserModal({ closeModal, selectedUser, fetchDa
     useEffect(() => {
         UserRoleService.getAllUserRolesAsync().then(data => {
             setAllUserRoles(data);
-        });
+        }).catch(error => { });
     }, []);
 
     const handleInputChange = (e) => {

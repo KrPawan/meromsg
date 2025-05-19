@@ -25,7 +25,7 @@ export default function ForgotPasswordComponent() {
             } else {
                 setErrors((prev) => ({ ...prev, invalidCredentials: data.error }))
             }
-        })
+        }).catch(error => { })
     };
 
     const getMaskedEmail = () => {

@@ -6,7 +6,7 @@ import { Constants } from "../models";
 export default function AddOrUpdateClassModal({ selectedClass, closeModal, fetchData }) {
 
     const { showToaster } = useToaster();
-    const [currentClass, setCurrentClass] = useState({ identifier: "KG", name: "Kindergarden", noOfPeriods: "7", sections: [], subjects: [] });
+    const [currentClass, setCurrentClass] = useState({ identifier: "KG", name: "Kindergarden", noOfPeriods: "7", sections: [] });
     const { showLoader, hideLoader } = useLoader();
 
     useEffect(() => {
@@ -19,7 +19,6 @@ export default function AddOrUpdateClassModal({ selectedClass, closeModal, fetch
                 identifier: selectedClass.identifier ?? "",
                 name: selectedClass.name ?? "",
                 sections: selectedClass.sections || [],
-                subjects: selectedClass.subjects || [],
                 noOfPeriods: selectedClass.noOfPeriods || 7,
             });
         }
@@ -36,20 +35,6 @@ export default function AddOrUpdateClassModal({ selectedClass, closeModal, fetch
         setCurrentClass((prev) => ({
             ...prev,
             sections: prev.sections.filter((section) => section.sectionId !== sectionId),
-        }));
-    };
-
-    const addSubject = () => {
-        setCurrentClass((prev) => ({
-            ...prev,
-            subjects: [...prev.subjects, { subjectId: prev.subjects.length + 1, name: "", bookName: "", bookPublication: "" }],
-        }));
-    };
-
-    const removeSubject = (subjectId) => {
-        setCurrentClass((prev) => ({
-            ...prev,
-            subjects: prev.subjects.filter((subject) => subject.subjectId !== subjectId),
         }));
     };
 
@@ -71,16 +56,6 @@ export default function AddOrUpdateClassModal({ selectedClass, closeModal, fetch
         }));
     };
 
-    const handleSubjectChange = (index, target) => {
-        const { name, value } = target;
-        const updatedSubjects = [...currentClass.subjects];
-        updatedSubjects[index][name] = value;
-        setCurrentClass((prev) => ({
-            ...prev,
-            subjects: updatedSubjects,
-        }));
-    };
-
     const saveOrUpdateClass = async () => {
         showLoader();
         (selectedClass ?
@@ -91,7 +66,7 @@ export default function AddOrUpdateClassModal({ selectedClass, closeModal, fetch
             closeModal();
             showToaster("success", selectedClass ? "Class updated successfully" : "Class added successfully");
             fetchData();
-        })
+        }).catch(error => { })
     }
 
     return (
@@ -145,24 +120,6 @@ export default function AddOrUpdateClassModal({ selectedClass, closeModal, fetch
                                             </div>
                                         )}
                                     </div>
-                                </div>
-                                <div className="sm:col-span-2 grid gap-2 mt-2">
-                                    <div className="flex">
-                                        <span className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Subjects</span>
-                                        <a className="text-sm font-medium text-primary-600 dark:text-primary-500 ml-3 cursor-pointer" onClick={addSubject}>+ Add</a>
-                                    </div>
-                                    {currentClass.subjects.map((sub, index) =>
-                                        <div key={index} className="sm:col-span-2 flex items-center gap-4">
-                                            <input type="text" name="name" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Subject name" required="" value={sub.name} onChange={(e) => handleSubjectChange(index, e.target)} />
-                                            <input type="text" name="bookName" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Book name" required="" value={sub.bookName} onChange={(e) => handleSubjectChange(index, e.target)} />
-                                            <input type="text" name="bookPublication" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Publication" required="" value={sub.bookPublication} onChange={(e) => handleSubjectChange(index, e.target)} />
-                                            <span className="text-sm text-red-600 dark:hover:text-white">
-                                                <svg onClick={() => removeSubject(sub.subjectId)} className="me-1.5 h-4 w-4 cursor-pointer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                                                    <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1ZM6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7Z"></path>
-                                                </svg>
-                                            </span>
-                                        </div>
-                                    )}
                                 </div>
                             </div>
                             <div className="flex justify-end">

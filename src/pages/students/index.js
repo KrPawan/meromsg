@@ -21,7 +21,7 @@ export default function StudentsComponent() {
         ClassService.getAllClasses().then(data => {
             setIsDataLoading(false);
             setAllClasses(data);
-        });
+        }).catch(error => { });
     }
 
     useEffect(() => {

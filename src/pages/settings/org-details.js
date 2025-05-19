@@ -13,7 +13,7 @@ export default function OrgDetailsComponent() {
         OrgService.getOrgAsync().then(data => {
             hideLoader();
             setOrgDetails(data);
-        })
+        }).catch(error => { })
     }
 
     useEffect(() => {
@@ -32,7 +32,7 @@ export default function OrgDetailsComponent() {
         OrgService.updateOrgAsync(orgDetails).then(data => {
             showToaster("success", "Details updated successfully");
             hideLoader();
-        })
+        }).catch(error => { })
     }
 
     return (

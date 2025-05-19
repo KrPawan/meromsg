@@ -37,8 +37,9 @@ export default class StudentRepository {
 
         student.regNo = this.rollNumberConfigurationRepository.getNextRollNumberFromConfiguration(rollNumberConfiguration);
         student.admissionNumber = (new Date()).getFullYear() + '' + student.regNo;
+        rollNumberConfiguration.lastUsedNumber += 1;
 
-        await this.rollNumberConfigurationRepository.updateLastUsedNumberAsync(rollNumberConfiguration.id, (+rollNumberConfiguration.lastUsedNumber) + 1);
+        await this.rollNumberConfigurationRepository.updateLastUsedNumberAsync(rollNumberConfiguration.id, rollNumberConfiguration);
 
         student.id = await this.studentTable.insertAsync(student);
         await this.saveStudentClassMapping([student], student.classId, student.sectionId);
@@ -78,7 +79,7 @@ export default class StudentRepository {
         const rollNumberConfiguration = await this.rollNumberConfigurationRepository.getRollNumberConfigurationAsync(classId);
 
         const students = this.getStudentsData(batchId, headers, records, rollNumberConfiguration);
-        await this.rollNumberConfigurationRepository.updateLastUsedNumberAsync(rollNumberConfiguration.id, rollNumberConfiguration.lastUsedNumber);
+        await this.rollNumberConfigurationRepository.updateLastUsedNumberAsync(rollNumberConfiguration.id, rollNumberConfiguration);
         await this.studentTable.insertBulkAsync(students);
         const studentData = await this.studentTable.fetchAsync({ "importBatchId": { [Database.Operators.EQUALS]: batchId } }, ["id"]);
         await this.saveStudentClassMapping(studentData, classId, sectionId);
@@ -97,7 +98,7 @@ export default class StudentRepository {
                 admissionNumber: year + '' + lastUsedRegNo,
             };
 
-            rollNumberConfiguration.lastUsedNumber = (+rollNumberConfiguration.lastUsedNumber) + 1;
+            rollNumberConfiguration.lastUsedNumber += 1;
 
             headers.forEach(headerName => {
                 const mapping = Student.ImportMapping.find(mapping => mapping.headerName == headerName);

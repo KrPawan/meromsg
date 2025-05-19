@@ -38,7 +38,7 @@ export default function SignInComponent() {
             if (data.status != 200) {
                 setErrors((prev) => ({ ...prev, invalidCredentials: data.error }));
             }
-        });
+        }).catch(error => { });
     };
 
     return (

@@ -22,7 +22,7 @@ export default function ClassesComponent() {
             setIsDataLoading(false);
             setAllClasses(data);
             setFilteredClasses(data);
-        });
+        }).catch(error => { });
     }
 
     useEffect(() => {
@@ -66,7 +66,7 @@ export default function ClassesComponent() {
             showToaster("success", "Class deleted successfully");
             closeModal();
             fetchAllClasses();
-        });
+        }).catch(error => { });
     }
 
     const filterAllClasses = (searchKey) => {

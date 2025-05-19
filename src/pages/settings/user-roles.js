@@ -29,7 +29,7 @@ export default function UserRolesComponent() {
             setAllUserRoles(data);
             setFilteredUserRoles(data);
             setIsDataLoading(false);
-        })
+        }).catch(error => { })
     }
 
     useEffect(() => {

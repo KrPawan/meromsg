@@ -19,7 +19,7 @@ export default function ResetPasswordComponent() {
             if (!data) {
                 router.push("/link-expired");
             }
-        })
+        }).catch(error => { })
     }
 
     useEffect(() => {
@@ -69,7 +69,7 @@ export default function ResetPasswordComponent() {
             } else {
                 setErrors((prev) => ({ ...prev, invalidCredentials: data.error }));
             }
-        })
+        }).catch(error => { })
     };
 
     return (

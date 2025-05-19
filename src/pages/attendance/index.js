@@ -64,7 +64,7 @@ export default function AttendanceComponent() {
             setAllStudents(data);
             setFilteredStudents(data);
             setIsDataLoading(false);
-        });
+        }).catch(error => { });
     }
 
     const filterStudents = (searchKey) => {
@@ -111,7 +111,7 @@ export default function AttendanceComponent() {
             showToaster("success", "Attendance saved successfully...");
             selectClass(null);
             resetStudentsData();
-        });
+        }).catch(error => { });
     }
 
     return (

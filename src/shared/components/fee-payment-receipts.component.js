@@ -13,7 +13,7 @@ export default function FeePaymentReceiptsComponent({ billId, showReceipts }) {
         if (showReceipts && billId) {
             PaymentService.getPaymentReceipts(billId).then(data => {
                 setPaymentReceipts(data);
-            });
+            }).catch(error => { });
         }
     }, [billId, showReceipts])
 

@@ -29,7 +29,7 @@ export default function StudentFeePaymentModal({ classId, studentId, closeModal,
 
             calculateBillDetails(data);
             setFeeComponents(data.feeComponents);
-        });
+        }).catch(error => { });
     }
 
     useEffect(() => {
@@ -63,7 +63,7 @@ export default function StudentFeePaymentModal({ classId, studentId, closeModal,
         billDetails.feeComponents = feeComponents;
         BillingService.generateBillAsync(studentId, billDetails).then(data => {
             setBillDetails((prev) => ({ ...prev, billId: data }));
-        })
+        }).catch(error => { })
     }
 
     const payStudentFee = () => {

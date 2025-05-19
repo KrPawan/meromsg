@@ -34,7 +34,7 @@ export default function TimeTableComponent() {
                 setClassWiseTimeTables(classTimeTables);
                 setfilteredClassWiseTimeTables(classTimeTables);
                 setIsDataLoading(false);
-            });
+            }).catch(error => { });
     }
 
     useEffect(() => {

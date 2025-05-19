@@ -26,7 +26,7 @@ export default function FeeComponentsComponent() {
             setAllFeeComponents(data);
             setFilteredFeeComponents(data);
             setIsDataLoading(false);
-        })
+        }).catch(error => { })
     }
 
     useEffect(() => {
@@ -79,7 +79,7 @@ export default function FeeComponentsComponent() {
             closeModal();
             showToaster("success", "Fee component deleted successfully");
             fetchAllFeeComponents();
-        })
+        }).catch(error => { })
     }
 
     return (

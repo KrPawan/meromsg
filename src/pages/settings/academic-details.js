@@ -19,7 +19,7 @@ export default function AcademicDetailsComponent() {
                 setAcademicDetails(data);
                 setWeekends(Constants.DaysOfWeek.filter(day => data.weekends.includes(day.id)));
             }
-        })
+        }).catch(error => { })
     }
 
     useEffect(() => {
@@ -55,12 +55,12 @@ export default function AcademicDetailsComponent() {
             AcademicDetailsService.updateAcademicDetailsAsync(academicDetails.id, academicDetails).then(data => {
                 showToaster("success", "details updated successfully");
                 hideLoader();
-            })
+            }).catch(error => { })
         } else {
             AcademicDetailsService.saveAcademicDetailsAsync(academicDetails).then(data => {
                 showToaster("success", "details updated successfully");
                 hideLoader();
-            })
+            }).catch(error => { })
         }
     }
 

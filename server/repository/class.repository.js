@@ -43,22 +43,23 @@ export default class ClassRepository {
         const classId = await this.classTable.insertAsync(classModel);
 
         await this.saveSectionsAsync(classId, model.sections);
-        await this.saveSubjectsAsync(classId, model.subjects);
+        //await this.saveSubjectsAsync(classId, model.subjects);
         return classId;
     }
 
     async updateClassAsync(classId, classObj) {
         await this.updateSectionsAsync(classId, classObj.sections);
-        await this.updateSubjectsAsync(classId, classObj.subjects);
+        //await this.updateSubjectsAsync(classId, classObj.subjects);
         return await this.classTable.updateAsync(classObj.id, classObj);
     }
 
     async deleteClassAsync(classId) {
         await this.deleteSectionAsync(classId);
-        await this.deleteSubjectAsync(classId);
+        //await this.deleteSubjectAsync(classId);
         // TODO
         // Delete time table
         // Delete fee structure
+        // Delete subjects
         return await this.classTable.deleteAsync(classId);
     }
 
