@@ -45,6 +45,7 @@ export const authOptions = {
 
                 let loggedInUser = {
                     id: oAuthUser.userId,
+                    userId: user.userId,
                     name: user.firstName + ' ' + user.lastName,
                     email: oAuthUser.email,
                     phone: oAuthUser.phoneNumber,
@@ -116,6 +117,7 @@ export const authOptions = {
             if (user) {
                 // These data will be stored only for server
                 token.id = user.id;
+                token.userId = user.userId;
                 token.name = user.name;
                 token.email = user.email;
                 token.phone = user.phone;

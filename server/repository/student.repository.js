@@ -30,6 +30,17 @@ export default class StudentRepository {
         return student;
     }
 
+    async getStudentByParentIdAsync(parentId) {
+        let students = await this.classStudentView.fetchAsync({ "parentId": { [Database.Operators.EQUALS]: parentId } });
+        const parent = await this.guardianTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: students.parentId } });
+
+        students.forEach(student => {
+            student.parent = parent;
+        });
+
+        return students;
+    }
+
     async getAllStudentAsync(queryParams) {
         let filters = {};
         const keys = Object.keys(queryParams);
