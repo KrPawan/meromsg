@@ -19,7 +19,9 @@ export default function UserRegistrationComponent() {
             if (!data) {
                 router.push("/link-expired");
             }
-        }).catch(error => { })
+        }).catch(error => {
+            hideLoader();
+        })
     }
 
     useEffect(() => {
@@ -69,7 +71,9 @@ export default function UserRegistrationComponent() {
             } else {
                 setErrors((prev) => ({ ...prev, invalidCredentials: data.error }));
             }
-        }).catch(error => { })
+        }).catch(error => {
+            hideLoader();
+        })
     };
 
     return (

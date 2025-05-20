@@ -9,6 +9,7 @@ export { ExcelImportRequest } from "./file-import-request";
 export { ErrorLogs } from "./logs.model";
 export { OAuthUser } from "./oauth-user.model";
 export { Org } from "./org.model";
+export { Guardian, GuardianBasicDetailsView } from "./guardian.model";
 export { Payment } from "./payment.model";
 export { ClassStudentView, Student, StudentClassMapping } from "./student.model";
 export { TimeTable } from "./time-table.model";

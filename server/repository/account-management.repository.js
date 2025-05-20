@@ -1,18 +1,20 @@
+import Database from "../db-config/database";
+import { Guardian, User } from "../models";
 import { AccountStatus, AccountVerificationActionType, OAuthUserStatus, UserType } from "../models/constants.model";
 import { EmailSenderService, Templates } from "../services";
 import AccountVerificationRepository from "./account-verification.repository";
 import OAuthUserRepository from "./oauth-user.repository";
 import OrgRepository from "./org.repository";
-import UserRepository from "./user.repository";
 
 export default class AccountManagementRepository {
 
     constructor(user) {
         this.accountVerificationRepository = new AccountVerificationRepository();
-        this.userRepository = new UserRepository(user);
         this.oauthUserRepository = new OAuthUserRepository(user);
         this.emailSenderService = new EmailSenderService();
         this.orgRepository = new OrgRepository();
+        this.guardianTable = new Database(Guardian, user);
+        this.userTable = new Database(User, user);
     }
 
     async createUserAccountAsync(accountVerificationRequest) {
@@ -21,7 +23,9 @@ export default class AccountManagementRepository {
         if (accountVerificationRequestModel) {
             let user = null;
             if (accountVerificationRequestModel.userType == UserType.FACULTY) {
-                user = await this.userRepository.getUserAsync(accountVerificationRequestModel.userId);
+                user = await this.userTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: accountVerificationRequestModel.userId } });
+            } else if (accountVerificationRequestModel.userType == UserType.GUARDIAN) {
+                user = await this.guardianTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: accountVerificationRequestModel.userId } });
             }
 
             if (user) {
@@ -42,7 +46,12 @@ export default class AccountManagementRepository {
                     user.accountStatus = AccountStatus.ACTIVE;
 
                     await this.oauthUserRepository.saveOAuthUserAsync(oauthUser);
-                    await this.userRepository.updateUserAsync(user.id, user);
+                    if (accountVerificationRequestModel.userType == UserType.FACULTY) {
+                        user = await this.userTable.updateAsync(user.id, user);
+                    } else if (accountVerificationRequestModel.userType == UserType.GUARDIAN) {
+                        user = await this.guardianTable.updateAsync(user.id, user);
+                    }
+
                     await this.accountVerificationRepository.deleteAccountVerificationRequestAsync(accountVerificationRequest.identifier);
                     return true;
                 }
@@ -64,7 +73,9 @@ export default class AccountManagementRepository {
 
             let user = null;
             if (oauthUser.userType == UserType.FACULTY) {
-                user = await this.userRepository.getUserAsync(oauthUser.userId);
+                user = await this.userTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: oauthUser.userId } });
+            } else if (oauthUser.userType == UserType.GUARDIAN) {
+                user = await this.guardianTable.userTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: oauthUser.userId } });
             }
 
             if (user) {
@@ -90,7 +101,9 @@ export default class AccountManagementRepository {
         if (accountVerificationRequestModel) {
             let user = null;
             if (accountVerificationRequestModel.userType == UserType.FACULTY) {
-                user = await this.userRepository.getUserAsync(accountVerificationRequestModel.userId);
+                user = await this.userTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: accountVerificationRequestModel.userId } });
+            } else if (accountVerificationRequestModel.userType == UserType.GUARDIAN) {
+                user = await this.guardianTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: accountVerificationRequestModel.userId } });
             }
 
             if (user) {

@@ -160,11 +160,10 @@ CREATE TABLE Student (
     firstName VARCHAR(100) NOT NULL,
     lastName VARCHAR(100) NULL,
     dateOfBirth VARCHAR(20) NULL,
-    parentName VARCHAR(100) NULL,
-    localGuardian VARCHAR(100) NULL,
     emergencyContact VARCHAR(100) NULL,
     currentAddress VARCHAR(100) NULL,
     permanentAddress VARCHAR(100) NULL,
+    parentId INT NULL,
     importBatchId INT NULL,
     dueAmount INT NOT NULL DEFAULT(0),
     createdBy INT NOT NULL,
@@ -199,16 +198,15 @@ AS
     scm.classId,
     scm.sectionId,
     s.dateOfBirth,
-    s.parentName,
-    s.localGuardian,
+    s.parentId,
     s.emergencyContact,
     s.currentAddress,
     s.permanentAddress,
     s.dueAmount
 FROM Student s
 INNER JOIN StudentClassMapping scm ON scm.studentId = s.id AND scm.tenantId = s.tenantId
-INNER JOIN Class c ON c.id = scm.classId and c.tenantId = s.tenantId
-LEFT JOIN Section sec ON sec.id = scm.sectionId and sec.tenantId = s.tenantId
+INNER JOIN Class c ON c.id = scm.classId AND c.tenantId = s.tenantId
+LEFT JOIN Section sec ON sec.id = scm.sectionId AND sec.tenantId = s.tenantId
 );
 
 CREATE TABLE TimeTable (
@@ -353,6 +351,38 @@ CREATE TABLE RollNumberConfiguration (
     createdOn DATETIME NOT NULL DEFAULT(NOW()),
     updatedBy INT NOT NULL,
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
+
+CREATE TABLE Guardian (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    firstName VARCHAR(100) NOT NULL,
+    lastName VARCHAR(100) NULL,
+    email VARCHAR(200) NULL,
+    phoneNumber VARCHAR(20) NULL,
+    currentAddress VARCHAR(100) NULL,
+    permanentAddress VARCHAR(100) NULL,
+    invitationStatus SMALLINT NOT NULL DEFAULT(0),
+    accountStatus SMALLINT NOT NULL DEFAULT(0),
+    createdBy INT NOT NULL,
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL,
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
+
+CREATE VIEW GuardianBasicDetailsView
+AS
+(SELECT
+  G.id as userId,
+  G.tenantId,
+  G.firstName,
+  G.lastName,
+  O.id AS orgId,
+  O.fullName AS orgFullName,
+  O.shortName AS orgShortName,
+  O.fullAddress AS orgFullAddress
+FROM Guardian G
+INNER JOIN Org O ON O.tenantId = G.tenantId
 );
 
 

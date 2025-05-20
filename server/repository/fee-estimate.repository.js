@@ -26,7 +26,7 @@ export default class FeeEstimateRepository {
 
     async generateStudentFeeEstimateAsync(studentId) {
         const currentDate = this.getCurrentDate();
-        let student = await this.studentRepository.getStudentAsync(studentId);
+        let student = await this.studentRepository.getOnlyStudentAsync(studentId);
         let currentMonthFeeEstimate = await this.getStudentCurrentMonthFeeEstimatesAsync(studentId);
         if (currentMonthFeeEstimate == null) {
             const classFees = await this.feeRepository.getClassFeeStructuresAsync(student.classId);

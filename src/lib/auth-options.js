@@ -1,5 +1,6 @@
 import CredentialsProvider from "next-auth/providers/credentials";
-import { OAuthUserRepository, UserRepository } from "../../server/repository";
+import { GuardianRepository, OAuthUserRepository, UserRepository } from "../../server/repository";
+import { UserType } from "../../server/models";
 
 export const authOptions = {
     // Configure one or more authentication providers`
@@ -28,14 +29,21 @@ export const authOptions = {
                 const oAuthUser = await oAuthUserRepository.getOAuthUserByEmailAsync(credentials.email);
                 if (!oAuthUser) throw new Error('Invalid user');
                 if (oAuthUser.hashedPassword != credentials.password) throw new Error("Incorrect username or password");
+                if (oAuthUser.status != 1) throw new Error('Account has been suspended');
 
                 let user = null;
                 if (oAuthUser.userId) {
-                    const userRepository = new UserRepository();
-                    user = await userRepository.getUserBasicDetailsAsync(oAuthUser.userId);
+                    if (oAuthUser.userType == UserType.FACULTY) {
+                        const userRepository = new UserRepository();
+                        user = await userRepository.getUserBasicDetailsAsync(oAuthUser.userId);
+                    }
+                    else if (oAuthUser.userType == UserType.GUARDIAN) {
+                        const guardianRepository = new GuardianRepository();
+                        user = await guardianRepository.getGuardianBasicDetailsAsync(oAuthUser.userId);
+                    }
                 }
 
-                return {
+                let loggedInUser = {
                     id: oAuthUser.userId,
                     name: user.firstName + ' ' + user.lastName,
                     email: oAuthUser.email,
@@ -45,10 +53,19 @@ export const authOptions = {
                     orgFullName: user.orgFullName,
                     orgShortName: user.orgShortName,
                     orgFullAddress: user.orgFullAddress,
-                    permissions: JSON.parse(user.permissions),
-                    noOfPeriods: user.noOfPeriods,
-                    weekends: JSON.parse(user.weekends),
+                    userType: oAuthUser.userType,
+
                 };
+
+                if (oAuthUser.userType == UserType.FACULTY)
+                    return {
+                        ...loggedInUser,
+                        permissions: JSON.parse(user.permissions),
+                        noOfPeriods: user.noOfPeriods,
+                        weekends: JSON.parse(user.weekends),
+                    };
+                else
+                    return loggedInUser;
             }
         })
     ],
@@ -75,14 +92,21 @@ export const authOptions = {
                 session.user.name = token.name;
                 session.user.email = token.email;
                 session.user.phone = token.phone;
-                session.user.permissions = token.permissions;
+                session.user.userType = token.userType;
                 session.org = {
                     id: token.orgId,
                     fullName: token.orgFullName,
                     shortName: token.orgShortName,
                     fullAddress: token.orgFullAddress,
-                    noOfPeriods: token.noOfPeriods,
-                    weekends: token.weekends
+                }
+
+                if (token.userType == UserType.FACULTY) {
+                    session.user.permissions = token.permissions;
+                    session.org = {
+                        ...session.org,
+                        noOfPeriods: token.noOfPeriods,
+                        weekends: token.weekends
+                    }
                 }
             }
 
@@ -96,13 +120,17 @@ export const authOptions = {
                 token.email = user.email;
                 token.phone = user.phone;
                 token.tenantId = user.tenantId;
-                token.permissions = user.permissions;
                 token.orgId = user.orgId;
                 token.orgFullName = user.orgFullName;
                 token.orgShortName = user.orgShortName;
                 token.orgFullAddress = user.orgFullAddress;
-                token.noOfPeriods = user.noOfPeriods;
-                token.weekends = user.weekends;
+                token.userType = user.userType;
+
+                if (user.userType == UserType.FACULTY) {
+                    token.permissions = user.permissions;
+                    token.noOfPeriods = user.noOfPeriods;
+                    token.weekends = user.weekends;
+                }
             }
 
             return token

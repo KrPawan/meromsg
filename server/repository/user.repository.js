@@ -19,7 +19,7 @@ export default class UserRepository {
     }
 
     async getUserAsync(id) {
-        return await this.userTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } })
+        return await this.userTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } });
     }
 
     async getAllUsersAsync() {
@@ -36,7 +36,7 @@ export default class UserRepository {
                 RecipientName: user.firstName,
                 RegistrationLink: `${process.env.PORTAL_URL}/user-registration?registrationKey=${identifier}`,
             }
-            await this.emailSenderService.sendEmailAsync(user.email, "Invitation", Templates.INVITATION, replacableTokens)
+            await this.emailSenderService.sendEmailAsync(user.email, "Invitation", Templates.INVITATION, replacableTokens);
         }
 
         return userId;

@@ -6,11 +6,10 @@ CREATE TABLE Student (
     firstName VARCHAR(100) NOT NULL,
     lastName VARCHAR(100) NULL,
     dateOfBirth VARCHAR(20) NULL,
-    parentName VARCHAR(100) NULL,
-    localGuardian VARCHAR(100) NULL,
     emergencyContact VARCHAR(100) NULL,
     currentAddress VARCHAR(100) NULL,
     permanentAddress VARCHAR(100) NULL,
+    parentId INT NULL,
     importBatchId INT NULL,
     dueAmount INT NOT NULL DEFAULT(0),
     createdBy INT NOT NULL,
@@ -45,14 +44,13 @@ AS
     scm.classId,
     scm.sectionId,
     s.dateOfBirth,
-    s.parentName,
-    s.localGuardian,
+    s.parentId,
     s.emergencyContact,
     s.currentAddress,
     s.permanentAddress,
     s.dueAmount
 FROM Student s
 INNER JOIN StudentClassMapping scm ON scm.studentId = s.id AND scm.tenantId = s.tenantId
-INNER JOIN Class c ON c.id = scm.classId and c.tenantId = s.tenantId
-LEFT JOIN Section sec ON sec.id = scm.sectionId and sec.tenantId = s.tenantId
+INNER JOIN Class c ON c.id = scm.classId AND c.tenantId = s.tenantId
+LEFT JOIN Section sec ON sec.id = scm.sectionId AND sec.tenantId = s.tenantId
 );

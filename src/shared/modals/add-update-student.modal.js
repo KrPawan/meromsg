@@ -4,27 +4,22 @@ import { useLoader, useToaster } from "../contexts";
 
 export default function AddOrUpdateStudentModal({ closeModal, classId, selectedStudent, fetchData }) {
 
-    const [student, setStudent] = useState({ firstName: "", lastName: "", classId: classId ?? "", sectionId: "", dateOfBirth: "", parentName: "", localGuardian: "", emergencyContact: "", currentAddress: "", permanentAddress: "" });
+    const { showLoader, hideLoader } = useLoader();
+    const { showToaster } = useToaster();
+
+    const [student, setStudent] = useState({ firstName: "", lastName: "", classId: classId ?? "", sectionId: "", dateOfBirth: "", emergencyContact: "", currentAddress: "", permanentAddress: "" });
     const [allClasses, setAllClasses] = useState([]);
     const [allSections, setAllSections] = useState([]);
     const [isFormSubmitted, setIsFormSubmitted] = useState(false);
-    const { showLoader, hideLoader } = useLoader();
-    const { showToaster } = useToaster();
+    const [showParentDetails, setShowParentDetails] = useState(false);
 
     useEffect(() => {
         if (selectedStudent) {
             setStudent(selectedStudent);
-        }
-
-        if (allClasses && classId) {
-            const cls = allClasses.find(c => c.id == classId);
-            if (cls) {
-                const sections = cls.sections;
-                setAllSections(sections);
-                setStudent((prev) => ({ ...prev, classId: cls.id, sectionId: sections[0]?.id ?? "" }))
+            if (student.parentId && student.parent) {
+                setShowParentDetails(true)
             }
         }
-
     }, [classId, selectedStudent]);
 
     const fetchAllClasses = async () => {
@@ -54,16 +49,50 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
         setAllSections(sectionData);
     }
 
+    const addParentDetails = () => {
+        setShowParentDetails(true);
+        setStudent((prev) => ({
+            ...prev,
+            parent: { firstName: "", lastName: "", email: "", phoneNumber: "", currentAddress: "", permanentAddress: "", invitationStatus: 0 }
+        }))
+    }
+
+    const removeParentDetails = () => {
+        setShowParentDetails(false);
+        let updatedStudent = { ...student };
+        delete (updatedStudent.parent);
+        setStudent(updatedStudent);
+    }
+
     const handleInputChange = (e) => {
         const { name, value } = e.target;
         setStudent((prev) => ({
             ...prev,
-            [name]: value, // Dynamically update the matching key in student state
+            [name]: value,
         }));
     };
 
+    const handleParentInputChange = (e) => {
+        let { name, value, checked } = e.target;
+        if (name == 'invitationStatus') {
+            value = checked ? 1 : 0;
+        }
+
+        setStudent((prev) => ({
+            ...prev,
+            parent: {
+                ...prev.parent,
+                [name]: value,
+            }
+        }));
+
+        if (name == 'email' && !value) {
+            handleParentInputChange({ target: { name: 'invitationStatus', value: '', checked: false } });
+        }
+    };
+
     const isFormValid = () => {
-        if (!student.firstName || !student.lastName || !student.classId || (allSections.length > 0 && !student.sectionId)) return false;
+        if (!student.firstName || !student.lastName || !student.classId || (allSections.length > 0 && !student.sectionId) || (student.parent && (!student.parent.firstName))) return false;
 
         return true;
     }
@@ -82,6 +111,7 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
             closeModal();
             fetchData();
         }).catch(err => {
+            console.log(err)
             hideLoader();
             showToaster("error", selectedStudent ? "Error in updating student" : "Error in adding student");
         });
@@ -145,20 +175,6 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
                                     onChange={handleInputChange} />
                             </div>
                             <div>
-                                <label htmlFor="parentName" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Parent name</label>
-                                <input type="text" name="parentName" id="parentName" value={student.parentName}
-                                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                                    placeholder="Father/Mother name" required=""
-                                    onChange={handleInputChange} />
-                            </div>
-                            <div>
-                                <label htmlFor="localGuardian" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Local guardian</label>
-                                <input type="text" name="localGuardian" id="localGuardian" value={student.localGuardian}
-                                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                                    placeholder="Care taker name" required=""
-                                    onChange={handleInputChange} />
-                            </div>
-                            <div>
                                 <label htmlFor="emergencyContact" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Emergency contact</label>
                                 <input type="text" name="emergencyContact" id="emergencyContact" value={student.emergencyContact}
                                     className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
@@ -179,12 +195,82 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
                                     placeholder="Permanent address" required=""
                                     onChange={handleInputChange} />
                             </div>
+                            <div className="col-span-2">
+                                <div className="flex items-center">
+                                    {!showParentDetails && <a className="text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={addParentDetails}>Add Parent details</a>}
+                                    {showParentDetails && <span className="block text-lg font-bold text-gray-900 dark:text-white">Parent Details</span>}
+                                    {showParentDetails &&
+                                        <span className="text-sm text-red-600 dark:hover:text-white">
+                                            <svg onClick={removeParentDetails} className="me-1.5 h-4 w-4 ml-3 cursor-pointer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                                <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 7h14m-9 3v8m4-8v8M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1ZM6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7Z"></path>
+                                            </svg>
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                            {showParentDetails &&
+                                <>
+                                    <div>
+                                        <label htmlFor="firstName" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Parent first name</label>
+                                        <input type="text" name="firstName" id="firstName" value={student.parent.firstName}
+                                            className={`bg-gray-50 border text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 ${isFormSubmitted && !student.parent.firstName ? 'border-red-300' : 'border-gray-300 dark:border-gray-600'}`}
+                                            placeholder="Father/Mother first name" required=""
+                                            onChange={handleParentInputChange} />
+                                    </div>
+                                    <div>
+                                        <label htmlFor="lastName" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Parent last guardian</label>
+                                        <input type="text" name="lastName" id="lastName" value={student.parent.lastName}
+                                            className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                            placeholder="Father/Mother last name" required=""
+                                            onChange={handleParentInputChange} />
+                                    </div>
+                                    <div>
+                                        <label htmlFor="email" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Parent email</label>
+                                        <input type="text" name="email" id="email" value={student.parent.email}
+                                            className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                            placeholder="Father/Mother email" required=""
+                                            onChange={handleParentInputChange} />
+                                    </div>
+                                    <div>
+                                        <label htmlFor="phoneNumber" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Parent phone number</label>
+                                        <input type="text" name="phoneNumber" id="phoneNumber" value={student.parent.phoneNumber}
+                                            className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                            placeholder="Father/Mother phone number" required=""
+                                            onChange={handleParentInputChange} />
+                                    </div>
+                                    <div>
+                                        <label htmlFor="currentAddress" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Parent current address</label>
+                                        <input type="text" name="currentAddress" id="currentAddress" value={student.parent.currentAddress}
+                                            className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                            placeholder="Father/Mother current address" required=""
+                                            onChange={handleParentInputChange} />
+                                    </div>
+                                    <div>
+                                        <label htmlFor="permanentAddress" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Parent permanent address</label>
+                                        <input type="text" name="permanentAddress" id="permanentAddress" value={student.parent.permanentAddress}
+                                            className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                            placeholder="Father/Mother permanent name" required=""
+                                            onChange={handleParentInputChange} />
+                                    </div>
+                                    <div>
+                                        <div className="flex items-center">
+                                            <input id="invitationStatus" name="invitationStatus" type="checkbox" disabled={!student.parent.email} checked={student.parent.invitationStatus == 1}
+                                                className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded-sm focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                                onChange={handleParentInputChange} />
+                                            <label htmlFor="invitationStatus" className="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">Send invitation</label>
+                                            {!student.parent.email && <span className="ms-2 text-xs text-red-600 dark:text-red-300">(Email is required))</span>}
+                                        </div>
+                                    </div>
+                                </>
+                            }
                         </div>
-                        <button type="button"
-                            className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                            onClick={saveStudent}>
-                            Save
-                        </button>
+                        <div className="flex justify-end mt-6">
+                            <button type="button"
+                                className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+                                onClick={saveStudent}>
+                                Save
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

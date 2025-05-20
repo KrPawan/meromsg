@@ -1,13 +1,22 @@
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/router";
+import { UserType } from "@/shared/models";
 
 export default function Home() {
 
-    const { status } = useSession();
+    const { status, data } = useSession();
     const router = useRouter();
 
+    const guardianAccessableUrls = ['/my-children'];
+
     if (status == 'authenticated') {
-        router.push('/dashboard');
+        if (data.user.userType == UserType.GUARDIAN) {
+            if (!guardianAccessableUrls.includes(router.pathname)) {
+                router.push("/my-children");
+            }
+        } else {
+            router.push('/dashboard');
+        }
     } else if (status == 'unauthenticated') {
         router.push('/sign-in');
     } else {

@@ -16,9 +16,9 @@ export default function AddOrUpdateUserModal({ closeModal, selectedUser, fetchDa
     }, []);
 
     const handleInputChange = (e) => {
-        let { id, value } = e.target;
+        let { id, value, checked } = e.target;
         if (id == 'invitationStatus') {
-            value = value == 'on' ? 1 : 0;
+            value = checked ? 1 : 0;
         }
 
         setUserDetails((prev) => ({

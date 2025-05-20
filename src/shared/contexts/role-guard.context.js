@@ -11,8 +11,8 @@ export const RoleGuardProvider = ({ children }) => {
 
     useEffect(() => {
         if (session) {
-            setAllPrivileges(session.user.permissions);
-            setIsGlobalAdmin(session.user.permissions.length == 6);
+            setAllPrivileges(session.user.permissions || []);
+            setIsGlobalAdmin(session.user.permissions?.length == 6);
         }
     }, [session])
 

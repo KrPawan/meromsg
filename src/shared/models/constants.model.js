@@ -1,3 +1,10 @@
+export class UserType {
+    static ADMIN = 0;
+    static FACULTY = 1;
+    static STUDENT = 2;
+    static GUARDIAN = 3;
+}
+
 export default class Constants {
     static DaysOfWeek = [
         {

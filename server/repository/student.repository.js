@@ -1,19 +1,33 @@
 import Database from "../db-config/database";
-import { ClassStudentView, ExcelImportRequest, Student, StudentClassMapping } from "../models";
+import { AccountStatus, AccountVerificationActionType, ClassStudentView, ExcelImportRequest, InvitationStatus, Guardian, Student, StudentClassMapping, UserType } from "../models";
+import { EmailSenderService, Templates } from "../services";
+import AccountVerificationRepository from "./account-verification.repository";
 import RollNumberConfigurationRepository from "./roll-number-configuration.repository";
 
 export default class StudentRepository {
 
     constructor(user) {
         this.studentTable = new Database(Student, user);
+        this.guardianTable = new Database(Guardian, user);
         this.studentClassMappingTable = new Database(StudentClassMapping, user);
         this.classStudentView = new Database(ClassStudentView, user);
         this.excelImportRequestTable = new Database(ExcelImportRequest, user);
         this.rollNumberConfigurationRepository = new RollNumberConfigurationRepository(user);
+        this.emailSenderService = new EmailSenderService(user);
+        this.accountVerificationRepository = new AccountVerificationRepository(user);
+    }
+
+    async getOnlyStudentAsync(id) {
+        return await this.classStudentView.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } });
     }
 
     async getStudentAsync(id) {
-        return await this.classStudentView.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } });
+        let student = await this.classStudentView.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } });
+        if (student.parentId) {
+            student.parent = await this.guardianTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: student.parentId } });
+        }
+
+        return student;
     }
 
     async getAllStudentAsync(queryParams) {
@@ -39,6 +53,18 @@ export default class StudentRepository {
         student.admissionNumber = (new Date()).getFullYear() + '' + student.regNo;
         rollNumberConfiguration.lastUsedNumber += 1;
 
+        if (!student.parentId && student.parent) {
+            student.parentId = await this.guardianTable.insertAsync(student.parent);
+            if (student.parent.email && (!student.parent.accountStatus || student.parent.accountStatus != AccountStatus.ACTIVE) && student.parent.invitationStatus == InvitationStatus.INVITED) {
+                const identifier = await this.accountVerificationRepository.saveAccountVerificationRequestAsync(student.parentId, UserType.GUARDIAN, 24, AccountVerificationActionType.INVITATION);
+                const replacableTokens = {
+                    RecipientName: student.parent.firstName,
+                    RegistrationLink: `${process.env.PORTAL_URL}/user-registration?registrationKey=${identifier}`,
+                }
+                await this.emailSenderService.sendEmailAsync(student.parent.email, "Invitation", Templates.INVITATION, replacableTokens);
+            }
+        }
+
         await this.rollNumberConfigurationRepository.updateLastUsedNumberAsync(rollNumberConfiguration.id, rollNumberConfiguration);
 
         student.id = await this.studentTable.insertAsync(student);
@@ -47,6 +73,18 @@ export default class StudentRepository {
     }
 
     async updateStudentAsync(id, student) {
+        if (student.parentId && student.parent) {
+            await this.guardianTable.updateAsync(student.parentId, student.parent);
+            if (student.parent.email && (!student.parent.accountStatus || student.parent.accountStatus != AccountStatus.ACTIVE) && student.parent.invitationStatus == InvitationStatus.INVITED) {
+                const identifier = await this.accountVerificationRepository.saveAccountVerificationRequestAsync(student.parentId, UserType.GUARDIAN, 24, AccountVerificationActionType.INVITATION);
+                const replacableTokens = {
+                    RecipientName: student.parent.firstName,
+                    RegistrationLink: `${process.env.PORTAL_URL}/user-registration?registrationKey=${identifier}`,
+                }
+                await this.emailSenderService.sendEmailAsync(student.parent.email, "Invitation", Templates.INVITATION, replacableTokens);
+            }
+        }
+
         return await this.studentTable.updateAsync(id, student);
     }
 

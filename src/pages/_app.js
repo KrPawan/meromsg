@@ -7,6 +7,7 @@ import { LayoutComponent } from "../shared/layouts";
 import { FlowbiteScript } from "@/lib";
 import { LoaderProvider, RoleGuardProvider, ToasterProvider } from "@/shared/contexts";
 import Script from "next/script";
+import { UserType } from "@/shared/models";
 
 export default function App({ Component, pageProps }) {
 
@@ -40,10 +41,11 @@ export default function App({ Component, pageProps }) {
 
 function Auth({ children, setIsLoggedIn }) {
     // if `{ required: true }` is supplied, `status` can only be "loading" or "authenticated"
-    const { status } = useSession();
+    const { status, data } = useSession();
     const router = useRouter();
 
     const excludeUrls = ['/user-registration', '/forgot-password', '/link-expired', '/reset-password'];
+    const guardianAccessableUrls = ['/my-children'];
 
     useEffect(() => {
         if (!excludeUrls.includes(router.pathname)) {
@@ -52,9 +54,16 @@ function Auth({ children, setIsLoggedIn }) {
                 router.push("/sign-in");
             } else if (status === "authenticated") {
                 setIsLoggedIn(true);
-                if (router.pathname == "/sign-in") {
-                    router.push("/dashboard");
+                if (data.user.userType == UserType.GUARDIAN) {
+                    if (!guardianAccessableUrls.includes(router.pathname)) {
+                        router.push("/my-children");
+                    }
+                } else {
+                    if (router.pathname == "/sign-in") {
+                        router.push("/dashboard");
+                    }
                 }
+                
             }
         }
     }, [status, setIsLoggedIn]);
