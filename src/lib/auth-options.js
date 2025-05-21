@@ -55,7 +55,7 @@ export const authOptions = {
                     orgShortName: user.orgShortName,
                     orgFullAddress: user.orgFullAddress,
                     userType: oAuthUser.userType,
-
+                    weekends: JSON.parse(user.weekends),
                 };
 
                 if (oAuthUser.userType == UserType.FACULTY)
@@ -63,7 +63,6 @@ export const authOptions = {
                         ...loggedInUser,
                         permissions: JSON.parse(user.permissions),
                         noOfPeriods: user.noOfPeriods,
-                        weekends: JSON.parse(user.weekends),
                     };
                 else
                     return loggedInUser;
@@ -99,6 +98,7 @@ export const authOptions = {
                     fullName: token.orgFullName,
                     shortName: token.orgShortName,
                     fullAddress: token.orgFullAddress,
+                    weekends: token.weekends
                 }
 
                 if (token.userType == UserType.FACULTY) {
@@ -106,7 +106,6 @@ export const authOptions = {
                     session.org = {
                         ...session.org,
                         noOfPeriods: token.noOfPeriods,
-                        weekends: token.weekends
                     }
                 }
             }
@@ -127,11 +126,11 @@ export const authOptions = {
                 token.orgShortName = user.orgShortName;
                 token.orgFullAddress = user.orgFullAddress;
                 token.userType = user.userType;
+                token.weekends = user.weekends;
 
                 if (user.userType == UserType.FACULTY) {
                     token.permissions = user.permissions;
                     token.noOfPeriods = user.noOfPeriods;
-                    token.weekends = user.weekends;
                 }
             }
 

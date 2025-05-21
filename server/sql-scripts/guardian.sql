@@ -25,7 +25,9 @@ AS
   O.id AS orgId,
   O.fullName AS orgFullName,
   O.shortName AS orgShortName,
-  O.fullAddress AS orgFullAddress
+  O.fullAddress AS orgFullAddress,
+  COALESCE(AD.weekends, '[]') AS weekends
 FROM Guardian G
 INNER JOIN Org O ON O.tenantId = G.tenantId
+LEFT JOIN AcademicDetails AD ON AD.tenantId = G.tenantId
 );
