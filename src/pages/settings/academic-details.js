@@ -17,7 +17,7 @@ export default function AcademicDetailsComponent() {
             hideLoader();
             if (data) {
                 setAcademicDetails(data);
-                setWeekends(Constants.DaysOfWeek.filter(day => data.weekends.includes(day.id)));
+                setWeekends(Constants.DaysOfWeek.filter(day => data.weekends.some(d => d == day.id)));
             }
         }).catch(error => { })
     }
@@ -39,14 +39,14 @@ export default function AcademicDetailsComponent() {
         const newWeekends = [...academicDetails.weekends, value]
         setAcademicDetails((prev) => ({ ...prev, weekends: newWeekends }));
         setShowSelectOption(false);
-        setWeekends(Constants.DaysOfWeek.filter(day => newWeekends.includes(day.id)));
+        setWeekends(Constants.DaysOfWeek.filter(day => newWeekends.some(d => d == day.id)));
     }
 
     const removeWeekend = (id) => {
         const newWeekends = academicDetails.weekends.filter(day => day != id);
         setAcademicDetails((prev) => ({ ...prev, weekends: newWeekends }));
         setShowSelectOption(false);
-        setWeekends(Constants.DaysOfWeek.filter(day => newWeekends.includes(day.id)));
+        setWeekends(Constants.DaysOfWeek.filter(day => newWeekends.some(d => d == day.id)));
     }
 
     const updateAcademicDetails = () => {
@@ -114,8 +114,9 @@ export default function AcademicDetailsComponent() {
                                     {!showSelectOption &&
                                         <a className="text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={() => setShowSelectOption(true)}>+ Add</a>}
                                     {showSelectOption &&
-                                        <select id="category" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" onChange={handleWeekendChange}>
-                                            {Constants.DaysOfWeek.filter(day => !academicDetails.weekends.includes(day.id)).map((opt, index) => <option key={index} value={opt.id}>{opt.name}</option>)}
+                                        <select id="category" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" value="0" onChange={handleWeekendChange}>
+                                            <option value="0" disabled>Select day</option>
+                                            {Constants.DaysOfWeek.filter(day => !academicDetails.weekends.some(d => d == day.id)).map((opt, index) => <option key={index} value={opt.id}>{opt.name}</option>)}
                                         </select>
                                     }
                                 </div>

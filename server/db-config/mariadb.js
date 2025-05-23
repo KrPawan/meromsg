@@ -232,18 +232,23 @@ export default class MariaDB {
         return { whereClause, values };
     }
 
-    currentDateTime() {
+    currentDateTimeString() {
         const now = new Date();
 
         // Format as "YYYY-MM-DD HH:mm:ss"
-        const year = now.getFullYear();
-        const month = String(now.getMonth() + 1).padStart(2, "0");
-        const day = String(now.getDate()).padStart(2, "0");
+        const year = now.getUTCFullYear();
+        const month = String(now.getUTCMonth() + 1).padStart(2, "0");
+        const day = String(now.getUTCDate()).padStart(2, "0");
         const hours = String(now.getHours()).padStart(2, "0");
         const minutes = String(now.getMinutes()).padStart(2, "0");
         const seconds = String(now.getSeconds()).padStart(2, "0");
 
         return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    }
+
+    currentDate() {
+        const now = new Date();
+        return { year: now.getUTCFullYear(), month: now.getUTCMonth() + 1, date: now.getUTCDate(), day: now.getUTCDay() };
     }
 
     static Operators = {

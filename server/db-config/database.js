@@ -101,8 +101,8 @@ class Database extends MariaDB {
     }
 
     setAuditFieldOnInsert(model) {
-        model.createdOn = super.currentDateTime();
-        model.updatedOn = super.currentDateTime();
+        model.createdOn = super.currentDateTimeString();
+        model.updatedOn = super.currentDateTimeString();
         if (this.user) {
             model.tenantId = this.user.tenantId;
             model.createdBy = this.user.id;
@@ -111,7 +111,7 @@ class Database extends MariaDB {
     }
 
     setAuditFieldOnUpdate(model) {
-        model.updatedOn = super.currentDateTime();
+        model.updatedOn = super.currentDateTimeString();
         if (this.user) {
             model.updatedBy = this.user.id;
         }

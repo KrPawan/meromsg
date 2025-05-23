@@ -18,7 +18,7 @@ export default class PaymentRepository {
         let amountReceived = 0;
         let payments = paymentDetails.payments.map(payment => {
             payment.billId = billId;
-            payment.paidOn = this.paymentTable.currentDateTime();
+            payment.paidOn = this.paymentTable.currentDateTimeString();
             payment.recievedBy = this.user.name;
             amountReceived += (+payment.amount);
             return payment;

@@ -3,7 +3,7 @@ CREATE TABLE TimeTable (
     tenantId VARCHAR(64) NOT NULL,
     classId INT NOT NULL,
     sectionId INT NULL,
-    day VARCHAR(10) NOT NULL,
+    day INT NOT NULL,
     periodId INT NOT NULL,
     subjectId INT NOT NULL,
     facultyId INT NOT NULL,

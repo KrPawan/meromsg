@@ -1,65 +1,64 @@
-﻿import { AttendanceService, ClassService, StudentService } from "@/services";
-import { NoResultFoundComponent } from "@/shared/components";
+﻿import { AttendanceService, ClassService, StudentService, TimeTableService } from "@/services";
 import { useLoader, useToaster } from "@/shared/contexts";
+import { Constants } from "@/shared/models";
 import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";
+import { NoResultFoundComponent } from "../../shared/components";
 
 export default function AttendanceComponent() {
+
     const modalRef = useRef();
+    const router = useRouter();
+    const { showLoader, hideLoader } = useLoader();
+    const { showToaster } = useToaster();
+    const { classId, sectionId } = router.query;
 
     const [allStudents, setAllStudents] = useState([]);
     const [filteredStudents, setFilteredStudents] = useState([]);
-    const [allClasses, setAllClasses] = useState([]);
-    const [selectedClassId, setSelectedClassId] = useState();
-    const [selectedSectionId, setSelectedSectionId] = useState();
-    const [selectedSubjectId, setSelectedSubjectId] = useState();
-    const [isDataLoading, setIsDataLoading] = useState(false);
-    const [allSections, setAllSections] = useState([]);
-    const [allSubjects, setAllSubjects] = useState([]);
+    const [classDetails, setClassDetails] = useState({ subjects: [] });
+    const [classTimeTable, setClassTimeTable] = useState({});
+    const [isDataLoading, setIsDataLoading] = useState(true);
+    const [attendanceDetails, setAttendanceDetails] = useState({ periodId: "", subjectId: "" });
 
-    const router = useRouter();
-    const { classId, sectionId } = router.query;
-
-    const { showLoader, hideLoader } = useLoader();
-    const { showToaster } = useToaster();
-
-    const fetchAllClasses = async () => {
-        const data = await ClassService.getAllClasses();
-        setAllClasses(data);
+    const fetchClassDetails = () => {
+        Promise.all([ClassService.getClass(classId), TimeTableService.getTodayTimeTablesAsync(classId, sectionId)])
+            .then(([classData, timeTableData]) => {
+                setClassDetails(classData);
+                if (timeTableData && timeTableData.length > 0) {
+                    setClassTimeTable(timeTableData.map(tt => {
+                        return {
+                            ...Constants.Periods.find(period => period.id == tt.periodId),
+                            subjectId: tt.subjectId,
+                        }
+                    }));
+                }
+                else {
+                    setClassTimeTable(Constants.Periods.filter(period => period.id <= classData.noOfPeriods));
+                }
+            });
     }
 
     useEffect(() => {
-        console.log(classId, sectionId)
-        fetchAllClasses();
-        window.initFlowbite();
-    }, []);
+        if (classId) {
+            fetchClassDetails();
+            fetchAllStudents();
+        }
+    }, [classId]);
 
-    const selectClass = (classId) => {
-        setSelectedClassId(classId);
-        setSelectedSectionId(null);
-        setSelectedSubjectId(null);
-        resetStudentsData();
-
-        const selectedClass = allClasses.find(cls => cls.id == classId);
-        if (selectedClass) {
-            setAllSections(selectedClass.sections);
-            setAllSubjects(selectedClass.subjects);
+    const selectPeriod = (periodId) => {
+        if (periodId) {
+            const timeTable = classTimeTable.find(tt => tt.id == periodId);
+            if (timeTable.subjectId) {
+                setAttendanceDetails((prev) => ({ ...prev, periodId: periodId, subjectId: timeTable.subjectId }));
+            } else {
+                setAttendanceDetails((prev) => ({ ...prev, periodId: periodId }));
+            }
+        } else {
+            setAttendanceDetails({ periodId: "", subjectId: "" });
         }
     }
 
-    const selectSection = (sectionId) => {
-        setSelectedSectionId(sectionId);
-        if (selectedClassId && selectedSubjectId)
-            fetchAllStudents(selectedClassId, sectionId);
-    }
-
-    const selectSubject = (subjectId) => {
-        setSelectedSubjectId(subjectId);
-        if (selectedClassId && ((allSections.length == 0 && !selectedSectionId) || allSections.length > 0 && selectedSectionId) && allStudents.length == 0)
-            fetchAllStudents(selectedClassId, selectedSectionId);
-    }
-
-    const fetchAllStudents = async (classId, sectionId) => {
+    const fetchAllStudents = async () => {
         setIsDataLoading(true);
         resetStudentsData();
         StudentService.getAllStudentsAsync(classId, sectionId).then(data => {
@@ -95,7 +94,12 @@ export default function AttendanceComponent() {
     }
 
     const saveAttendanceLogs = () => {
-        if (!selectedSubjectId) {
+        if (!attendanceDetails.periodId) {
+            showToaster("warning", "Please select period to mark attendance");
+            return;
+        }
+
+        if (classDetails.subjects.length > 0 && !attendanceDetails.subjectId) {
             showToaster("warning", "Please select subject to mark attendance");
             return;
         }
@@ -103,9 +107,10 @@ export default function AttendanceComponent() {
         const attendanceLogs = allStudents.map(student => {
             return {
                 studentId: student.id,
-                classId: selectedClassId,
-                sectionId: selectedSectionId,
-                subjectId: selectedSubjectId,
+                classId: classId,
+                sectionId: sectionId,
+                periodId: attendanceDetails.periodId,
+                subjectId: attendanceDetails.subjectId,
                 status: student.status
             };
         })
@@ -114,7 +119,7 @@ export default function AttendanceComponent() {
         AttendanceService.saveAttendanceLogs(attendanceLogs).then(data => {
             hideLoader();
             showToaster("success", "Attendance saved successfully...");
-            selectClass(null);
+            selectPeriod("");
             resetStudentsData();
         }).catch(error => { });
     }
@@ -126,28 +131,23 @@ export default function AttendanceComponent() {
                     {/* <!-- Start coding here --> */}
                     <div className="bg-white dark:bg-gray-800 relative shadow-lg sm:rounded-lg overflow-hidden">
                         <div className="flex flex-col md:flex-row space-y-3 md:space-y-0 md:space-x-4 p-4">
-                            <select id="classId" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 w-36"
-                                onChange={(e) => { selectClass(e.target.value); }} value={selectedClassId ?? ""}>
-                                <option value="" disabled>Select class</option>
-                                {allClasses.map(cls => <option key={cls.id} value={cls.id}>{cls.name}</option>)}
-                            </select>
-                            {(!selectedClassId || allSections.length > 0) &&
-                                <select id="classId" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 w-36"
-                                    onChange={(e) => { selectSection(e.target.value); }} value={selectedSectionId ?? ""} disabled={!selectedClassId}>
-                                    <option value="" disabled>Select section</option>
-                                    {allSections.map(sec => <option key={sec.id} value={sec.id}>{sec.name}</option>)}
+                            {classTimeTable.length > 0 &&
+                                <select id="periodId" name="periodId" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 w-36"
+                                    onChange={(e) => selectPeriod(e.target.value)} value={attendanceDetails.periodId}>
+                                    <option value="" disabled>Select period</option>
+                                    {classTimeTable.map(sub => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
                                 </select>
                             }
-                            {(!selectedClassId || allSubjects.length > 0) &&
+                            {classDetails.subjects.length > 0 &&
                                 <select id="classId" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 w-36"
-                                    onChange={(e) => { selectSubject(e.target.value); }} value={selectedSubjectId ?? ""} disabled={!selectedClassId}>
+                                    onChange={(e) => setAttendanceDetails((prev) => ({ ...prev, subjectId: e.target.value }))} value={attendanceDetails.subjectId}>
                                     <option value="" disabled>Select subject</option>
-                                    {allSubjects.map(sub => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
+                                    {classDetails.subjects.map(sub => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
                                 </select>
                             }
                         </div>
 
-                        {(selectedClassId && allStudents.length > 0) &&
+                        {allStudents.length > 0 &&
                             <div className="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4">
                                 <div className="w-full md:w-1/2">
                                     <form className="flex items-center">
@@ -164,7 +164,7 @@ export default function AttendanceComponent() {
                                         </div>
                                     </form>
                                 </div>
-                                {filteredStudents.length > 0 &&
+                                {(attendanceDetails.periodId && (classDetails.subjects.length == 0 || (classDetails.subjects.length > 0 && attendanceDetails.subjectId)) && filteredStudents.length > 0) > 0 &&
                                     <div className="w-full md:w-auto flex flex-col md:flex-row space-y-2 md:space-y-0 items-stretch md:items-center justify-end md:space-x-3 flex-shrink-0">
                                         <button type="button" onClick={saveAttendanceLogs}
                                             className="flex items-center justify-center text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
@@ -185,12 +185,12 @@ export default function AttendanceComponent() {
                                         <th scope="col" className="px-4 py-3">Emergency contact</th>
                                     </tr>
                                 </thead>
-                                <tbody className={selectedClassId && isDataLoading ? "animate-pulse" : ""}>
-                                    {selectedClassId && !isDataLoading && (filteredStudents.length > 0) && filteredStudents.map(student => <StudentRowItem key={student.id} student={student} markAttendance={markAttendance} />)}
-                                    {selectedClassId && isDataLoading && Array.from(Array(20).keys()).map(key => <StudentRowItemShimmer key={key} />)}
+                                <tbody className={isDataLoading ? "animate-pulse" : ""}>
+                                    {!isDataLoading && (attendanceDetails.periodId && (classDetails.subjects.length == 0 || (classDetails.subjects.length > 0 && attendanceDetails.subjectId)) && filteredStudents.length > 0) && filteredStudents.map(student => <StudentRowItem key={student.id} student={student} markAttendance={markAttendance} />)}
+                                    {isDataLoading && Array.from(Array(20).keys()).map(key => <StudentRowItemShimmer key={key} />)}
                                 </tbody>
                             </table>
-                            {(selectedClassId && filteredStudents.length > 0) &&
+                            {(attendanceDetails.periodId && (classDetails.subjects.length == 0 || (classDetails.subjects.length > 0 && attendanceDetails.subjectId)) && filteredStudents.length > 0) &&
                                 <div className="mt-5 w-full md:w-auto flex flex-col md:flex-row space-y-2 md:space-y-0 items-stretch md:items-center justify-end md:space-x-3 flex-shrink-0">
                                     <button type="button" onClick={saveAttendanceLogs}
                                         className="flex items-center justify-center text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
@@ -198,11 +198,9 @@ export default function AttendanceComponent() {
                                     </button>
                                 </div>
                             }
-                            {!selectedClassId && <CustomMessage message="Select class to view students" showIcon="true" />}
-                            {selectedClassId && allSections.length > 0 && !selectedSectionId && <CustomMessage message="Select section to view students" showIcon="true" />}
-                            {selectedClassId && allSubjects.length > 0 && (allSections.length == 0 || (allSections.length > 0 && selectedSectionId)) && !selectedSubjectId && <CustomMessage message="Select subject to view students" showIcon="true" />}
-                            {selectedClassId && allSubjects.length > 0 && (allSections.length == 0 || (allSections.length > 0 && selectedSectionId)) && selectedSubjectId && !isDataLoading && (filteredStudents.length === 0) && <NoResultFoundComponent />}
-                            {selectedClassId && allSubjects.length == 0 && (allSections.length == 0 || (allSections.length > 0 && selectedSectionId)) && <CustomMessage message="No subject configured yet to mark attendance" />}
+                            {!attendanceDetails.periodId && <CustomMessage message="Select period to view students" showIcon="true" />}
+                            {(attendanceDetails.periodId && classDetails.subjects.length > 0 && !attendanceDetails.subjectId) && <CustomMessage message="Select subject to view students" showIcon="true" />}
+                            {!isDataLoading && (attendanceDetails.periodId && (classDetails.subjects.length == 0 || (classDetails.subjects.length > 0 && attendanceDetails.subjectId)) && filteredStudents.length == 0) && <NoResultFoundComponent />}
                         </div>
                     </div>
                 </div>

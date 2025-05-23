@@ -8,39 +8,39 @@ export class UserType {
 export default class Constants {
     static DaysOfWeek = [
         {
-            id: "sunday",
+            id: 1,
+            identifier: "sunday",
             name: "Sunday",
-            order: 1,
         },
         {
-            id: "monday",
+            id: 2,
+            identifier: "monday",
             name: "Monday",
-            order: 2,
         },
         {
-            id: "tuesday",
+            id: 3,
+            identifier: "tuesday",
             name: "Tuesday",
-            order: 3,
         },
         {
-            id: "wednesday",
+            id: 4,
+            identifier: "wednesday",
             name: "Wednesday",
-            order: 4,
         },
         {
-            id: "thursday",
+            id: 5,
+            identifier: "thursday",
             name: "Thursday",
-            order: 5,
         },
         {
-            id: "friday",
+            id: 6,
+            identifier: "friday",
             name: "Friday",
-            order: 6,
         },
         {
-            id: "saturday",
+            id: 7,
+            identifier: "saturday",
             name: "Saturday",
-            order: 7,
         },
     ];
 
