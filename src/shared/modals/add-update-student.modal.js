@@ -208,7 +208,7 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
                                     }
                                 </div>
                             </div>
-                            {showParentDetails &&
+                            {(showParentDetails && student.parent) &&
                                 <>
                                     <div>
                                         <label htmlFor="firstName" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Parent first name</label>

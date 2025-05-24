@@ -19,6 +19,7 @@ CREATE TABLE AcademicDetails (
     noOfPeriods INT NOT NULL,
     classCapacity VARCHAR(50) NOT NULL,
     academicYear VARCHAR(50) NOT NULL,
+    attendance VARCHAR(50) NOT NULL,
     weekends VARCHAR(100) NULL,
     createdBy INT NOT NULL DEFAULT(0),
     createdOn DATETIME NOT NULL DEFAULT(NOW()),
