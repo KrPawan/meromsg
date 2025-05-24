@@ -12,7 +12,7 @@ export default class FeeEstimateRepository {
     }
 
     async getStudentCurrentMonthFeeEstimatesAsync(studentId) {
-        const currentDate = this.getCurrentDate();
+        const currentDate = this.feeEstimateTable.currentDate();
         let currentMonthFeeEstimate = await this.feeEstimateTable.singleOrDefault({ [Database.Operators.AND]: [{ "year": { [Database.Operators.EQUALS]: currentDate.year } }, { "month": { [Database.Operators.EQUALS]: currentDate.month } }, { "studentId": { [Database.Operators.EQUALS]: studentId } }] });
         if (currentMonthFeeEstimate)
             currentMonthFeeEstimate.feeComponents = JSON.parse(currentMonthFeeEstimate.feeComponents);
@@ -25,8 +25,15 @@ export default class FeeEstimateRepository {
     }
 
     async generateStudentFeeEstimateAsync(studentId) {
-        const currentDate = this.getCurrentDate();
+        const currentDate = this.feeEstimateTable.currentDate();
         let student = await this.studentRepository.getOnlyStudentAsync(studentId);
+        if (student.billingStartDate) {
+            const billingStartDate = this.feeEstimateTable.geDateTime(student.billingStartDate);
+            if (currentDate.year <= billingStartDate.year && currentDate.month < billingStartDate.month) {
+                return false;
+            }
+        }
+
         let currentMonthFeeEstimate = await this.getStudentCurrentMonthFeeEstimatesAsync(studentId);
         if (currentMonthFeeEstimate == null) {
             const classFees = await this.feeRepository.getClassFeeStructuresAsync(student.classId);
@@ -54,7 +61,7 @@ export default class FeeEstimateRepository {
     }
 
     async reGenerateStudentFeeEstimateAsync(studentId) {
-        const currentDate = this.getCurrentDate();
+        const currentDate = this.feeEstimateTable.currentDate();
         let currentMonthFeeEstimate = await this.feeEstimateTable.singleOrDefault({ [Database.Operators.AND]: [{ "year": { [Database.Operators.EQUALS]: currentDate.year } }, { "month": { [Database.Operators.EQUALS]: currentDate.month } }, { "studentId": { [Database.Operators.EQUALS]: studentId } }] });
         if (currentMonthFeeEstimate != null) {
             const classFees = await this.feeRepository.getClassFeeStructuresAsync(student.classId);
@@ -76,16 +83,5 @@ export default class FeeEstimateRepository {
 
     async updateStudentFeeEstimatesAsync(feeEstimates) {
         return await this.feeEstimateTable.updateBulkAsync(feeEstimates);
-    }
-
-    getCurrentDate() {
-        const now = new Date();
-
-        //// Format as "YYYY-MM-DD HH:mm:ss"
-        //const year = now.getFullYear();
-        //const month = String(now.getMonth() + 1).padStart(2, "0");
-        //const day = String(now.getDate()).padStart(2, "0");
-
-        return { year: now.getFullYear(), month: now.getMonth() + 1 };
     }
 }

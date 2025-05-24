@@ -20,6 +20,7 @@ export default class PaymentRepository {
             payment.billId = billId;
             payment.paidOn = this.paymentTable.currentDateTimeString();
             payment.recievedBy = this.user.name;
+            payment.paidBy = paymentDetails.paidBy;
             amountReceived += (+payment.amount);
             return payment;
         });

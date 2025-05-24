@@ -54,14 +54,16 @@ export default class StudentRepository {
     }
 
     async getAllStudentExportableDataAsync() {
-        return await this.classStudentView.fetchAsync({}, ["firstName", "lastName", "classId", "sectionId", "dateOfBirth", "parentName", "localGuardian", "emergencyContact", "currentAddress", "permanentAddress"]);
+        return await this.classStudentView.fetchAsync({}, ["firstName", "lastName", "classId", "sectionId", "dateOfBirth", "emergencyContact", "currentAddress", "permanentAddress"]);
     }
 
     async saveStudentAsync(student) {
+        const currentDate = this.studentTable.currentDate();
         const rollNumberConfiguration = await this.rollNumberConfigurationRepository.getRollNumberConfigurationAsync(student.classId);
 
         student.regNo = this.rollNumberConfigurationRepository.getNextRollNumberFromConfiguration(rollNumberConfiguration);
         student.admissionNumber = (new Date()).getFullYear() + '' + student.regNo;
+        student.billingStartDate = this.studentTable.getDateTimeString(currentDate.year, currentDate.month + 1, 1);
         rollNumberConfiguration.lastUsedNumber += 1;
 
         if (!student.parentId && student.parent) {
@@ -109,7 +111,7 @@ export default class StudentRepository {
             studentClassMappings.push({
                 studentId: student.id,
                 classId: classId,
-                sectionId: sectionId
+                sectionId: sectionId,
             })
         })
 
@@ -121,7 +123,8 @@ export default class StudentRepository {
             fileName: fileName,
             importType: "student",
             headers: JSON.stringify(headers),
-            records: JSON.stringify(records)
+            records: JSON.stringify(records),
+            status: 'processing',
         }
 
         const batchId = await this.excelImportRequestTable.insertAsync(excelImportRequest);
@@ -132,19 +135,23 @@ export default class StudentRepository {
         await this.studentTable.insertBulkAsync(students);
         const studentData = await this.studentTable.fetchAsync({ "importBatchId": { [Database.Operators.EQUALS]: batchId } }, ["id"]);
         await this.saveStudentClassMapping(studentData, classId, sectionId);
+        excelImportRequest.status = 'completed';
+        await this.excelImportRequestTable.updateAsync(batchId, excelImportRequest);
         return true;
     }
 
     getStudentsData(batchId, headers, records, rollNumberConfiguration) {
         let students = [];
-        const date = new Date();
-        const year = date.getFullYear();
+        const currentDate = this.studentTable.currentDate();
+        const billingStartDate = this.studentTable.getDateTimeString(currentDate.year, currentDate.month + 1, 1);
+
         records.forEach(record => {
             const lastUsedRegNo = this.rollNumberConfigurationRepository.getNextRollNumberFromConfiguration(rollNumberConfiguration);
             let student = {
                 importBatchId: batchId,
                 regNo: lastUsedRegNo,
-                admissionNumber: year + '' + lastUsedRegNo,
+                admissionNumber: currentDate.year + '' + lastUsedRegNo,
+                billingStartDate: billingStartDate
             };
 
             rollNumberConfiguration.lastUsedNumber += 1;
@@ -158,5 +165,9 @@ export default class StudentRepository {
         });
 
         return students;
+    }
+
+    async getGuardianByEmailAsync(email) {
+        return await this.guardianTable.fetchAsync({ "email": { [Database.Operators.EQUALS]: email } });
     }
 }

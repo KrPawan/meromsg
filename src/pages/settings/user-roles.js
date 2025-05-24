@@ -9,11 +9,12 @@ import { useEffect, useRef, useState } from 'react';
 export default function UserRolesComponent() {
 
     const { showToaster } = useToaster();
-    let modalRef = useRef();
+    const modalRef = useRef();
     const [allUserRoles, setAllUserRoles] = useState([]);
     const [filteredUserRoles, setFilteredUserRoles] = useState([]);
     const [selectedUserRole, setSelectedUserRole] = useState(null);
-    const [isDataLoading, setIsDataLoading] = useState(false);
+    const [isDataLoading, setIsDataLoading] = useState(true);
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     const fetchAllUserRoles = () => {
         setIsDataLoading(true);
@@ -23,6 +24,8 @@ export default function UserRolesComponent() {
                 d.permissions = d.permissions.map(per => {
                     return allPermissions.find(p => p.name == per);
                 })
+
+                d.permissions = d.permissions.filter(p => p);
             })
 
             setSelectedUserRole(null);
@@ -39,15 +42,12 @@ export default function UserRolesComponent() {
     const openModal = (id) => {
         const modalElement = document.querySelector(`#${id}`);
         const modalOptions = {
-            // placement: 'bottom-right',
-            // backdrop: 'dynamic',
-            // backdropClasses: 'bg-gray-900/50 dark:bg-gray-900/80 fixed inset-0 z-40',
             onHide: () => {
                 modalRef.current = null;
-                console.log('modal is hidden');
+                setIsModalOpen(false);
             },
             onShow: () => {
-                console.log('modal is shown');
+                setIsModalOpen(true);
             },
             onToggle: () => {
                 console.log('modal has been toggled');
@@ -119,14 +119,14 @@ export default function UserRolesComponent() {
                         </div>
                     </div>
                     <div>
-                        {isDataLoading && Array.from(Array(2).keys()).map(key => <UserRoleCardItemShimmer key={key} />)}
+                        {isDataLoading && Array.from(Array(5).keys()).map(key => <UserRoleCardItemShimmer key={key} />)}
                         {!isDataLoading && filteredUserRoles.length > 0 && filteredUserRoles.map(userRole => <UserRoleCardItem key={userRole.id} userRole={userRole} setSelectedUserRole={setSelectedUserRole} openModal={openModal} />)}
                         {!isDataLoading && filteredUserRoles.length == 0 && <NoResultFoundComponent />}
                     </div>
                 </div>
             </section>
 
-            {allUserRoles && <AddOrUpdateUserRole ref={modalRef} closeModal={closeModal} currentUserRole={selectedUserRole} fetchData={fetchAllUserRoles} />}
+            {allUserRoles && <AddOrUpdateUserRole ref={modalRef} closeModal={closeModal} currentUserRole={selectedUserRole} fetchData={fetchAllUserRoles} isModalOpen={isModalOpen} />}
             {allUserRoles && <DeleteConfirmationModal onYesSelected={deleteUserRole} onNoSelected={closeModal} closeModal={closeModal} />}
         </>
     )
@@ -163,33 +163,39 @@ function UserRoleCardItemShimmer() {
             <div className="h-6 bg-gray-200 rounded-full dark:bg-gray-700 w-36 mb-2"></div>
             <div className="h-2 bg-gray-200 rounded-full dark:bg-gray-700 w-64 mb-2"></div>
             <div className="max-w-md text-sm text-gray-500 dark:text-gray-400 pl-3 mt-4">
-                {Array.from(Array(2).keys()).map(key => <div key={key} className="h-2 bg-gray-200 rounded-full dark:bg-gray-700 w-44 mb-2"></div>)}
+                {Array.from(Array(5).keys()).map(key => <div key={key} className="h-2 bg-gray-200 rounded-full dark:bg-gray-700 w-44 mb-2"></div>)}
             </div>
         </div>
     )
 }
 
-function AddOrUpdateUserRole({ currentUserRole, closeModal, fetchData }) {
+function AddOrUpdateUserRole({ currentUserRole, closeModal, fetchData, isModalOpen }) {
 
     const allPermissions = Permissions.allPermissions;
     const { showToaster } = useToaster();
 
     const [userRole, setUserRole] = useState(currentUserRole ?? { name: "", description: "", permissions: [] });
     const [permissions, setPermissions] = useState([]);
-    const [errors, setErrors] = useState({});
+    const [isFormSubmitted, setIsFormSubmitted] = useState(false);
 
     useEffect(() => {
-        if (currentUserRole) {
+        if (currentUserRole && isModalOpen) {
             setUserRole(currentUserRole);
             allPermissions.forEach(permission => {
                 permission.isChecked = currentUserRole.permissions.includes(permission);
-            })
+            });
+        } else {
+            setUserRole({ name: "", description: "", permissions: [] });
+            allPermissions.forEach(permission => {
+                permission.isChecked = false;
+            });
         }
-
         setPermissions(allPermissions);
-    }, [currentUserRole]);
+        setIsFormSubmitted(false);
+    }, [currentUserRole, isModalOpen]);
 
     const saveOrUpdateUserRole = () => {
+        setIsFormSubmitted(true);
         if (!isFormValid()) return;
 
         userRole.permissions = permissions.filter(p => p.isChecked).map(p => p.name);
@@ -220,18 +226,11 @@ function AddOrUpdateUserRole({ currentUserRole, closeModal, fetchData }) {
                 [name]: value
             }))
         }
+        isFormValid();
     }
 
     const isFormValid = () => {
-        let tempErrors = {};
-        if (!userRole.name) tempErrors.name = "Name is required";
-        if (!permissions.some(p => p.isChecked)) tempErrors.permission = "Permission is required";
-        setErrors(tempErrors);
-        return Object.keys(tempErrors).length == 0;
-    }
-
-    const isPermissionChecked = (permission) => {
-        return true;
+        return userRole.name && permissions.some(p => p.isChecked);
     }
 
     return (<>
@@ -257,7 +256,7 @@ function AddOrUpdateUserRole({ currentUserRole, closeModal, fetchData }) {
                                 <label htmlFor="name" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Name</label>
                                 <input type="text" name="name" id="name" value={userRole.name} onChange={handleInputChange}
                                     className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Type product name" required="" />
-                                {errors.name && <p className="text-red-500 text-xs">{errors.name}</p>}
+                                {(isFormSubmitted && !userRole.name) && <p className="text-red-500 text-xs">Name is required</p>}
                             </div>
                             <div className="sm:col-span-2">
                                 <label htmlFor="description" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Description</label>
@@ -280,12 +279,14 @@ function AddOrUpdateUserRole({ currentUserRole, closeModal, fetchData }) {
                                         )
                                     })}
                                 </ul>
-                                {errors.permission && <p className="text-red-500 text-xs">{errors.permission}</p>}
+                                {(isFormSubmitted && !permissions.some(p => p.isChecked)) && <p className="text-red-500 text-xs">Please select atleast one permission</p>}
                             </div>
                         </div>
-                        <button type="button" onClick={saveOrUpdateUserRole} className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-                            {currentUserRole ? "Update" : "Save"}
-                        </button>
+                        <div className="flex justify-end">
+                            <button type="button" onClick={saveOrUpdateUserRole} className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
+                                {currentUserRole ? "Update" : "Save"}
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

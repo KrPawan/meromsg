@@ -10,7 +10,7 @@ export default function FeeComponentsComponent() {
 
     const [allFeeComponents, setAllFeeComponents] = useState([]);
     const [filteredFeeComponents, setFilteredFeeComponents] = useState([]);
-    const [isDataLoading, setIsDataLoading] = useState(false);
+    const [isDataLoading, setIsDataLoading] = useState(true);
     const { hasPrivilege } = useRoleGuard();
     const [selectedFeeComponent, setSelectedFeeComponent] = useState();
     const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -137,7 +137,7 @@ export default function FeeComponentsComponent() {
                     </div>
                 </div>
             </section>
-            {<AddOrUpdateFeeComponentsComponent  closeModal={closeModal} selectedComponent={selectedFeeComponent} fetchData={fetchAllFeeComponents} showToaster={showToaster} isOpen={isPopupOpen} />}
+            {<AddOrUpdateFeeComponentsComponent closeModal={closeModal} selectedComponent={selectedFeeComponent} fetchData={fetchAllFeeComponents} showToaster={showToaster} isOpen={isPopupOpen} />}
             {<DeleteConfirmationModal onYesSelected={deleteFeeComponet} onNoSelected={closeModal} closeModal={closeModal} />}
         </>
     )
@@ -209,17 +209,24 @@ function AddOrUpdateFeeComponentsComponent({ closeModal, selectedComponent, fetc
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
-        if (name == "payFrequency" && (value == "quaterly" || value == "halfyearly")) {
-            setOccuranceDetails({ showOccuranceSelecttion: true, occurance: Constants.PayFequency.find(m => m.id == value).occurance });
-        } else {
-            setOccuranceDetails({ showOccuranceSelecttion: false, occurance: 0 });
-        }
+        if (name == "payFrequency") {
+            if (value == "quaterly" || value == "halfyearly") {
+                setOccuranceDetails({ showOccuranceSelecttion: true, occurance: Constants.PayFequency.find(m => m.id == value).occurance });
+            } else {
+                setOccuranceDetails({ showOccuranceSelecttion: false, occurance: 0 });
+            }
 
-        setFeeComponent((prev) => ({
-            ...prev,
-            [name]: value,
-            occurances: []
-        }));
+            setFeeComponent((prev) => ({
+                ...prev,
+                [name]: value,
+                occurances: []
+            }));
+        } else {
+            setFeeComponent((prev) => ({
+                ...prev,
+                [name]: value
+            }));
+        }
     };
 
     const addOccurance = (e) => {

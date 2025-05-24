@@ -12,6 +12,7 @@ CREATE TABLE Student (
     parentId INT NULL,
     importBatchId INT NULL,
     dueAmount INT NOT NULL DEFAULT(0),
+    billingStartDate DATETIME NOT NULL DEFAULT(DATE_ADD(LAST_DAY(CURDATE()), INTERVAL 1 DAY)),
     createdBy INT NOT NULL,
     createdOn DATETIME NOT NULL DEFAULT(NOW()),
     updatedBy INT NOT NULL,
@@ -48,7 +49,8 @@ AS
     s.emergencyContact,
     s.currentAddress,
     s.permanentAddress,
-    s.dueAmount
+    s.dueAmount,
+    s.billingStartDate
 FROM Student s
 INNER JOIN StudentClassMapping scm ON scm.studentId = s.id AND scm.tenantId = s.tenantId
 INNER JOIN Class c ON c.id = scm.classId AND c.tenantId = s.tenantId

@@ -29,6 +29,10 @@ class StudentService extends BaseService {
     async importCandidates(classId, sectionId, formData) {
         return await this.sendFileAsync(`/api/file-upload?classId=${classId}&sectionId=${sectionId}`, formData);
     }
+
+    async getParentDetailsByEmail(email) {
+        return await this.getAsync(this.baseUrl + `?email=${email}&action=guardiansearch`)
+    }
 }
 
 export default StudentService = new StudentService();

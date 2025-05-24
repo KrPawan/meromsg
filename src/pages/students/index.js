@@ -7,14 +7,15 @@ import { useEffect, useRef, useState } from "react";
 
 export default function StudentsComponent() {
     const modalRef = useRef();
+    const { hasPrivilege } = useRoleGuard();
+    const { showToaster } = useToaster();
 
     const [allStudents, setAllStudents] = useState([]);
     const [filteredStudents, setFilteredStudents] = useState([]);
     const [allClasses, setAllClasses] = useState([]);
     const [selectedClassId, setSelectedClassId] = useState("");
-    const [isDataLoading, setIsDataLoading] = useState(false);
-    const { hasPrivilege } = useRoleGuard();
-    const { showToaster } = useToaster();
+    const [isDataLoading, setIsDataLoading] = useState(true);
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     const fetchAllClasses = async () => {
         setIsDataLoading(true);
@@ -36,10 +37,10 @@ export default function StudentsComponent() {
             // backdropClasses: 'bg-gray-900/50 dark:bg-gray-900/80 fixed inset-0 z-40',
             onHide: () => {
                 modalRef.current = null;
-                console.log('modal is hidden');
+                setIsModalOpen(false);
             },
             onShow: () => {
-                console.log('modal is shown');
+                setIsModalOpen(true);
             },
             onToggle: () => {
                 console.log('modal has been toggled');
@@ -61,10 +62,10 @@ export default function StudentsComponent() {
             // backdropClasses: 'bg-gray-900/50 dark:bg-gray-900/80 fixed inset-0 z-40',
             onHide: () => {
                 modalRef.current = null;
-                console.log('modal is hidden');
+                setIsModalOpen(false);
             },
             onShow: () => {
-                console.log('modal is shown');
+                setIsModalOpen(true);
             },
             onToggle: () => {
                 console.log('modal has been toggled');
@@ -204,7 +205,7 @@ export default function StudentsComponent() {
                 </div>
             </section>
             {selectedClassId && <AddOrUpdateStudentModal closeModal={closeModal} classId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} />}
-            {selectedClassId && <StudentImportModal headerTitle="Import Students" closeModal={closeModal} selectedClassId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} allClasses={allClasses} />}
+            {selectedClassId && <StudentImportModal headerTitle="Import Students" closeModal={closeModal} selectedClassId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} allClasses={allClasses} isModalOpen={isModalOpen} />}
         </>
     )
 }
@@ -219,7 +220,7 @@ function StudentRowItem({ student }) {
                 </td>
                 <td className="px-4 py-3">{student.classname + (student.sectionname && ` - ${student.sectionname}`)}</td>
                 <td className="px-4 py-3">{student.regNo}</td>
-                <td className="px-4 py-3">{student.emergencyContact} ({student.parentName ?? student.guardianName})</td>
+                <td className="px-4 py-3">{student.emergencyContact}</td>
                 {/* <td className="px-4 py-3 flex items-center justify-center">
                     <button id={`student${student.id}button`} data-dropdown-toggle={`student${student.id}dropdown`} className="inline-flex items-center p-0.5 text-sm font-medium text-center text-gray-500 hover:text-gray-800 rounded-lg focus:outline-none dark:text-gray-400 dark:hover:text-gray-100" type="button">
                         <svg className="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">

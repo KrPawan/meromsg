@@ -15,7 +15,7 @@ const handler = async (req, res, token) => {
         case "GET":
             const allStudents = await studentRepository.getAllStudentExportableDataAsync();
             const workbook = ExcelImportExtension.getWorkBook(
-                ['First Name', 'Last Name', 'Class Id', 'Section Id', 'Date of birth', 'Parent name', 'Local guardian', 'Emergency contact', 'Current Address', 'Permanent Address']
+                ['First Name', 'Last Name', 'Class Id', 'Section Id', 'Date of birth', 'Emergency contact', 'Current Address', 'Permanent Address']
                 , allStudents);
 
             // Set headers to prompt download and specify Excel file

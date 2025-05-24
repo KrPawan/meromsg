@@ -236,7 +236,7 @@ export default class MariaDB {
         const now = new Date();
 
         // Format as "YYYY-MM-DD HH:mm:ss"
-        const year = now.getUTCFullYear();
+        const year = now.getFullYear();
         const month = String(now.getUTCMonth() + 1).padStart(2, "0");
         const day = String(now.getUTCDate()).padStart(2, "0");
         const hours = String(now.getHours()).padStart(2, "0");
@@ -246,9 +246,24 @@ export default class MariaDB {
         return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
     }
 
+    getDateTimeString(year, month, day) {
+        const now = new Date();
+
+        // Format as "YYYY-MM-DD HH:mm:ss"
+        month = String(month).padStart(2, "0");
+        day = String(day).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
+
     currentDate() {
         const now = new Date();
-        return { year: now.getUTCFullYear(), month: now.getUTCMonth() + 1, date: now.getUTCDate(), day: now.getUTCDay() };
+        return { year: now.getFullYear(), month: now.getMonth() + 1, date: now.getDate(), day: now.getDay() };
+    }
+
+    geDateTime(date) {
+        const now = new Date(date);
+        return { year: now.getFullYear(), month: now.getMonth() + 1, date: now.getDate(), day: now.getDay() };
     }
 
     static Operators = {

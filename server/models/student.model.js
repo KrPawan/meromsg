@@ -1,6 +1,6 @@
 export class Student {
     static TableName = "Student";
-    static Columns = ["id", "tenantId", "regNo", "admissionNumber", "firstName", "lastName", "dateOfBirth", "emergencyContact", "currentAddress", "permanentAddress", "parentId", "importBatchId", "dueAmount", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static Columns = ["id", "tenantId", "regNo", "admissionNumber", "firstName", "lastName", "dateOfBirth", "emergencyContact", "currentAddress", "permanentAddress", "parentId", "importBatchId", "dueAmount", "billingStartDate", "createdBy", "createdOn", "updatedBy", "updatedOn"];
     static PrimaryKey = "id";
     static ImportMapping = [
         {
@@ -20,26 +20,16 @@ export class Student {
         },
         {
             index: 3,
-            headerName: "Parent Name",
-            columnName: "parentName"
-        },
-        {
-            index: 4,
-            headerName: "Local Guardian",
-            columnName: "localGuardian"
-        },
-        {
-            index: 5,
             headerName: "Emergency Contact",
             columnName: "emergencyContact"
         },
         {
-            index: 6,
+            index: 4,
             headerName: "Current Address",
             columnName: "currentAddress"
         },
         {
-            index: 7,
+            index: 5,
             headerName: "Permanent Address",
             columnName: "permanentAddress"
         }
@@ -54,6 +44,6 @@ export class StudentClassMapping {
 
 export class ClassStudentView {
     static TableName = "ClassStudentView";
-    static Columns = ["id", "tenantId", "regNo", "admissionNumber", "firstName", "lastName", "classId", "className", "sectionId", "sectionName", "dateOfBirth", "parentId", "emergencyContact", "currentAddress", "permanentAddress", "dueAmount"];
+    static Columns = ["id", "tenantId", "regNo", "admissionNumber", "firstName", "lastName", "classId", "className", "sectionId", "sectionName", "dateOfBirth", "parentId", "emergencyContact", "currentAddress", "permanentAddress", "dueAmount", "billingStartDate"];
     static PrimaryKey = "id";
 }

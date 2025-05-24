@@ -6,6 +6,8 @@ export class UserType {
 }
 
 export default class Constants {
+    static EmailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
     static DaysOfWeek = [
         {
             id: 1,

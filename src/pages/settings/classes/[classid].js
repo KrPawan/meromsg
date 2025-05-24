@@ -13,11 +13,12 @@ export default function ClassDetailsComponent() {
 
     const router = useRouter();
     const { classid } = router.query;
+    const { data } = useSession();
+
     const [currentClass, setCurrentClass] = useState({ sections: [], subjects: [], feeStructures: [], timeTables: [] });
     const [isDataLoading, setIsDataLoading] = useState(true);
     const [selectedClass, setSelectedClass] = useState(null);
     const [classTimeTables, setClassTimeTables] = useState([{ isTimeTableConfigured: false, sectionId: 0 }]);
-    const { data } = useSession();
     const [feeComponents, setFeeComponents] = useState([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedTab, setSelectedTab] = useState('');
@@ -150,7 +151,7 @@ export default function ClassDetailsComponent() {
                                 <SubjectsComponent subjects={currentClass.subjects} showTitle={true} openModal={openModal} />
                             </div>
                             <div className="hidden p-4 rounded-lg bg-gray-50 dark:bg-gray-800" id="fee-structure" role="tabpanel" aria-labelledby="fee-structure-tab">
-                                <FeeStructureItemComponent selectedClass={currentClass} openModal={openModal} />
+                                <FeeStructureItemComponent selectedClass={currentClass} openModal={openModal} showTitle={true} />
                             </div>
                             <div className="hidden p-4 rounded-lg bg-gray-50 dark:bg-gray-800" id="roll-number-configuration" role="tabpanel" aria-labelledby="roll-number-configuration-tab">
                                 <RollNumberConfigurationComponent classId={classid} selectedTab={selectedTab} />
@@ -161,7 +162,7 @@ export default function ClassDetailsComponent() {
                 </div>
             </section>
             {currentClass && <ConfigureTimeTableModal ref={modalRef} selectedClass={selectedClass} fetchData={getClassTimeTables} closeModal={closeModal} />}
-            {currentClass && <AddOrUpdateClassModal ref={modalRef} selectedClass={currentClass} fetchData={getClassTimeTables} closeModal={closeModal} />}
+            {currentClass && <AddOrUpdateClassModal ref={modalRef} selectedClass={currentClass} fetchData={getClassTimeTables} closeModal={closeModal} isModalOpen={isModalOpen} />}
             {(currentClass && feeComponents && feeComponents.length > 0) && <AddOrUpdateFeeStructureModal ref={modalRef} selectedClass={currentClass} feeComponents={feeComponents} fetchData={getClassTimeTables} closeModal={closeModal} isVisible={isModalOpen} />}
             {currentClass && <AddOrUpdateSubjectsModal ref={modalRef} classId={classid} closeModal={closeModal} />}
         </>
@@ -194,13 +195,20 @@ function RollNumberConfigurationComponent({ classId, selectedTab }) {
 
     const saveOrUpdateRollNumberConfiguration = async () => {
         showLoader();
-        (rollNumberConfiguration.id ?
-            RollNumberConfigurationService.updateRollNumberConfigurationAsync(rollNumberConfiguration.id, rollNumberConfiguration) :
-            RollNumberConfigurationService.saveRollNumberConfigurationAsync(rollNumberConfiguration)
-        ).then(data => {
-            hideLoader();
-            showToaster("success", rollNumberConfiguration.id ? "Configuration updated successfully" : "Configuration added successfully");
-        }).catch(error => { })
+        if (rollNumberConfiguration.id) {
+            RollNumberConfigurationService.updateRollNumberConfigurationAsync(rollNumberConfiguration.id, rollNumberConfiguration).then(data => {
+                setIsEdit(false);
+                hideLoader();
+                showToaster("success", "Configuration updated successfully");
+            }).catch(error => { })
+        } else {
+            RollNumberConfigurationService.saveRollNumberConfigurationAsync(rollNumberConfiguration).then(data => {
+                setRollNumberConfiguration((prev) => ({ ...prev, id: data }));
+                setIsEdit(false);
+                hideLoader();
+                showToaster("success", "Configuration added successfully");
+            }).catch(error => { })
+        }
     }
 
     return (

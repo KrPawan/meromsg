@@ -16,15 +16,16 @@ export default class RollNumberConfigurationRepository {
     }
 
     async saveRollNumberConfigurationAsync(rollNumberConfiguration) {
+        delete (rollNumberConfiguration.lastUsedNumber)
         return await this.rollNumberConfigurationTable.insertAsync(rollNumberConfiguration);
     }
 
     async updateRollNumberConfigurationAsync(id, rollNumberConfiguration) {
+        delete (rollNumberConfiguration.lastUsedNumber)
         return await this.rollNumberConfigurationTable.updateAsync(id, rollNumberConfiguration);
     }
 
     async updateLastUsedNumberAsync(id, rollNumberConfiguration) {
-        console.log(rollNumberConfiguration)
         if (!id) {
             this.saveRollNumberConfigurationAsync(rollNumberConfiguration);
         } else {
@@ -32,7 +33,7 @@ export default class RollNumberConfigurationRepository {
                 lastUsedNumber: rollNumberConfiguration.lastUsedNumber
             }
 
-            return await this.updateRollNumberConfigurationAsync(id, updatedRollNumberConfiguration);
+            return await this.rollNumberConfigurationTable.updateAsync(id, rollNumberConfiguration);
         }
     }
 

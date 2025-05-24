@@ -3,6 +3,7 @@ CREATE TABLE Payment (
     tenantId VARCHAR(64) NOT NULL,
     billId INT NOT NULL,
     amount INT NOT NULL,
+    paidBy VARCHAR(200) NOT NULL,
     paidOn DATETIME NOT NULL DEFAULT(NOW()),
     paymentMethod VARCHAR(100) NOT NULL,
     transactionId VARCHAR(200) NULL,

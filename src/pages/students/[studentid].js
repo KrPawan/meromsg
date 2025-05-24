@@ -285,12 +285,11 @@ function StudentProfile({ currentStudent, showModal }) {
                 <p className="mb-6 text-gray-500 dark:text-gray-400">
                     Section: {currentStudent.sectionName}
                 </p>
-                <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Parent name: {currentStudent.parentName}
-                </p>
-                <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Local guardian: {currentStudent.localGuardian}
-                </p>
+                {currentStudent.parent &&
+                    <p className="mb-6 text-gray-500 dark:text-gray-400">
+                        Parent name: {currentStudent.parent.firstName} {currentStudent.parent.lastName}
+                    </p>
+                }
                 <p className="mb-6 text-gray-500 dark:text-gray-400">
                     Emergency contact: {currentStudent.emergencyContact}
                 </p>

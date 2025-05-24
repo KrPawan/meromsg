@@ -105,7 +105,7 @@ export default function FeeStructureComponent() {
                         {isDataLoading && Array.from(Array(2).keys()).map(key => <FeeStructureItemShimmer key={key} />)}
                         {!isDataLoading && filteredClassFeeStructures.length > 0 && filteredClassFeeStructures.map((cls, index) =>
                             <div key={`${index}`} className="mb-3">
-                                <FeeStructureItemComponent selectedClass={cls} openModal={openModal} />
+                                <FeeStructureItemComponent selectedClass={cls} showTitle={true} openModal={openModal} />
                             </div>
                         )}
                     </div>

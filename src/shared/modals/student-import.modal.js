@@ -2,13 +2,22 @@ import { useEffect, useState } from "react";
 import { StudentService } from "@/services";
 import { useLoader, useToaster } from "../contexts";
 
-export default function StudentImportModal({ headerTitle, closeModal, allClasses, selectedClassId, fetchData }) {
+export default function StudentImportModal({ headerTitle, closeModal, allClasses, selectedClassId, fetchData, isModalOpen }) {
 
-    const [fileDetails, setFileDetails] = useState(null);
-    const [classDetails, setClassDetails] = useState({ classId: selectedClassId, sectionId: "" });
-    const [allSections, setAllSections] = useState([]);
     const { showLoader, hideLoader } = useLoader();
     const { showToaster } = useToaster();
+
+    const [fileDetails, setFileDetails] = useState();
+    const [classDetails, setClassDetails] = useState({ classId: selectedClassId, sectionId: "" });
+    const [allSections, setAllSections] = useState([]);
+
+    useEffect(() => {
+        if (selectedClassId && isModalOpen) {
+            setClassDetails({ classId: selectedClassId });
+            selectSection(selectedClassId);
+            setFileDetails(null);
+        }
+    }, [selectedClassId, isModalOpen]);
 
     const selectClassDetail = (e) => {
         const { name, value } = e.target;
@@ -33,13 +42,6 @@ export default function StudentImportModal({ headerTitle, closeModal, allClasses
             }));
         }
     }
-
-    useEffect(() => {
-        if (selectedClassId) {
-            setClassDetails({ classId: selectedClassId });
-            selectSection(selectedClassId);
-        }
-    }, [selectedClassId]);
 
     const handleFileUpload = async (file) => {
         setFileDetails(file);

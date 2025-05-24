@@ -68,7 +68,7 @@ export default function StudentFeePaymentModal({ classId, studentId, closeModal,
 
     const payStudentFee = () => {
         setIsFormSubmitted(true);
-        if (billDetails.paymentDetails.payments.some(p => !p.paymentMethod || !p.amount)) return;
+        if (billDetails.paymentDetails.payments.some(p => !p.paymentMethod || !p.amount) || !billDetails.paymentDetails.paidBy) return;
 
         showLoader();
         PaymentService.savePaymentAsync(billDetails.billId, billDetails.paymentDetails).then(data => {
@@ -393,7 +393,7 @@ function GenerateBillComponent({ feeComponents, billDetails, setBillDetails }) {
 
 function PreviewAndPayBillComponent({ feeComponents, billDetails, setBillDetails, isFormSubmitted, openPaymentReceiptsModal }) {
 
-    const [paymentDetails, setPaymentDetails] = useState({ totalPaymentAmount: billDetails.totalAmount - billDetails.amountReceived, remainingAmount: 0, payments: [{ paymentMethod: "cash", amount: billDetails.totalAmount - billDetails.amountReceived, availablePaymentOptions: Constants.PaymentMethods }] })
+    const [paymentDetails, setPaymentDetails] = useState({ totalPaymentAmount: billDetails.totalAmount - billDetails.amountReceived, remainingAmount: 0, paidBy: "", payments: [{ paymentMethod: "cash", amount: billDetails.totalAmount - billDetails.amountReceived, availablePaymentOptions: Constants.PaymentMethods }] })
     const [showReceipts, setShowReceipts] = useState(false);
 
     useEffect(() => {
@@ -430,7 +430,7 @@ function PreviewAndPayBillComponent({ feeComponents, billDetails, setBillDetails
             totalPaymentAmount += (+payment.amount);
         });
 
-        const newPaymentDetails = { totalPaymentAmount: totalPaymentAmount, remainingAmount: billDetails.totalAmount - billDetails.amountReceived - totalPaymentAmount, payments: newPayments };
+        const newPaymentDetails = { totalPaymentAmount: totalPaymentAmount, remainingAmount: billDetails.totalAmount - billDetails.amountReceived - totalPaymentAmount, payments: newPayments, paidBy: paymentDetails.paidBy };
         setPaymentDetails(newPaymentDetails);
         setBillDetails((prev) => ({ ...prev, paymentDetails: newPaymentDetails }));
     }
@@ -536,8 +536,11 @@ function PreviewAndPayBillComponent({ feeComponents, billDetails, setBillDetails
 
             {(billDetails.totalAmount - billDetails.amountReceived > 0) &&
                 <>
-                    <label htmlFor="paymentMethod" className="block text-sm font-bold text-gray-900 dark:text-white">Payment method</label>
+                    <label htmlFor="paidBy" className="block text-sm font-bold text-gray-900 dark:text-white">Paid by</label>
+                    <input type="text" name="paidBy" id="paidBy" className={`bg-gray-50 border text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-32 text-sm dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 my-4 w-full ${isFormSubmitted && !paymentDetails.paidBy ? 'border-red-300 dark:border-red-600' : 'border-gray-300 dark:border-gray-600'}`} placeholder="Paid by / Payer" value={paymentDetails.paidBy} onChange={(e) => setPaymentDetails((prev) => ({ ...prev, paidBy: e.target.value }))} />
 
+
+                    <label htmlFor="paymentMethod" className="block text-sm font-bold text-gray-900 dark:text-white">Payment method</label>
                     {paymentDetails.payments.map((payment, index) =>
                         <div key={index} className="grid gap-8 my-4 sm:grid-cols-3 items-center">
                             <select id="paymentMethod" name="paymentMethod" className={`bg-gray-50 border text-gray-900 text-xs rounded-lg focus:ring-primary-600 focus:border-primary-600 dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 w-full ${isFormSubmitted && !payment.paymentMethod ? 'border-red-300 dark:border-red-600' : 'border-gray-300 dark:border-gray-600'}`} value={payment.paymentMethod} onChange={(e) => onPaymentChange(index, e)}>
@@ -588,17 +591,22 @@ function PreviewAndPayBillComponent({ feeComponents, billDetails, setBillDetails
             }
             {(billDetails.totalAmount - billDetails.amountReceived == 0) &&
                 <>
-                    <div className="flex items-center justify-center">
-                        <span className="text-green-500 dark:hover:text-white">
-                            <svg className="w-32 h-32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                                <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m8.032 12 1.984 1.984 4.96-4.96m4.55 5.272.893-.893a1.984 1.984 0 0 0 0-2.806l-.893-.893a1.984 1.984 0 0 1-.581-1.403V7.04a1.984 1.984 0 0 0-1.984-1.984h-1.262a1.983 1.983 0 0 1-1.403-.581l-.893-.893a1.984 1.984 0 0 0-2.806 0l-.893.893a1.984 1.984 0 0 1-1.403.581H7.04A1.984 1.984 0 0 0 5.055 7.04v1.262c0 .527-.209 1.031-.581 1.403l-.893.893a1.984 1.984 0 0 0 0 2.806l.893.893c.372.372.581.876.581 1.403v1.262a1.984 1.984 0 0 0 1.984 1.984h1.262c.527 0 1.031.209 1.403.581l.893.893a1.984 1.984 0 0 0 2.806 0l.893-.893a1.985 1.985 0 0 1 1.403-.581h1.262a1.984 1.984 0 0 0 1.984-1.984V15.7c0-.527.209-1.031.581-1.403Z" />
-                            </svg>
-                        </span>
-                    </div>
-                    <p className="text-center text-xl dark:text-white">No pending dues.</p>
-                    {!showReceipts && <p className="text-center text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={() => setShowReceipts(true)}>Show Receipt</p>}
-                    {showReceipts && <p className="text-center text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={() => setShowReceipts(false)}>Hide Receipt</p>}
-                    {showReceipts && < FeePaymentReceiptsComponent billId={billDetails.billId} showReceipts={true} />}
+                    {(billDetails.totalAmount - billDetails.amountReceived == 0) &&
+                        <>
+                            <div className="flex items-center justify-center">
+                                <span className="text-green-500 dark:hover:text-white">
+                                    <svg className="w-32 h-32" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                        <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m8.032 12 1.984 1.984 4.96-4.96m4.55 5.272.893-.893a1.984 1.984 0 0 0 0-2.806l-.893-.893a1.984 1.984 0 0 1-.581-1.403V7.04a1.984 1.984 0 0 0-1.984-1.984h-1.262a1.983 1.983 0 0 1-1.403-.581l-.893-.893a1.984 1.984 0 0 0-2.806 0l-.893.893a1.984 1.984 0 0 1-1.403.581H7.04A1.984 1.984 0 0 0 5.055 7.04v1.262c0 .527-.209 1.031-.581 1.403l-.893.893a1.984 1.984 0 0 0 0 2.806l.893.893c.372.372.581.876.581 1.403v1.262a1.984 1.984 0 0 0 1.984 1.984h1.262c.527 0 1.031.209 1.403.581l.893.893a1.984 1.984 0 0 0 2.806 0l.893-.893a1.985 1.985 0 0 1 1.403-.581h1.262a1.984 1.984 0 0 0 1.984-1.984V15.7c0-.527.209-1.031.581-1.403Z" />
+                                    </svg>
+                                </span>
+                            </div>
+                            <p className="text-center text-xl dark:text-white">No pending dues.</p>
+                        </>
+                    }
+
+                    {(billDetails.discountPercentage != 100 && !showReceipts) && <p className="text-center text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={() => setShowReceipts(true)}>Show Receipt</p>}
+                    {(billDetails.discountPercentage != 100 && showReceipts) && <p className="text-center text-sm font-medium text-primary-600 dark:text-primary-500 cursor-pointer" onClick={() => setShowReceipts(false)}>Hide Receipt</p>}
+                    {(billDetails.discountPercentage != 100 && showReceipts) && < FeePaymentReceiptsComponent billId={billDetails.billId} showReceipts={true} />}
                 </>
             }
         </>

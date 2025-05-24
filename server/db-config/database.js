@@ -80,7 +80,7 @@ class Database extends MariaDB {
 
     getCleanData(data) {
         Object.keys(data).forEach(key => {
-            if (data[key] == "" && data[key] != 0 && data[key] != "0") {
+            if ((data[key] == "" || data[key] == 'undefined' || data[key] == 'null') && data[key] != 0 && data[key] != "0") {
                 delete (data[key]);
             }
         })
@@ -91,7 +91,7 @@ class Database extends MariaDB {
     getCleanDatas(datas) {
         datas.forEach(data => {
             Object.keys(data).forEach(key => {
-                if (data[key] == "") {
+                if (data[key] == "" || data[key] == 'undefined' || data[key] == 'null') {
                     delete (data[key]);
                 }
             })

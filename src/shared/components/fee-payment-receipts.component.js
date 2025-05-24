@@ -43,7 +43,7 @@ export default function FeePaymentReceiptsComponent({ billId, showReceipts }) {
         <div>
             <div ref={paymentReceiptRef}>
                 {paymentReceipts.map(paymentReceipt =>
-                    <div key={paymentReceipt.id} className="p-4 my-8 bg-white w-full font-medium text-gray-500 border border-gray-200 dark:border-gray-700 dark:text-gray-400 dark:bg-gray-800">
+                    <div key={paymentReceipt.id} className="p-4 my-8 bg-white w-full font-medium text-gray-500 border border-gray-200 dark:border-gray-700 dark:text-gray-400 dark:bg-gray-800 shadow-lg rounded-lg">
                         <div className="mb-4 mt-3 flex">
                             <table className="w-full">
                                 <tbody>
@@ -65,11 +65,11 @@ export default function FeePaymentReceiptsComponent({ billId, showReceipts }) {
                             <p className="text-left text-sm text-gray-900 dark:text-white">Reference: <span className="font-bold">#{paymentReceipt.billId}</span></p>
                             <p className="text-right text-sm text-gray-900 dark:text-white">Receipt No.: <span className="font-bold">{paymentReceipt.id}</span></p>
                         </div>
-                        <p className="text-right text-sm text-gray-900 dark:text-white">Date: <span className="font-bold">12-02-2025</span></p>
+                        <p className="text-right text-sm text-gray-900 dark:text-white">Date: <span className="font-bold">{paymentReceipt.paidOn.toDDMMYYYY()}</span></p>
                         <div className="mt-6">
                             <div className="flex w-full text-sm text-gray-900 dark:text-white flex mb-1">
                                 <span className="whitespace-nowrap">Received From:</span>
-                                <span className="flex-1 ml-3 border-b-2 border-dashed font-bold">Purushotam Kumar Sah</span>
+                                <span className="flex-1 ml-3 border-b-2 border-dashed font-bold">{paymentReceipt.paidBy}</span>
                             </div>
                             <div className="flex w-full text-sm text-gray-900 dark:text-white flex mb-1">
                                 <span className="whitespace-nowrap">Amount:</span>

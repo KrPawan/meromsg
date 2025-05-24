@@ -13,7 +13,8 @@ export default function ClassesComponent() {
     const [filteredClasses, setFilteredClasses] = useState(null);
     const [selectedClass, setSelectedClass] = useState();
     const { showToaster } = useToaster();
-    const [isDataLoading, setIsDataLoading] = useState(false);
+    const [isDataLoading, setIsDataLoading] = useState(true);
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     const fetchAllClasses = async () => {
         setIsDataLoading(true);
@@ -37,10 +38,11 @@ export default function ClassesComponent() {
             // backdropClasses: 'bg-gray-900/50 dark:bg-gray-900/80 fixed inset-0 z-40',
             onHide: () => {
                 modalRef.current = null;
-                console.log('modal is hidden');
+                setIsModalOpen(false);
+                setSelectedClass(null);
             },
             onShow: () => {
-                console.log('modal is shown');
+                setIsModalOpen(true);
             },
             onToggle: () => {
                 console.log('modal has been toggled');
@@ -117,7 +119,7 @@ export default function ClassesComponent() {
                     </div>
                 </div>
             </section>
-            {filteredClasses && <AddOrUpdateClassModal selectedClass={selectedClass} closeModal={closeModal} fetchData={fetchAllClasses} />}
+            {filteredClasses && <AddOrUpdateClassModal selectedClass={selectedClass} closeModal={closeModal} fetchData={fetchAllClasses} isModalOpen={isModalOpen} />}
             {filteredClasses && filteredClasses.length > 0 && <DeleteConfirmationModal onYesSelected={deleteClass} onNoSelected={closeModal} closeModal={closeModal} />}
             {filteredClasses && filteredClasses.length > 0 && <AddOrUpdateStudentModal closeModal={closeModal} />}
         </>

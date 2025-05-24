@@ -2,13 +2,15 @@ import { withAuthMiddleware } from "@/lib/auth-middleware";
 import { StudentRepository } from "../../../server/repository";
 
 const handler = async (req, res, token) => {
-    let { id } = req.query;
+    let { id, action, email } = req.query;
 
     const studentRepository = new StudentRepository(token);
     switch (req.method) {
         case 'GET':
             if (id) {
                 return await studentRepository.getStudentAsync(id);
+            } else if (email && action == 'guardiansearch') {
+                return await studentRepository.getGuardianByEmailAsync(email);
             } else {
                 return await studentRepository.getAllStudentAsync(req.query);
             }

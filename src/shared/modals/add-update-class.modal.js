@@ -3,26 +3,30 @@ import { useEffect, useState } from "react";
 import { useLoader, useToaster } from "../contexts";
 import { Constants } from "../models";
 
-export default function AddOrUpdateClassModal({ selectedClass, closeModal, fetchData }) {
+export default function AddOrUpdateClassModal({ selectedClass, closeModal, fetchData, isModalOpen }) {
 
     const { showToaster } = useToaster();
-    const [currentClass, setCurrentClass] = useState({ identifier: "KG", name: "Kindergarden", noOfPeriods: "7", sections: [] });
     const { showLoader, hideLoader } = useLoader();
+    const [currentClass, setCurrentClass] = useState({ identifier: "KG", name: "Kindergarden", noOfPeriods: "7", sections: [] });
 
     useEffect(() => {
-        if (selectedClass) {
-            selectedClass.sections.forEach((sec, index) => {
-                sec.sectionId = index;
-            })
-            setCurrentClass({
-                id: selectedClass.id ?? 0,
-                identifier: selectedClass.identifier ?? "",
-                name: selectedClass.name ?? "",
-                sections: selectedClass.sections || [],
-                noOfPeriods: selectedClass.noOfPeriods || 7,
-            });
+        if (isModalOpen) {
+            if (selectedClass) {
+                selectedClass.sections.forEach((sec, index) => {
+                    sec.sectionId = index;
+                })
+                setCurrentClass({
+                    id: selectedClass.id ?? 0,
+                    identifier: selectedClass.identifier ?? "",
+                    name: selectedClass.name ?? "",
+                    sections: selectedClass.sections || [],
+                    noOfPeriods: selectedClass.noOfPeriods || 7,
+                });
+            } else {
+                setCurrentClass({ identifier: "", name: "", noOfPeriods: "7", sections: [] });
+            }
         }
-    }, [selectedClass]);
+    }, [selectedClass, isModalOpen]);
 
     const addSection = () => {
         setCurrentClass((prev) => ({
@@ -92,6 +96,7 @@ export default function AddOrUpdateClassModal({ selectedClass, closeModal, fetch
                                 <div>
                                     <label htmlFor="category" className="block mb-1 text-sm font-medium text-gray-900 dark:text-white">Class</label>
                                     <select id="category" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" value={currentClass.identifier} onChange={handleClassChange}>
+                                        <option value="" disabled>Select class</option>
                                         {Constants.ClassOptions.map((opt, index) => <option key={index} value={opt.id}>{opt.name}</option>)}
                                     </select>
                                 </div>

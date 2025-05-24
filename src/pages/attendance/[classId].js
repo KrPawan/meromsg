@@ -225,7 +225,7 @@ function StudentRowItem({ student, markAttendance }) {
                 <td className="px-4 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white">
                     {`${student.firstName} ${student.lastName}`}
                 </td>
-                <td className="px-4 py-3">{student.emergencyContact} ({student.parentName ?? student.guardianName})</td>
+                <td className="px-4 py-3">{student.emergencyContact}</td>
             </tr>
         </>
     );
