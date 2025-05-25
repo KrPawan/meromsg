@@ -1,19 +1,28 @@
 import { UserRoleService, UserService } from "@/services";
 import { useEffect, useState } from "react";
 import { useToaster } from "../contexts/toaster.context";
+import { DatePickerComponent } from "../components";
 
-export default function AddOrUpdateUserModal({ closeModal, selectedUser, fetchData }) {
+export default function AddOrUpdateUserModal({ closeModal, selectedUser, fetchData, isModalOpen }) {
 
-    const [userDetails, setUserDetails] = useState(selectedUser ?? {});
+    const [userDetails, setUserDetails] = useState(selectedUser ?? { firstName: "", lastName: "", email: "", phoneNumber: "", dateOfBirth: "", qualification: "", experience: "", dateOfJoining: "", specilization: "", emergencyContact: "", currentAddress: "", permanentAddress: "" });
     const [errors, setErrors] = useState({});
     const { showToaster } = useToaster();
     const [allUserRoles, setAllUserRoles] = useState([]);
 
     useEffect(() => {
-        UserRoleService.getAllUserRolesAsync().then(data => {
-            setAllUserRoles(data);
-        }).catch(error => { });
-    }, []);
+        if (isModalOpen) {
+            UserRoleService.getAllUserRolesAsync().then(data => {
+                setAllUserRoles(data);
+            }).catch(error => { });
+
+            if (selectedUser) {
+                setUserDetails(selectedUser);
+            } else {
+                setUserDetails({ firstName: "", lastName: "", email: "", phoneNumber: "", dateOfBirth: "", qualification: "", experience: "", dateOfJoining: "", specilization: "", emergencyContact: "", currentAddress: "", permanentAddress: "" });
+            }
+        }
+    }, [isModalOpen]);
 
     const handleInputChange = (e) => {
         let { id, value, checked } = e.target;
@@ -97,9 +106,8 @@ export default function AddOrUpdateUserModal({ closeModal, selectedUser, fetchDa
                             </div>
                             <div>
                                 <label htmlFor="dateOfBirth" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Date of birth</label>
-                                <input type="text" name="dateOfBirth" id="dateOfBirth" value={userDetails.dateOfBirth}
-                                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                                    placeholder="Date of birth" required="" onChange={handleInputChange} />
+                                <DatePickerComponent name="dateOfBirth" id="dateOfBirth" placeholder="Date of birth" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                    onChange={handleInputChange} value={userDetails.dateOfBirth} />
                             </div>
                             <div>
                                 <label htmlFor="qualification" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Qualification</label>
@@ -115,9 +123,8 @@ export default function AddOrUpdateUserModal({ closeModal, selectedUser, fetchDa
                             </div>
                             <div>
                                 <label htmlFor="dateOfJoining" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Date of joining</label>
-                                <input type="text" name="dateOfJoining" id="dateOfJoining" value={userDetails.dateOfJoining}
-                                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                                    placeholder="Date of joining" required="" onChange={handleInputChange} />
+                                <DatePickerComponent name="dateOfJoining" id="dateOfJoining" placeholder="Date of joining" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                    onChange={handleInputChange} value={userDetails.dateOfJoining} />
                             </div>
                             <div>
                                 <label htmlFor="specilization" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Specilization</label>

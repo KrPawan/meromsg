@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { OrgService } from "@/services";
 import { useLoader, useToaster } from "@/shared/contexts";
+import { DatePickerComponent } from "@/shared/components";
 
 export default function OrgDetailsComponent() {
 
@@ -62,10 +63,8 @@ export default function OrgDetailsComponent() {
                             </div>
                             <div>
                                 <label htmlFor="establishedOn" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Established date</label>
-                                <input type="text" name="establishedOn" id="establishedOn" value={orgDetails.establishedOn}
-                                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                                    placeholder="25 Mar 1999" required=""
-                                    onChange={handleInputChange} />
+                                <DatePickerComponent name="establishedOn" id="establishedOn" placeholder="Select date" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                    onChange={handleInputChange} value={orgDetails.establishedOn} />
                             </div>
                             <div>
                                 <label htmlFor="registrationNumber" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Registration Number</label>

@@ -4,15 +4,17 @@ import { useRoleGuard } from "@/shared/contexts";
 import { AddOrUpdateUserModal } from "@/shared/modals";
 import { Modal } from "flowbite";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function UsersComponent() {
 
-    let modalRef = null;
+    const modalRef = useRef();
+    const { hasPrivilege } = useRoleGuard();
+
     const [allUsers, setAllUsers] = useState(null);
     const [filteredUsers, setFilteredUsers] = useState(null);
-    const { hasPrivilege } = useRoleGuard();
     const [isDataLoading, setIsDataLoading] = useState(false);
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     useEffect(() => {
         fetchAllUsers();
@@ -39,30 +41,29 @@ export default function UsersComponent() {
     const openModal = (id) => {
         const modalElement = document.querySelector(`#${id}`);
         const modalOptions = {
-            // placement: 'bottom-right',
-            // backdrop: 'dynamic',
-            // backdropClasses: 'bg-gray-900/50 dark:bg-gray-900/80 fixed inset-0 z-40',
             onHide: () => {
-                modalRef = null;
-                console.log('modal is hidden');
+                modalRef.current = null;
+                setIsModalOpen(false);
             },
             onShow: () => {
-                console.log('modal is shown');
+                setIsModalOpen(true);
             },
             onToggle: () => {
                 console.log('modal has been toggled');
             }
         }
 
-        modalRef = new Modal(modalElement, modalOptions);
+        if (!modalRef.current) {
+            modalRef.current = new Modal(modalElement, modalOptions);
+        }
 
-        modalRef.show();
+        modalRef.current.show();
     }
 
     const closeModal = () => {
-        if (modalRef) {
-            modalRef.hide();
-            modalRef = null;
+        if (modalRef.current) {
+            modalRef.current.hide();
+            modalRef.current = null;
         }
     }
 
@@ -110,7 +111,7 @@ export default function UsersComponent() {
                     </div>
                 </div>
             </section>
-            <AddOrUpdateUserModal closeModal={closeModal} fetchData={fetchAllUsers} />
+            <AddOrUpdateUserModal closeModal={closeModal} fetchData={fetchAllUsers} isModalOpen={isModalOpen} />
         </>
     )
 }

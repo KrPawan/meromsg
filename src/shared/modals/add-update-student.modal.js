@@ -2,6 +2,7 @@ import { ClassService, StudentService } from "@/services";
 import { useEffect, useRef, useState } from "react";
 import { useLoader, useToaster } from "../contexts";
 import { Constants } from "../models";
+import { DatePickerComponent } from "../components";
 
 export default function AddOrUpdateStudentModal({ closeModal, classId, selectedStudent, fetchData }) {
 
@@ -70,10 +71,10 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
     }
 
     const handleInputChange = (e) => {
-        const { name, value } = e.target;
+        const { id, value } = e.target;
         setStudent((prev) => ({
             ...prev,
-            [name]: value,
+            [id]: value,
         }));
     };
 
@@ -233,10 +234,8 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
                                 }
                                 <div>
                                     <label htmlFor="dateOfBirth" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Date of birth</label>
-                                    <input type="text" name="dateOfBirth" id="dateOfBirth" value={student.dateOfBirth}
-                                        className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                                        placeholder="25 Mar 1999" required=""
-                                        onChange={handleInputChange} />
+                                    <DatePickerComponent name="dateOfBirth" id="dateOfBirth" placeholder="Select date" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                        onChange={handleInputChange} value={student.dateOfBirth} />
                                 </div>
                                 <div>
                                     <label htmlFor="emergencyContact" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Emergency contact</label>

@@ -1,17 +1,19 @@
 import { UserService } from '@/services';
 import { useToaster } from '@/shared/contexts';
 import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AddOrUpdateUserModal } from '@/shared/modals';
 
 export default function UserDetails() {
 
-    const { showToaster } = useToaster();
-
-    let modalRef = null;
-    const [currentUser, setCurrentUser] = useState(null);
+    let modalRef = useRef();
     const router = useRouter();
+
+    const { showToaster } = useToaster();
     const { userid } = router.query; // Get studentid from URL
+
+    const [currentUser, setCurrentUser] = useState(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     const fetchUserDetails = async () => {
         UserService.getUserAsync(userid).then(data => {
@@ -34,28 +36,28 @@ export default function UserDetails() {
             // backdrop: 'dynamic',
             // backdropClasses: 'bg-gray-900/50 dark:bg-gray-900/80 fixed inset-0 z-40',
             onHide: () => {
-                modalRef = null;
-                console.log('modal is hidden');
+                modalRef.current = null;
+                setIsModalOpen(false);
             },
             onShow: () => {
-                console.log('modal is shown');
+                setIsModalOpen(true);
             },
             onToggle: () => {
                 console.log('modal has been toggled');
             }
         }
 
-        if (!modalRef) {
-            modalRef = new Modal(modalElement, modalOptions);
+        if (!modalRef.current) {
+            modalRef.current = new Modal(modalElement, modalOptions);
         }
 
-        modalRef.show();
+        modalRef.current.show();
     }
 
     const closeModal = () => {
-        if (modalRef) {
-            modalRef.hide();
-            modalRef = null;
+        if (modalRef.current) {
+            modalRef.current.hide();
+            modalRef.current = null;
         }
     }
 
@@ -71,7 +73,7 @@ export default function UserDetails() {
                     </div>
                 </div>
             </section>
-            {currentUser && <AddOrUpdateUserModal closeModal={closeModal} selectedUser={currentUser} fetchData={fetchUserDetails} />}
+            {currentUser && <AddOrUpdateUserModal closeModal={closeModal} selectedUser={currentUser} fetchData={fetchUserDetails} isModalOpen={isModalOpen} />}
         </div>
     )
 }

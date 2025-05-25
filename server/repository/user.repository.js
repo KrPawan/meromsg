@@ -19,7 +19,14 @@ export default class UserRepository {
     }
 
     async getUserAsync(id) {
-        return await this.userTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } });
+        let user = await this.userTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } });
+        if (user) {
+            const userRoleMapping = await this.userRoleMappingTable.singleOrDefault({ "userId": { [Database.Operators.EQUALS]: id } });
+            if (userRoleMapping)
+                user.userRoleId = userRoleMapping.userRoleId;
+        }
+
+        return user;
     }
 
     async getAllUsersAsync() {
