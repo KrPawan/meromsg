@@ -11,7 +11,7 @@ export { default as GuardianRepository } from "./guardian.repository";
 export { default as OAuthUserRepository } from "./oauth-user.repository";
 export { default as OrgRepository } from "./org.repository";
 export { default as PaymentRepository } from "./payment.repository";
-export { default as RollNumberConfigurationRepository } from "./roll-number-configuration.repository";
+export { default as NumberConfigurationRepository } from "./number-configuration.repository";
 export { default as StudentRepository } from "./student.repository";
 export { default as TimeTableRepository } from "./time-table.repository";
 export { default as UserRepository } from "./user.repository";

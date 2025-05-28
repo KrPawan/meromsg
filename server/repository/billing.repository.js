@@ -1,12 +1,16 @@
 import Database from "../db-config/database";
 import { Billing } from "../models";
 import FeeEstimateRepository from "./fee-estimate.repository";
+import NumberConfigurationRepository from "./number-configuration.repository";
+import OrgRepository from "./org.repository";
 
 export default class BillingRepository {
 
     constructor(user) {
         this.billingTable = new Database(Billing, user);
         this.feeEstimateRepository = new FeeEstimateRepository(user);
+        this.numberConfigurationRepository = new NumberConfigurationRepository(user);
+        this.orgRepository = new OrgRepository(user);
     }
 
     async getPendingBillsAsync(studentId) {
@@ -62,9 +66,20 @@ export default class BillingRepository {
     }
 
     async generateBillAsync(studentId, billDetails) {
+        const fiscalYear = await this.orgRepository.getCurrentFiscalYearDetailAsync();
+        if (!fiscalYear) {
+            throw new Error('Fiscal year is not configured')
+        }
+
+        const billNumberConfiguration = await this.numberConfigurationRepository.getBillNumberConfigurationAsync();
+
         billDetails.studentId = studentId;
         billDetails.amountReceived = 0;
         billDetails.status = "unpaid";
+        billDetails.fiscalYearId = fiscalYear.id;
+        billDetails.billNumber = this.numberConfigurationRepository.getNextBillNumberFromConfiguration(billNumberConfiguration);
+        billNumberConfiguration.lastUsedNumber += 1;
+        this.numberConfigurationRepository.updateLastUsedBillNumberAsync(billNumberConfiguration.id, billNumberConfiguration);
         billDetails.feeComponents = JSON.stringify(billDetails.feeComponents);
         const billId = await this.billingTable.insertAsync(billDetails);
         let pendingFeeEstimates = await this.feeEstimateRepository.getStudentPendingFeeEstimatesAsync(studentId);

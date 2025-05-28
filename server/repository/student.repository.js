@@ -2,7 +2,7 @@ import Database from "../db-config/database";
 import { AccountStatus, AccountVerificationActionType, ClassStudentView, ExcelImportRequest, InvitationStatus, Guardian, Student, StudentClassMapping, UserType } from "../models";
 import { EmailSenderService, Templates } from "../services";
 import AccountVerificationRepository from "./account-verification.repository";
-import RollNumberConfigurationRepository from "./roll-number-configuration.repository";
+import NumberConfigurationRepository from "./number-configuration.repository";
 
 export default class StudentRepository {
 
@@ -12,7 +12,7 @@ export default class StudentRepository {
         this.studentClassMappingTable = new Database(StudentClassMapping, user);
         this.classStudentView = new Database(ClassStudentView, user);
         this.excelImportRequestTable = new Database(ExcelImportRequest, user);
-        this.rollNumberConfigurationRepository = new RollNumberConfigurationRepository(user);
+        this.numberConfigurationRepository = new NumberConfigurationRepository(user);
         this.emailSenderService = new EmailSenderService(user);
         this.accountVerificationRepository = new AccountVerificationRepository(user);
     }
@@ -59,9 +59,9 @@ export default class StudentRepository {
 
     async saveStudentAsync(student) {
         const currentDate = this.studentTable.currentDate();
-        const rollNumberConfiguration = await this.rollNumberConfigurationRepository.getRollNumberConfigurationAsync(student.classId);
+        const rollNumberConfiguration = await this.numberConfigurationRepository.getRollNumberConfigurationAsync(student.classId);
 
-        student.regNo = this.rollNumberConfigurationRepository.getNextRollNumberFromConfiguration(rollNumberConfiguration);
+        student.regNo = this.numberConfigurationRepository.getNextRollNumberFromConfiguration(rollNumberConfiguration);
         student.admissionNumber = (new Date()).getFullYear() + '' + student.regNo;
         student.billingStartDate = this.studentTable.getDateTimeString(currentDate.year, currentDate.month + 1, 1);
         rollNumberConfiguration.lastUsedNumber += 1;
@@ -78,7 +78,7 @@ export default class StudentRepository {
             }
         }
 
-        await this.rollNumberConfigurationRepository.updateLastUsedNumberAsync(rollNumberConfiguration.id, rollNumberConfiguration);
+        await this.numberConfigurationRepository.updateLastUsedRollNumberAsync(rollNumberConfiguration.id, rollNumberConfiguration);
 
         student.id = await this.studentTable.insertAsync(student);
         await this.saveStudentClassMapping([student], student.classId, student.sectionId);
@@ -128,10 +128,10 @@ export default class StudentRepository {
         }
 
         const batchId = await this.excelImportRequestTable.insertAsync(excelImportRequest);
-        const rollNumberConfiguration = await this.rollNumberConfigurationRepository.getRollNumberConfigurationAsync(classId);
+        const rollNumberConfiguration = await this.numberConfigurationRepository.getRollNumberConfigurationAsync(classId);
 
         const students = this.getStudentsData(batchId, headers, records, rollNumberConfiguration);
-        await this.rollNumberConfigurationRepository.updateLastUsedNumberAsync(rollNumberConfiguration.id, rollNumberConfiguration);
+        await this.numberConfigurationRepository.updateLastUsedRollNumberAsync(rollNumberConfiguration.id, rollNumberConfiguration);
         await this.studentTable.insertBulkAsync(students);
         const studentData = await this.studentTable.fetchAsync({ "importBatchId": { [Database.Operators.EQUALS]: batchId } }, ["id"]);
         await this.saveStudentClassMapping(studentData, classId, sectionId);
@@ -146,7 +146,7 @@ export default class StudentRepository {
         const billingStartDate = this.studentTable.getDateTimeString(currentDate.year, currentDate.month + 1, 1);
 
         records.forEach(record => {
-            const lastUsedRegNo = this.rollNumberConfigurationRepository.getNextRollNumberFromConfiguration(rollNumberConfiguration);
+            const lastUsedRegNo = this.numberConfigurationRepository.getNextRollNumberFromConfiguration(rollNumberConfiguration);
             let student = {
                 importBatchId: batchId,
                 regNo: lastUsedRegNo,

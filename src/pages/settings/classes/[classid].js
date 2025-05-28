@@ -1,4 +1,4 @@
-import { ClassService, FeesService, RollNumberConfigurationService, TimeTableService } from "@/services";
+import { ClassService, FeesService, NumberConfigurationService, TimeTableService } from "@/services";
 import { FeeStructureItemComponent, SubjectsComponent, TimeTableItemComponent } from "@/shared/components";
 import { useLoader, useToaster } from "@/shared/contexts";
 import { FeeStructureHelper, TimeTableHelper } from "@/shared/extensions";
@@ -179,11 +179,9 @@ function RollNumberConfigurationComponent({ classId, selectedTab }) {
 
     useEffect(() => {
         if (classId && selectedTab == 'roll-number-configuration') {
-            RollNumberConfigurationService.getRollNumberConfigurationAsync(classId).then(data => {
+            NumberConfigurationService.getRollNumberConfigurationAsync(classId).then(data => {
                 if (data)
                     setRollNumberConfiguration(data);
-                else
-                    setRollNumberConfiguration({ classId: classId, prefix: "", suffix: "", startingNumber: "", lastUsedNumber: "" });
             }).catch(err => { })
         }
     }, [classId, selectedTab])
@@ -196,13 +194,13 @@ function RollNumberConfigurationComponent({ classId, selectedTab }) {
     const saveOrUpdateRollNumberConfiguration = async () => {
         showLoader();
         if (rollNumberConfiguration.id) {
-            RollNumberConfigurationService.updateRollNumberConfigurationAsync(rollNumberConfiguration.id, rollNumberConfiguration).then(data => {
+            NumberConfigurationService.updateRollNumberConfigurationAsync(rollNumberConfiguration.id, rollNumberConfiguration).then(data => {
                 setIsEdit(false);
                 hideLoader();
                 showToaster("success", "Configuration updated successfully");
             }).catch(error => { })
         } else {
-            RollNumberConfigurationService.saveRollNumberConfigurationAsync(rollNumberConfiguration).then(data => {
+            NumberConfigurationService.saveRollNumberConfigurationAsync(rollNumberConfiguration).then(data => {
                 setRollNumberConfiguration((prev) => ({ ...prev, id: data }));
                 setIsEdit(false);
                 hideLoader();

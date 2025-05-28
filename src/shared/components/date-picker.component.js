@@ -8,7 +8,7 @@ export default function DatePickerComponent({ id, className, placeholder, onChan
         if (inputRef.current) {
             const options = {
                 autohide: true,
-                format: 'dd-mm-yyyy',
+                format: 'yyyy-mm-dd',
                 orientation: 'auto',
             };
             new Datepicker(inputRef.current, options);

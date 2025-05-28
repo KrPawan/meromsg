@@ -65,6 +65,16 @@ export default function SettingsComponent({ children }) {
                             <span className="text-sm font-medium text-gray-900 dark:text-white">Fee structure</span>
                         </div>
                     </Link>
+                    <Link href="/settings/billing-configuration" className="flex items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700 shadow-lg h-32">
+                        <div>
+                            <div className="flex items-center justify-center">
+                                <svg className="w-11 h-11 text-gray-500 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                    <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 6c0 1.657-3.134 3-7 3S5 7.657 5 6m14 0c0-1.657-3.134-3-7-3S5 4.343 5 6m14 0v6M5 6v6m0 0c0 1.657 3.134 3 7 3s7-1.343 7-3M5 12v6c0 1.657 3.134 3 7 3s7-1.343 7-3v-6" />
+                                </svg>
+                            </div>
+                            <span className="text-sm font-medium text-gray-900 dark:text-white">Billing config</span>
+                        </div>
+                    </Link>
                 </div>
             </div>
         </section>

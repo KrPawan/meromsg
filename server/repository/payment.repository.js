@@ -1,6 +1,8 @@
 import Database from "../db-config/database";
 import { Payment } from "../models";
 import BillingRepository from "./billing.repository";
+import NumberConfigurationRepository from "./number-configuration.repository";
+import OrgRepository from "./org.repository";
 
 export default class PaymentRepository {
 
@@ -8,6 +10,8 @@ export default class PaymentRepository {
         this.paymentTable = new Database(Payment, user);
         this.user = user;
         this.billingRepository = new BillingRepository(user);
+        this.numberConfigurationRepository = new NumberConfigurationRepository(user);
+        this.orgRepository = new OrgRepository(user);
     }
 
     async getPaymentReceiptsAsync(billId) {
@@ -15,15 +19,27 @@ export default class PaymentRepository {
     }
 
     async savePaymentAsync(billId, paymentDetails) {
+        const fiscalYear = await this.orgRepository.getCurrentFiscalYearDetailAsync();
+        if (!fiscalYear) {
+            throw new Error('Fiscal year is not configured')
+        }
+
+        const receiptNumberConfiguration = await this.numberConfigurationRepository.getReceiptNumberConfigurationAsync();
+
         let amountReceived = 0;
         let payments = paymentDetails.payments.map(payment => {
             payment.billId = billId;
             payment.paidOn = this.paymentTable.currentDateTimeString();
             payment.recievedBy = this.user.name;
             payment.paidBy = paymentDetails.paidBy;
+            payment.receiptNumber = this.numberConfigurationRepository.getNextReceiptNumberFromConfiguration(receiptNumberConfiguration);
+            payment.fiscalYearId = fiscalYear.id;
+            receiptNumberConfiguration.lastUsedNumber += 1;
             amountReceived += (+payment.amount);
             return payment;
         });
+
+        await this.numberConfigurationRepository.updateLastUsedReceiptNumberAsync(receiptNumberConfiguration.id, receiptNumberConfiguration);
 
         if (amountReceived != paymentDetails.totalPaymentAmount)
             throw new Error('Error while making payment');

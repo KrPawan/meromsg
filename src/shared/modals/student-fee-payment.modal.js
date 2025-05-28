@@ -435,6 +435,12 @@ function PreviewAndPayBillComponent({ feeComponents, billDetails, setBillDetails
         setBillDetails((prev) => ({ ...prev, paymentDetails: newPaymentDetails }));
     }
 
+    const onPaidByChange = (e) => {
+        const { value } = e.target;
+        setPaymentDetails((prev) => ({ ...prev, paidBy: value }));
+        setBillDetails((prev) => ({ ...prev, paymentDetails: { ...prev.paymentDetails, paidBy: value } }));
+    }
+
     return (
         <>
             <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
@@ -537,7 +543,7 @@ function PreviewAndPayBillComponent({ feeComponents, billDetails, setBillDetails
             {(billDetails.totalAmount - billDetails.amountReceived > 0) &&
                 <>
                     <label htmlFor="paidBy" className="block text-sm font-bold text-gray-900 dark:text-white">Paid by</label>
-                    <input type="text" name="paidBy" id="paidBy" className={`bg-gray-50 border text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-32 text-sm dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 my-4 w-full ${isFormSubmitted && !paymentDetails.paidBy ? 'border-red-300 dark:border-red-600' : 'border-gray-300 dark:border-gray-600'}`} placeholder="Paid by / Payer" value={paymentDetails.paidBy} onChange={(e) => setPaymentDetails((prev) => ({ ...prev, paidBy: e.target.value }))} />
+                    <input type="text" name="paidBy" id="paidBy" className={`bg-gray-50 border text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-32 text-sm dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 my-4 w-full ${isFormSubmitted && !paymentDetails.paidBy ? 'border-red-300 dark:border-red-600' : 'border-gray-300 dark:border-gray-600'}`} placeholder="Paid by / Payer" value={paymentDetails.paidBy} onChange={onPaidByChange} />
 
 
                     <label htmlFor="paymentMethod" className="block text-sm font-bold text-gray-900 dark:text-white">Payment method</label>

@@ -6,6 +6,7 @@ const pool = mysql.createPool({
     user: process.env.DB_USER,         // Replace with your MySQL username
     password: process.env.DB_PASSWORD,     // Replace with your MySQL password
     database: process.env.DB_NAME,  // Replace with your database name
+    dateStrings: true
 });
 
 // Create a promise wrapper around the pool query function
@@ -261,9 +262,25 @@ export default class MariaDB {
         return { year: now.getFullYear(), month: now.getMonth() + 1, date: now.getDate(), day: now.getDay() };
     }
 
-    geDateTime(date) {
+    getDateTime(date) {
         const now = new Date(date);
         return { year: now.getFullYear(), month: now.getMonth() + 1, date: now.getDate(), day: now.getDay() };
+    }
+
+    compareTwoDate(date1, date2) {
+        date1 = new Date(date1);
+        date2 = new Date(date2);
+        const d1 = Date.UTC(date1.getFullYear(), date1.getMonth(), date1.getDate());
+        const d2 = Date.UTC(date2.getFullYear(), date2.getMonth(), date2.getDate());
+        return d1 == d2 ? 0 : (d1 > d2 ? 1 : -1);
+    }
+
+    compareFromNow(date1) {
+        date1 = new Date(date1);
+        const date2 = new Date();
+        const d1 = Date.UTC(date1.getFullYear(), date1.getMonth(), date1.getDate());
+        const d2 = Date.UTC(date2.getFullYear(), date2.getMonth(), date2.getDate());
+        return d1 == d2 ? 0 : (d1 > d2 ? 1 : -1);
     }
 
     static Operators = {

@@ -15,9 +15,3 @@ export class Subject {
     static Columns = ["id", "tenantId", "classId", "name", "bookName", "bookPublication", "createdBy", "createdOn", "updatedBy", "updatedOn"];
     static PrimaryKey = "id";
 }
-
-export class RollNumberConfiguration {
-    static TableName = "RollNumberConfiguration";
-    static Columns = ["id", "tenantId", "classId", "prefix", "suffix", "startingNumber", "lastUsedNumber", "createdBy", "createdOn", "updatedBy", "updatedOn"];
-    static PrimaryKey = "id";
-}

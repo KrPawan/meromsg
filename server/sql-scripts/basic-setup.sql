@@ -256,6 +256,8 @@ CREATE TABLE FeeStructure (
 CREATE TABLE Payment (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
+    receiptNumber VARCHAR(100) NOT NULL,
+    fiscalYearId INT NOT NULL,
     billId INT NOT NULL,
     amount INT NOT NULL,
     paidBy VARCHAR(200) NOT NULL,
@@ -328,6 +330,8 @@ CREATE TABLE FeeEstimate (
 CREATE TABLE Billing (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
+    billNumber VARCHAR(100) NOT NULL,
+    fiscalYearId INT NOT NULL,
     studentId INT NOT NULL,
     feeComponents VARCHAR(1024) NOT NULL,
     subTotal INT NOT NULL,
@@ -351,6 +355,34 @@ CREATE TABLE RollNumberConfiguration (
     suffix VARCHAR(100) NOT NULL,
     startingNumber INT NOT NULL,
     lastUsedNumber INT NULL,
+    createdBy INT NOT NULL,
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL,
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
+
+CREATE TABLE BillNumberConfiguration (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    prefix VARCHAR(100) NOT NULL,
+    suffix VARCHAR(100) NOT NULL,
+    startingNumber INT NOT NULL,
+    lastUsedNumber INT NULL,
+    resetsOn DATETIME NULL,
+    createdBy INT NOT NULL,
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL,
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
+
+CREATE TABLE ReceiptNumberConfiguration (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    prefix VARCHAR(100) NOT NULL,
+    suffix VARCHAR(100) NOT NULL,
+    startingNumber INT NOT NULL,
+    lastUsedNumber INT NULL,
+    resetsOn DATETIME NULL,
     createdBy INT NOT NULL,
     createdOn DATETIME NOT NULL DEFAULT(NOW()),
     updatedBy INT NOT NULL,
@@ -389,6 +421,19 @@ AS
 FROM Guardian G
 INNER JOIN Org O ON O.tenantId = G.tenantId
 LEFT JOIN AcademicDetails AD ON AD.tenantId = G.tenantId
+);
+
+CREATE TABLE FiscalYearDetail (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    startDate DATETIME NOT NULL,
+    endDate DATETIME NOT NULL,
+    status VARCHAR(20) NOT NULL,
+    createdBy INT NOT NULL DEFAULT(0),
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL DEFAULT(0),
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
 

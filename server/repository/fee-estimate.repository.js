@@ -28,7 +28,7 @@ export default class FeeEstimateRepository {
         const currentDate = this.feeEstimateTable.currentDate();
         let student = await this.studentRepository.getOnlyStudentAsync(studentId);
         if (student.billingStartDate) {
-            const billingStartDate = this.feeEstimateTable.geDateTime(student.billingStartDate);
+            const billingStartDate = this.feeEstimateTable.getDateTime(student.billingStartDate);
             if (currentDate.year <= billingStartDate.year && currentDate.month < billingStartDate.month) {
                 return false;
             }
