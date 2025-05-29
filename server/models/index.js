@@ -10,7 +10,7 @@ export { Guardian, GuardianBasicDetailsView } from "./guardian.model";
 export { ErrorLogs } from "./logs.model";
 export { BillNumberConfiguration, ReceiptNumberConfiguration, RollNumberConfiguration } from "./number-configuration.model";
 export { OAuthUser } from "./oauth-user.model";
-export { Org, FiscalYearDetail } from "./org.model";
+export { Department, Designation, FiscalYearDetail, Location, Org } from "./org.model";
 export { Payment } from "./payment.model";
 export { ClassStudentView, Student, StudentClassMapping } from "./student.model";
 export { TimeTable } from "./time-table.model";

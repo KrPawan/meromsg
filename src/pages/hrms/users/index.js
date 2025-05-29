@@ -124,7 +124,7 @@ function UserProfile({ userDetails }) {
             </svg>
             {/* <img className="mx-auto mb-4 w-32 h-32 rounded-full" src="https://flowbite.s3.amazonaws.com/blocks/marketing-ui/avatars/bonnie-green.png" alt="Bonnie Avatar" /> */}
             <h3 className="mb-1 text-2xl font-bold tracking-tight text-gray-900 dark:text-white cursor-pointer">
-                <Link href={`/users/${userDetails.id}`}>{userDetails.firstName} {userDetails.lastName}</Link>
+                <Link href={`/hrms/users/${userDetails.id}`}>{userDetails.firstName} {userDetails.lastName}</Link>
             </h3>
             <p>{userDetails.qualification} ({userDetails.experience})</p>
             {/* <ul className="flex justify-center mt-4 space-x-4">

@@ -1,11 +1,14 @@
 import Database from "../db-config/database";
-import { FiscalYearDetail, Org } from "../models";
+import { Department, Designation, FiscalYearDetail, Location, Org } from "../models";
 
 export default class OrgRepository {
 
     constructor(user) {
         this.orgTable = new Database(Org, user);
         this.fiscalYearDetailTable = new Database(FiscalYearDetail, user);
+        this.designationTable = new Database(Designation, user);
+        this.departmentTable = new Database(Department, user);
+        this.locationTable = new Database(Location, user);
     }
 
     async getOrgAsync(tenantId) {
@@ -39,15 +42,60 @@ export default class OrgRepository {
     }
 
     async updateFiscalYearDetailAsync(id, fiscalYearDetail) {
-        console.log(this.fiscalYearDetailTable.compareFromNow(fiscalYearDetail.endDate))
         if (this.fiscalYearDetailTable.compareFromNow(fiscalYearDetail.endDate) != 1) {
             fiscalYearDetail.status = 'completed';
         } else {
             fiscalYearDetail.status = 'current';
         }
 
-        console.log(fiscalYearDetail)
-
         return await this.fiscalYearDetailTable.updateAsync(id, fiscalYearDetail);
+    }
+
+    async getAllDesignationsAsync() {
+        return await this.designationTable.fetchAsync();
+    }
+
+    async saveDesignationAsync(designation) {
+        return await this.designationTable.insertAsync(designation);
+    }
+
+    async updateDesignationAsync(id, designation) {
+        return await this.designationTable.updateAsync(id, designation);
+    }
+
+    async deleteDesignationAsync(id) {
+        return await this.designationTable.deleteAsync(id);
+    }
+
+    async getAllDepartmentsAsync() {
+        return await this.departmentTable.fetchAsync();
+    }
+
+    async saveDepartmentAsync(department) {
+        return await this.departmentTable.insertAsync(department);
+    }
+
+    async updateDepartmentAsync(id, department) {
+        return await this.departmentTable.updateAsync(id, department);
+    }
+
+    async deleteDepartmentAsync(id) {
+        return await this.departmentTable.deleteAsync(id);
+    }
+
+    async getAllLocationsAsync() {
+        return await this.locationTable.fetchAsync();
+    }
+
+    async saveLocationAsync(location) {
+        return await this.locationTable.insertAsync(location);
+    }
+
+    async updateLocationAsync(id, location) {
+        return await this.locationTable.updateAsync(id, location);
+    }
+
+    async deleteLocationAsync(id) {
+        return await this.locationTable.deleteAsync(id);
     }
 }

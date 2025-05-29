@@ -10,3 +10,20 @@ export class FiscalYearDetail {
     static PrimaryKey = "id";
 }
 
+export class Designation {
+    static TableName = "Designation";
+    static Columns = ["id", "tenantId", "name", "description", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static PrimaryKey = "id";
+}
+
+export class Location {
+    static TableName = "Location";
+    static Columns = ["id", "tenantId", "name", "description", "streetAddress", "city", "state", "postalCode", "country", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static PrimaryKey = "id";
+}
+
+export class Department {
+    static TableName = "Department";
+    static Columns = ["id", "tenantId", "name", "description", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static PrimaryKey = "id";
+}
