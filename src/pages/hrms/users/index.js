@@ -126,7 +126,8 @@ function UserProfile({ userDetails }) {
             <h3 className="mb-1 text-2xl font-bold tracking-tight text-gray-900 dark:text-white cursor-pointer">
                 <Link href={`/hrms/users/${userDetails.id}`}>{userDetails.firstName} {userDetails.lastName}</Link>
             </h3>
-            <p>{userDetails.qualification} ({userDetails.experience})</p>
+            <p className="truncate" title={userDetails.phoneNumber}>{userDetails.phoneNumber}</p>
+            <p className="truncate" title={userDetails.email}>{userDetails.email}</p>
             {/* <ul className="flex justify-center mt-4 space-x-4">
                 <li>
                     <a href="#" className="text-[#39569c] hover:text-gray-900 dark:hover:text-white">

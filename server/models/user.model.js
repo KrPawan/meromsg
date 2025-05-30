@@ -1,6 +1,6 @@
 export class User {
     static TableName = "User";
-    static Columns = ["id", "tenantId", "firstName", "lastName", "email", "phoneNumber", "dateOfBirth", "qualification", "experience", "dateOfJoining", "specilization", "emergencyContact", "currentAddress", "permanentAddress", "invitationStatus", "accountStatus", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static Columns = ["id", "tenantId", "firstName", "lastName", "email", "phoneNumber", "dateOfBirth", "dateOfJoining", "emergencyContact", "currentAddress", "permanentAddress", "designationId", "departmentId", "locationId", "educationDetails", "experienceDetails", "invitationStatus", "accountStatus", "createdBy", "createdOn", "updatedBy", "updatedOn"];
     static PrimaryKey = "id";
 }
 

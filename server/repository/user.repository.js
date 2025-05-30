@@ -20,6 +20,8 @@ export default class UserRepository {
 
     async getUserAsync(id) {
         let user = await this.userTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } });
+        user.educationDetails = JSON.parse(user.educationDetails);
+        user.experienceDetails = JSON.parse(user.experienceDetails);
         if (user) {
             const userRoleMapping = await this.userRoleMappingTable.singleOrDefault({ "userId": { [Database.Operators.EQUALS]: id } });
             if (userRoleMapping)
@@ -34,6 +36,8 @@ export default class UserRepository {
     }
 
     async saveUserAsync(user) {
+        user.educationDetails = JSON.stringify(user.educationDetails);
+        user.experienceDetails = JSON.stringify(user.experienceDetails);
         const userId = await this.userTable.insertAsync(user);
         await this.saveUserRoleMappingsAsync(userId, user.userRoleId);
 
@@ -61,6 +65,8 @@ export default class UserRepository {
             await this.emailSenderService.sendEmailAsync(user.email, "Invitation", Templates.INVITATION, replacableTokens)
         }
 
+        user.educationDetails = JSON.stringify(user.educationDetails);
+        user.experienceDetails = JSON.stringify(user.experienceDetails);
         return await this.userTable.updateAsync(id, user);
     }
 
