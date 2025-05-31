@@ -1,4 +1,4 @@
-import { StudentService } from '@/services';
+import { FileUploadService, StudentService } from '@/services';
 import { AddOrUpdateStudentModal, StudentFeePaymentModal } from '@/shared/modals';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 export default function StudentDetails() {
 
     const modalRef = useRef();
-    const [currentStudent, setCurrentStudent] = useState(null);
+    const [currentStudent, setCurrentStudent] = useState();
     const router = useRouter();
     const { studentid } = router.query; // Get studentid from URL
     const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -61,7 +61,7 @@ export default function StudentDetails() {
                 <div className="mx-auto max-w-screen-xl px-4 lg:px-4">
                     <div className="bg-white dark:bg-gray-800 relative shadow-lg sm:rounded-lg overflow-hidden">
                         <div className="lg:grid lg:grid-cols-2 lg:gap-8 xl:gap-16 py-8">
-                            {currentStudent && <StudentProfile currentStudent={currentStudent} showModal={showModal} />}
+                            {currentStudent && <StudentProfile currentStudent={currentStudent} showModal={showModal} setCurrentStudent={setCurrentStudent} />}
                             {!currentStudent && <StudentProfileShimmer />}
                         </div>
                     </div>
@@ -73,14 +73,60 @@ export default function StudentDetails() {
     )
 }
 
-function StudentProfile({ currentStudent, showModal }) {
+function StudentProfile({ currentStudent, showModal, setCurrentStudent }) {
+
+    const handleUpload = async (e) => {
+        e.preventDefault();
+        if (!e.target.files[0]) return;
+
+        const formData = new FormData();
+        formData.append('file', e.target.files[0]);
+
+        FileUploadService.uploadFile(`action=profileimage&id=${currentStudent.id}&type=student`, formData).then(data => {
+            setCurrentStudent((prev) => ({ ...prev, imageUrl: data.imageUrl }))
+        }).catch(error => {
+            console.log(error);
+        })
+    };
+
     return (<>
         <div className="shrink-0 max-w-md lg:max-w-lg mx-auto">
             <div className="text-center text-gray-500 dark:text-gray-400">
-                <svg className="mx-auto w-36 h-36 text-gray-400 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
-                    <path fillRule="evenodd" d="M12 20a7.966 7.966 0 0 1-5.002-1.756l.002.001v-.683c0-1.794 1.492-3.25 3.333-3.25h3.334c1.84 0 3.333 1.456 3.333 3.25v.683A7.966 7.966 0 0 1 12 20ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10c0 5.5-4.44 9.963-9.932 10h-.138C6.438 21.962 2 17.5 2 12Zm10-5c-1.84 0-3.333 1.455-3.333 3.25S10.159 13.5 12 13.5c1.84 0 3.333-1.455 3.333-3.25S13.841 7 12 7Z" clipRule="evenodd" />
-                </svg>
+                {/*<svg className="mx-auto w-36 h-36 text-gray-400 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">*/}
+                {/*    <path fillRule="evenodd" d="M12 20a7.966 7.966 0 0 1-5.002-1.756l.002.001v-.683c0-1.794 1.492-3.25 3.333-3.25h3.334c1.84 0 3.333 1.456 3.333 3.25v.683A7.966 7.966 0 0 1 12 20ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10c0 5.5-4.44 9.963-9.932 10h-.138C6.438 21.962 2 17.5 2 12Zm10-5c-1.84 0-3.333 1.455-3.333 3.25S10.159 13.5 12 13.5c1.84 0 3.333-1.455 3.333-3.25S13.841 7 12 7Z" clipRule="evenodd" />*/}
+                {/*</svg>*/}
                 {/* <img className="mx-auto mb-4 w-36 h-36 rounded-full" src="https://flowbite.s3.amazonaws.com/blocks/marketing-ui/avatars/bonnie-green.png" alt="Bonnie Avatar" /> */}
+                {!currentStudent.imageUrl &&
+                    <label htmlFor="dropzone-file">
+                        <div className="mx-auto w-36 h-36 text-gray-400 dark:text-white group relative flex items-center justify-center">
+                            {/*<!-- Default SVG (Visible by default) -->*/}
+                            <svg className="absolute inset-0 w-36 h-36 text-gray-400 dark:text-white transition-opacity duration-300 group-hover:opacity-0"
+                                xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
+                                <path fillRule="evenodd"
+                                    d="M12 20a7.966 7.966 0 0 1-5.002-1.756l.002.001v-.683c0-1.794 1.492-3.25 3.333-3.25h3.334c1.84 0 3.333 1.456 3.333 3.25v.683A7.966 7.966 0 0 1 12 20ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10c0 5.5-4.44 9.963-9.932 10h-.138C6.438 21.962 2 17.5 2 12Zm10-5c-1.84 0-3.333 1.455-3.333 3.25S10.159 13.5 12 13.5c1.84 0 3.333-1.455 3.333-3.25S13.841 7 12 7Z"
+                                    clipRule="evenodd" />
+                            </svg>
+
+                            {/*<!-- Hover SVG (Visible only on hover) -->*/}
+                            <svg
+                                className="w-11 h-11 text-gray-500 dark:text-gray-400 absolute transition-opacity duration-300 opacity-0 group-hover:opacity-100 cursor-pointer"
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 20 16">
+                                <path
+                                    stroke="currentColor"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth="2"
+                                    d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2" />
+                            </svg>
+                        </div>
+                        <input id="dropzone-file" type="file" className="hidden" onChange={handleUpload} />
+                    </label>
+                }
+                {currentStudent.imageUrl &&
+                    <img className="mx-auto mb-4 w-36 h-36 rounded-full" src={currentStudent.imageUrl} alt={currentStudent.firstName} />
+                }
                 <h3 className="mb-1 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
                     <span>{currentStudent.firstName} {currentStudent.lastName}</span>
                 </h3>

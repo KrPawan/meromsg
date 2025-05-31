@@ -27,7 +27,7 @@ class StudentService extends BaseService {
     }
 
     async importCandidates(classId, sectionId, formData) {
-        return await this.sendFileAsync(`/api/file-upload?classId=${classId}&sectionId=${sectionId}`, formData);
+        return await this.sendFileAsync(`/api/file-upload?classId=${classId}&sectionId=${sectionId}&action=studentimport`, formData);
     }
 
     async getParentDetailsByEmail(email) {

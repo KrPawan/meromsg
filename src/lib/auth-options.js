@@ -49,6 +49,7 @@ export const authOptions = {
                     name: user.firstName + ' ' + user.lastName,
                     email: oAuthUser.email,
                     phone: oAuthUser.phoneNumber,
+                    imageUrl: user.imageUrl,
                     tenantId: oAuthUser.tenantId,
                     orgId: user.orgId,
                     orgFullName: user.orgFullName,
@@ -93,6 +94,7 @@ export const authOptions = {
                 session.user.email = token.email;
                 session.user.phone = token.phone;
                 session.user.userType = token.userType;
+                session.user.imageUrl = token.imageUrl;
                 session.org = {
                     id: token.orgId,
                     fullName: token.orgFullName,
@@ -120,6 +122,7 @@ export const authOptions = {
                 token.name = user.name;
                 token.email = user.email;
                 token.phone = user.phone;
+                token.imageUrl = user.imageUrl;
                 token.tenantId = user.tenantId;
                 token.orgId = user.orgId;
                 token.orgFullName = user.orgFullName;

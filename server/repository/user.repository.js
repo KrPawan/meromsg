@@ -74,6 +74,14 @@ export default class UserRepository {
         return await this.userTable.deleteAsync(id);
     }
 
+    async updateProfilePictureAsync(userId, imageUrl) {
+        const updatedUser = {
+            imageUrl: imageUrl
+        }
+
+        this.userTable.updateAsync(userId, updatedUser);
+    }
+
     async getAllUserRolesAsync() {
         const userRoles = await this.userRoleTable.fetchAsync();
         userRoles.forEach(userRole => {

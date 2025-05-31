@@ -53,8 +53,8 @@ export default class StudentRepository {
         return await this.classStudentView.fetchAsync(filters);
     }
 
-    async getAllStudentExportableDataAsync() {
-        return await this.classStudentView.fetchAsync({}, ["firstName", "lastName", "classId", "sectionId", "dateOfBirth", "emergencyContact", "currentAddress", "permanentAddress"]);
+    async getAllStudentExportableDataAsync(classId) {
+        return await this.classStudentView.fetchAsync({ "classId": { [Database.Operators.EQUALS]: classId } }, ["firstName", "lastName", "classId", "sectionId", "dateOfBirth", "emergencyContact", "currentAddress", "permanentAddress"]);
     }
 
     async saveStudentAsync(student) {
@@ -103,6 +103,14 @@ export default class StudentRepository {
 
     async deleteStudentAsync(id) {
         return await this.studentTable.deleteAsync(id);
+    }
+
+    async updateProfilePictureAsync(studentId, imageUrl) {
+        const updatedUser = {
+            imageUrl: imageUrl
+        }
+
+        this.studentTable.updateAsync(studentId, updatedUser);
     }
 
     async saveStudentClassMapping(students, classId, sectionId) {

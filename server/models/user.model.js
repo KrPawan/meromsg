@@ -1,6 +1,6 @@
 export class User {
     static TableName = "User";
-    static Columns = ["id", "tenantId", "firstName", "lastName", "email", "phoneNumber", "dateOfBirth", "dateOfJoining", "emergencyContact", "currentAddress", "permanentAddress", "designationId", "departmentId", "locationId", "educationDetails", "experienceDetails", "invitationStatus", "accountStatus", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static Columns = ["id", "tenantId", "firstName", "lastName", "email", "phoneNumber", "dateOfBirth", "dateOfJoining", "emergencyContact", "currentAddress", "permanentAddress", "designationId", "departmentId", "locationId", "educationDetails", "experienceDetails", "invitationStatus", "accountStatus", "imageUrl", "createdBy", "createdOn", "updatedBy", "updatedOn"];
     static PrimaryKey = "id";
 }
 
@@ -18,7 +18,7 @@ export class UserRoleMapping {
 
 export class UserBasicDetailsView {
     static TableName = "UserBasicDetailsView";
-    static Columns = ["userId", "tenantId", "firstName", "lastName", "permissions", "orgId", "orgFullName", "orgShortName", "orgFullAddress", "noOfPeriods", "weekends"];
+    static Columns = ["userId", "tenantId", "firstName", "lastName", "imageUrl", "permissions", "orgId", "orgFullName", "orgShortName", "orgFullAddress", "noOfPeriods", "weekends"];
     static PrimaryKey = "userId";
 }
 
