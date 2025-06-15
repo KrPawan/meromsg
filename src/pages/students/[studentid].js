@@ -125,7 +125,7 @@ function StudentProfile({ currentStudent, showModal, setCurrentStudent }) {
                     </label>
                 }
                 {currentStudent.imageUrl &&
-                    <img className="mx-auto mb-4 w-36 h-36 rounded-full" src={currentStudent.imageUrl} alt={currentStudent.firstName} />
+                    <img className="mx-auto object-contain mb-4 w-36 h-36 rounded-full" src={currentStudent.imageUrl} alt={currentStudent.firstName} />
                 }
                 <h3 className="mb-1 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
                     <span>{currentStudent.firstName} {currentStudent.lastName}</span>

@@ -139,7 +139,7 @@ function DesignationCardItem({ designation, setSelectedDesignation, openModal })
                     </span>
                 </div>
             </div>
-            <p className="text-xs mb-2">{designation.description}</p>
+            <p className="text-xs">{designation.description}</p>
         </div>
     )
 }

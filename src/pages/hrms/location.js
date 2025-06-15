@@ -140,6 +140,28 @@ function LocationCardItem({ location, setSelectedLocation, openModal }) {
                 </div>
             </div>
             <p className="text-xs mb-2">{location.description}</p>
+            <div className="grid gap-4 sm:grid-cols-3 text-sm">
+                <div>
+                    <p>Street address</p>
+                    <p>{location.city || 'NA'}</p>
+                </div>
+                <div>
+                    <p>City</p>
+                    <p>{location.city || 'NA'}</p>
+                </div>
+                <div>
+                    <p>State</p>
+                    <p>{location.state || 'NA'}</p>
+                </div>
+                <div>
+                    <p>Postal code</p>
+                    <p>{location.postalCode || 'NA'}</p>
+                </div>
+                <div>
+                    <p>Country</p>
+                    <p>{location.country || 'NA'}</p>
+                </div>
+            </div>
         </div>
     )
 }

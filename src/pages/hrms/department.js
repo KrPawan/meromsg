@@ -139,7 +139,7 @@ function DepartmentCardItem({ department, setSelectedDepartment, openModal }) {
                     </span>
                 </div>
             </div>
-            <p className="text-xs mb-2">{department.description}</p>
+            <p className="text-xs">{department.description}</p>
         </div>
     )
 }
