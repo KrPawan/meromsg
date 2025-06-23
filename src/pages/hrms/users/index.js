@@ -125,7 +125,7 @@ function UserProfile({ userDetails }) {
                 </svg>
             }
             {userDetails.imageUrl &&
-                <img className="mx-auto mb-4 w-32 h-32 rounded-full" src={userDetails.imageUrl} alt={userDetails.firstName} />
+                <img className="mx-auto object-contain mb-4 w-32 h-32 rounded-full" src={userDetails.imageUrl} alt={userDetails.firstName} />
             }
 
             <h3 className="mb-1 text-2xl font-bold tracking-tight text-gray-900 dark:text-white cursor-pointer">
