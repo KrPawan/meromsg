@@ -4,7 +4,7 @@ import { useLoader, useToaster } from "../contexts";
 import { Constants } from "../models";
 import { DatePickerComponent } from "../components";
 
-export default function AddOrUpdateStudentModal({ closeModal, classId, selectedStudent, fetchData }) {
+export default function AddOrUpdateStudentModal({ closeModal, classId, selectedStudent, fetchData, isModalOpen }) {
 
     const modalRef = useRef();
 
@@ -20,13 +20,19 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
     const [selectedParent, setSelectedParent] = useState({});
 
     useEffect(() => {
-        if (selectedStudent) {
-            setStudent(selectedStudent);
-            if (student.parentId && student.parent) {
-                setShowParentDetails(true)
+        if (isModalOpen) {
+            setIsFormSubmitted(false);
+            if (selectedStudent) {
+                setStudent(selectedStudent);
+                if (student.parentId && student.parent) {
+                    setShowParentDetails(true)
+                }
+            } else {
+                setStudent({ firstName: "", lastName: "", classId: classId ?? "", sectionId: "", dateOfBirth: "", emergencyContact: "", currentAddress: "", permanentAddress: "" })
+                setShowParentDetails(false)
             }
         }
-    }, [classId, selectedStudent]);
+    }, [classId, selectedStudent, isModalOpen]);
 
     const fetchAllClasses = async () => {
         ClassService.getAllClasses().then(classData => {
@@ -134,7 +140,9 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
             showToaster("success", selectedStudent ? "Student updated successfully" : "Student added successfully");
             hideLoader();
             closeModal();
-            fetchData();
+            if (fetchData) {
+                fetchData();
+            }
         }).catch(err => {
             console.log(err)
             hideLoader();

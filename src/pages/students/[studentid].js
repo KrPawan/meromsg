@@ -67,7 +67,7 @@ export default function StudentDetails() {
                     </div>
                 </div>
             </section>
-            {currentStudent && <AddOrUpdateStudentModal closeModal={closeModal} selectedStudent={currentStudent} />}
+            {currentStudent && <AddOrUpdateStudentModal closeModal={closeModal} selectedStudent={currentStudent} isModalOpen={isPopupOpen} />}
             {currentStudent && <StudentFeePaymentModal classId={currentStudent.classId} studentId={studentid} closeModal={closeModal} isOpen={isPopupOpen} />}
         </div>
     )

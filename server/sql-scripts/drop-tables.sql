@@ -28,6 +28,5 @@ DROP TABLE FiscalYearDetail;
 DROP TABLE Guardian;
 Drop View guardianbasicdetailsview;
 DROP TABLE Location;
-DROP TABLE SalaryComponent;
 DROP TABLE RollNumberConfiguration;
 DROP TABLE ReceiptNumberConfiguration;

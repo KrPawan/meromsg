@@ -204,7 +204,7 @@ export default function StudentsComponent() {
                     </div>
                 </div>
             </section>
-            {selectedClassId && <AddOrUpdateStudentModal closeModal={closeModal} classId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} />}
+            {selectedClassId && <AddOrUpdateStudentModal closeModal={closeModal} classId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} isModalOpen={isModalOpen} />}
             {selectedClassId && <StudentImportModal headerTitle="Import Students" closeModal={closeModal} selectedClassId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} allClasses={allClasses} isModalOpen={isModalOpen} />}
         </>
     )

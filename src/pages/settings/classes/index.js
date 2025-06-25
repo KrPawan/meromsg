@@ -121,7 +121,7 @@ export default function ClassesComponent() {
             </section>
             {filteredClasses && <AddOrUpdateClassModal selectedClass={selectedClass} closeModal={closeModal} fetchData={fetchAllClasses} isModalOpen={isModalOpen} />}
             {filteredClasses && filteredClasses.length > 0 && <DeleteConfirmationModal onYesSelected={deleteClass} onNoSelected={closeModal} closeModal={closeModal} />}
-            {filteredClasses && filteredClasses.length > 0 && <AddOrUpdateStudentModal closeModal={closeModal} />}
+            {filteredClasses && filteredClasses.length > 0 && <AddOrUpdateStudentModal closeModal={closeModal} isModalOpen={isModalOpen} />}
         </>
     )
 }

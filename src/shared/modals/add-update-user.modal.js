@@ -109,7 +109,6 @@ export default function AddOrUpdateUserModal({ closeModal, selectedUser, fetchDa
     }
 
     const saveOrUpdateUser = () => {
-        console.log(userDetails)
         if (!isUserValid()) return;
 
         (selectedUser ?
