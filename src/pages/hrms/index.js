@@ -48,6 +48,16 @@ export default function HRMSComponent({ children }) {
                             <span className="text-sm font-medium text-gray-900 dark:text-white">Department</span>
                         </div>
                     </Link>
+                    <Link href="/hrms/payroll" className="flex items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700 shadow-lg h-32">
+                        <div>
+                            <div className="flex items-center justify-center">
+                                <svg className="w-11 h-11 text-gray-500 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                    <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 17.345a4.76 4.76 0 0 0 2.558 1.618c2.274.589 4.512-.446 4.999-2.31.487-1.866-1.273-3.9-3.546-4.49-2.273-.59-4.034-2.623-3.547-4.488.486-1.865 2.724-2.899 4.998-2.31.982.236 1.87.793 2.538 1.592m-3.879 12.171V21m0-18v2.2" />
+                                </svg>
+                            </div>
+                            <span className="text-sm font-medium text-gray-900 dark:text-white">Payroll</span>
+                        </div>
+                    </Link>
                     {/*<Link href="/settings/fee-component" className="flex items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700 shadow-lg h-32">*/}
                     {/*    <div>*/}
                     {/*        <div className="flex items-center justify-center">*/}

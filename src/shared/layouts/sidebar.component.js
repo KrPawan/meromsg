@@ -118,9 +118,9 @@ export default function SidebarComponent({ user }) {
                                     </svg>
                                     <span className="ml-3">Time table</span>
                                 </Link>
-                            </li>
-                            <li>
-                                <Link href="/hrms" className="flex items-center p-2 w-full text-base font-medium text-gray-900 rounded-lg transition duration-75 group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700" aria-controls="dropdown-hrms" data-collapse-toggle="dropdown-hrms">
+                        </li>
+                        <li>
+                            <Link href="/hrms" className="flex items-center p-2 text-base font-medium text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group">
                                     <svg
                                         className="flex-shrink-0 w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white"
                                         aria-hidden="true"
@@ -135,60 +135,79 @@ export default function SidebarComponent({ user }) {
                                             strokeWidth="2"
                                             d="M8.737 8.737a21.49 21.49 0 0 1 3.308-2.724m0 0c3.063-2.026 5.99-2.641 7.331-1.3 1.827 1.828.026 6.591-4.023 10.64-4.049 4.049-8.812 5.85-10.64 4.023-1.33-1.33-.736-4.218 1.249-7.253m6.083-6.11c-3.063-2.026-5.99-2.641-7.331-1.3-1.827 1.828-.026 6.591 4.023 10.64m3.308-9.34a21.497 21.497 0 0 1 3.308 2.724m2.775 3.386c1.985 3.035 2.579 5.923 1.248 7.253-1.336 1.337-4.245.732-7.295-1.275M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z" />
                                     </svg>
+                                <span className="ml-3">HRMS</span>
+                            </Link>
+                        </li>
+                            {/*<li>*/}
+                            {/*<Link href="/hrms" className="flex items-center p-2 w-full text-base font-medium text-gray-900 rounded-lg transition duration-75 group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700" aria-controls="dropdown-hrms" data-collapse-toggle="dropdown-hrms">*/}
+                            {/*    <svg*/}
+                            {/*        className="flex-shrink-0 w-6 h-6 text-gray-500 transition duration-75 group-hover:text-gray-900 dark:text-gray-400 dark:group-hover:text-white"*/}
+                            {/*        aria-hidden="true"*/}
+                            {/*        xmlns="http://www.w3.org/2000/svg"*/}
+                            {/*        width="24"*/}
+                            {/*        height="24"*/}
+                            {/*        fill="none"*/}
+                            {/*        viewBox="0 0 24 24">*/}
+                            {/*        <path*/}
+                            {/*            stroke="currentColor"*/}
+                            {/*            strokeLinecap="round"*/}
+                            {/*            strokeWidth="2"*/}
+                            {/*            d="M8.737 8.737a21.49 21.49 0 0 1 3.308-2.724m0 0c3.063-2.026 5.99-2.641 7.331-1.3 1.827 1.828.026 6.591-4.023 10.64-4.049 4.049-8.812 5.85-10.64 4.023-1.33-1.33-.736-4.218 1.249-7.253m6.083-6.11c-3.063-2.026-5.99-2.641-7.331-1.3-1.827 1.828-.026 6.591 4.023 10.64m3.308-9.34a21.497 21.497 0 0 1 3.308 2.724m2.775 3.386c1.985 3.035 2.579 5.923 1.248 7.253-1.336 1.337-4.245.732-7.295-1.275M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z" />*/}
+                            {/*    </svg>*/}
 
-                                    <span className="flex-1 ml-3 text-left whitespace-nowrap">HR</span>
-                                    <svg
-                                        aria-hidden="true"
-                                        className="w-6 h-6"
-                                        fill="currentColor"
-                                        viewBox="0 0 20 20"
-                                        xmlns="http://www.w3.org/2000/svg">
-                                        <path
-                                            fillRule="evenodd"
-                                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                            clipRule="evenodd">
-                                        </path>
-                                    </svg>
-                                </Link>
-                                <ul id="dropdown-hrms" className="hidden py-2 space-y-2">
-                                    <li>
-                                        <Link href="/users" className="flex items-center p-2 pl-11 w-full text-base font-medium text-gray-900 rounded-lg transition duration-75 group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700">
-                                            <svg
-                                                className="w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
-                                                aria-hidden="true"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                width="24"
-                                                height="24"
-                                                fill="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path d="M12.4472 2.10557c-.2815-.14076-.6129-.14076-.8944 0L5.90482 4.92956l.37762.11119c.01131.00333.02257.00687.03376.0106L12 6.94594l5.6808-1.89361.3927-.13363-5.6263-2.81313ZM5 10V6.74803l.70053.20628L7 7.38747V10c0 .5523-.44772 1-1 1s-1-.4477-1-1Zm3-1c0-.42413.06601-.83285.18832-1.21643l3.49538 1.16514c.2053.06842.4272.06842.6325 0l3.4955-1.16514C15.934 8.16715 16 8.57587 16 9c0 2.2091-1.7909 4-4 4-2.20914 0-4-1.7909-4-4Z" />
-                                                <path d="M14.2996 13.2767c.2332-.2289.5636-.3294.8847-.2692C17.379 13.4191 19 15.4884 19 17.6488v2.1525c0 1.2289-1.0315 2.1428-2.2 2.1428H7.2c-1.16849 0-2.2-.9139-2.2-2.1428v-2.1525c0-2.1409 1.59079-4.1893 3.75163-4.6288.32214-.0655.65589.0315.89274.2595l2.34883 2.2606 2.3064-2.2634Z" />
-                                            </svg>
-                                            <span className="ml-3">Staffs</span>
-                                        </Link>
-                                    </li>
-                                    <li>
-                                        <Link href="/users" className="flex items-center p-2 pl-11 w-full text-base font-medium text-gray-900 rounded-lg transition duration-75 group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700">
-                                            <svg
-                                                className="w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"
-                                                aria-hidden="true"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                width="24"
-                                                height="24"
-                                                fill="none"
-                                                viewBox="0 0 24 24">
-                                                <path
-                                                    stroke="currentColor"
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                    strokeWidth="2"
-                                                    d="M7 6H5m2 3H5m2 3H5m2 3H5m2 3H5m11-1a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2M7 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm8 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z" />
-                                            </svg>
-                                            <span className="ml-3">Attendance</span>
-                                        </Link>
-                                    </li>
-                                </ul>
-                            </li>
+                            {/*    <span className="flex-1 ml-3 text-left whitespace-nowrap">HR</span>*/}
+                            {/*    <svg*/}
+                            {/*        aria-hidden="true"*/}
+                            {/*        className="w-6 h-6"*/}
+                            {/*        fill="currentColor"*/}
+                            {/*        viewBox="0 0 20 20"*/}
+                            {/*        xmlns="http://www.w3.org/2000/svg">*/}
+                            {/*        <path*/}
+                            {/*            fillRule="evenodd"*/}
+                            {/*            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"*/}
+                            {/*            clipRule="evenodd">*/}
+                            {/*        </path>*/}
+                            {/*    </svg>*/}
+                            {/*</Link>*/}
+                            {/*<ul id="dropdown-hrms" className="hidden py-2 space-y-2">*/}
+                            {/*    <li>*/}
+                            {/*        <Link href="/users" className="flex items-center p-2 pl-11 w-full text-base font-medium text-gray-900 rounded-lg transition duration-75 group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700">*/}
+                            {/*            <svg*/}
+                            {/*                className="w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"*/}
+                            {/*                aria-hidden="true"*/}
+                            {/*                xmlns="http://www.w3.org/2000/svg"*/}
+                            {/*                width="24"*/}
+                            {/*                height="24"*/}
+                            {/*                fill="currentColor"*/}
+                            {/*                viewBox="0 0 24 24">*/}
+                            {/*                <path d="M12.4472 2.10557c-.2815-.14076-.6129-.14076-.8944 0L5.90482 4.92956l.37762.11119c.01131.00333.02257.00687.03376.0106L12 6.94594l5.6808-1.89361.3927-.13363-5.6263-2.81313ZM5 10V6.74803l.70053.20628L7 7.38747V10c0 .5523-.44772 1-1 1s-1-.4477-1-1Zm3-1c0-.42413.06601-.83285.18832-1.21643l3.49538 1.16514c.2053.06842.4272.06842.6325 0l3.4955-1.16514C15.934 8.16715 16 8.57587 16 9c0 2.2091-1.7909 4-4 4-2.20914 0-4-1.7909-4-4Z" />*/}
+                            {/*                <path d="M14.2996 13.2767c.2332-.2289.5636-.3294.8847-.2692C17.379 13.4191 19 15.4884 19 17.6488v2.1525c0 1.2289-1.0315 2.1428-2.2 2.1428H7.2c-1.16849 0-2.2-.9139-2.2-2.1428v-2.1525c0-2.1409 1.59079-4.1893 3.75163-4.6288.32214-.0655.65589.0315.89274.2595l2.34883 2.2606 2.3064-2.2634Z" />*/}
+                            {/*            </svg>*/}
+                            {/*            <span className="ml-3">Staffs</span>*/}
+                            {/*        </Link>*/}
+                            {/*    </li>*/}
+                            {/*    <li>*/}
+                            {/*        <Link href="/users" className="flex items-center p-2 pl-11 w-full text-base font-medium text-gray-900 rounded-lg transition duration-75 group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700">*/}
+                            {/*            <svg*/}
+                            {/*                className="w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white"*/}
+                            {/*                aria-hidden="true"*/}
+                            {/*                xmlns="http://www.w3.org/2000/svg"*/}
+                            {/*                width="24"*/}
+                            {/*                height="24"*/}
+                            {/*                fill="none"*/}
+                            {/*                viewBox="0 0 24 24">*/}
+                            {/*                <path*/}
+                            {/*                    stroke="currentColor"*/}
+                            {/*                    strokeLinecap="round"*/}
+                            {/*                    strokeLinejoin="round"*/}
+                            {/*                    strokeWidth="2"*/}
+                            {/*                    d="M7 6H5m2 3H5m2 3H5m2 3H5m2 3H5m11-1a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2M7 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm8 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z" />*/}
+                            {/*            </svg>*/}
+                            {/*            <span className="ml-3">Attendance</span>*/}
+                            {/*        </Link>*/}
+                            {/*    </li>*/}
+                            {/*</ul>*/}
+                            {/*</li>*/}
                             <li>
                                 <Link href="/settings" className="flex items-center p-2 w-full text-base font-medium text-gray-900 rounded-lg transition duration-75 group hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700" aria-controls="dropdown-settings" data-collapse-toggle="dropdown-settings">
                                     <svg

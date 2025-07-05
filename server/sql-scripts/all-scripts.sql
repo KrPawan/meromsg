@@ -415,8 +415,30 @@ CREATE TABLE AccountVerificationRequest (
     createdOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
+CREATE TABLE SalaryComponent (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    componentType VARCHAR(50) NOT NULL,
+    calculationType VARCHAR(50) NOT NULL,
+    value VARCHAR(200) NOT NULL,
+    createdBy INT NOT NULL DEFAULT(0),
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL DEFAULT(0),
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
 
-
+CREATE TABLE EmployeeSalary (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    userId INT NOT NULL,
+    basicSalary DECIMAL(10,2) NOT NULL DEFAULT(0),
+    salaryStructure JSON NULL,
+    createdBy INT NOT NULL DEFAULT(0),
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL DEFAULT(0),
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
 
 CREATE VIEW GuardianBasicDetailsView
 AS

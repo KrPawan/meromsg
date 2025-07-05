@@ -30,3 +30,5 @@ Drop View guardianbasicdetailsview;
 DROP TABLE Location;
 DROP TABLE RollNumberConfiguration;
 DROP TABLE ReceiptNumberConfiguration;
+DROP TABLE SalaryComponent;
+DROP TABLE EmployeeSalary;

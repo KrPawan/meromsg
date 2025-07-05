@@ -109,5 +109,16 @@ export default class Constants {
     static PaymentMethods = [
         { id: 'cash', name: 'Cash' },
         { id: 'online', name: 'Online' },
-    ]
+    ];
+
+    static SalaryComponentType = [
+        { id: 'allowance', name: 'Allowance' },
+        { id: 'deduction', name: 'Deduction' },
+        { id: 'bonus', name: 'Bonus' },
+    ];
+
+    static SalaryCalculationType = [
+        { id: 'fixed', name: 'Fixed' },
+        { id: 'percentage', name: 'Percentage' },
+    ];
 }

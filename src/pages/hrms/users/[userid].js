@@ -1,8 +1,9 @@
-import { FileUploadService, UserService } from '@/services';
+import { FileUploadService, UserService, PayrollService } from '@/services';
 import { useToaster } from '@/shared/contexts';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
 import { AddOrUpdateUserModal } from '@/shared/modals';
+import { Constants } from '@/shared/models';
 
 export default function UserDetails() {
 
@@ -66,7 +67,7 @@ export default function UserDetails() {
             <section className="bg-gray-50 dark:bg-gray-900 p-3 sm:p-5">
                 <div className="mx-auto max-w-screen-xl px-4 lg:px-4">
                     <div className="bg-white dark:bg-gray-800 relative shadow-lg sm:rounded-lg overflow-hidden">
-                        <div className="lg:grid lg:grid-cols-2 lg:gap-8 xl:gap-16 py-8">
+                        <div className="lg:grid lg:gap-8 xl:gap-16 py-8">
                             {currentUser && <UserProfile currentUser={currentUser} openModal={openModal} setCurrentUser={setCurrentUser} />}
                             {!currentUser && <UserProfileShimmer />}
                         </div>
@@ -93,6 +94,10 @@ function UserProfile({ currentUser, openModal, setCurrentUser }) {
             console.log(error);
         })
     };
+
+    useEffect(() => {
+        window.initFlowbite();
+    }, [])
 
     return (<>
         <div className="shrink-0 max-w-md lg:max-w-lg mx-auto">
@@ -154,40 +159,67 @@ function UserProfile({ currentUser, openModal, setCurrentUser }) {
             </div>
         </div>
 
-        <div className="mt-6 sm:mt-8 lg:mt-0 flex justify-center p-6">
-            <div>
-                <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Email: {currentUser.email}
-                </p>
-                <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Phone number: {currentUser.phoneNumber}
-                </p>
-                <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Date of birth: {currentUser.dateOfBirth}
-                </p>
-                <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Qualification: {currentUser.qualification}
-                </p>
-                <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Experience: {currentUser.experience}
-                </p>
-                <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Date of joining: {currentUser.dateOfJoining}
-                </p>
-                <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Specilization: {currentUser.specilization}
-                </p>
-                <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Emergency contact: {currentUser.emergencyContact}
-                </p>
-                <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Current address: {currentUser.currentAddress}
-                </p>
-                <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Permanent address: {currentUser.permanentAddress}
-                </p>
+        <div className="p-6">
+            <div className="mb-4 border-b border-gray-200 dark:border-gray-700">
+                <ul className="flex flex-wrap -mb-px text-sm font-medium text-center" id="default-tab" data-tabs-toggle="#default-tab-content" role="tablist">
+                    <li className="me-2" role="presentation">
+                        <button className="inline-block p-4 border-b-2 rounded-t-lg" id="profile-tab" data-tabs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">Profile</button>
+                    </li>
+                    <li className="me-2" role="presentation">
+                        <button className="inline-block p-4 border-b-2 rounded-t-lg hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300" id="payroll-tab" data-tabs-target="#payroll" type="button" role="tab" aria-controls="payroll" aria-selected="false">Payroll</button>
+                    </li>
+                    {/*<li role="presentation">*/}
+                    {/*    <button className="inline-block p-4 border-b-2 rounded-t-lg hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300" id="fee-structure-tab" data-tabs-target="#fee-structure" type="button" role="tab" aria-controls="fee-structure" aria-selected="false">Fee structure</button>*/}
+                    {/*</li>*/}
+                </ul>
+            </div>
+            <div id="default-tab-content">
+                <div className="hidden" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+                    <div className="bg-white shadow-lg w-full p-6 font-medium text-gray-500 border border-gray-200 rounded-xl dark:border-gray-700 dark:text-gray-400 dark:bg-gray-800">
+                        <p className="mb-6 text-gray-500 dark:text-gray-400">
+                            Email: {currentUser.email}
+                        </p>
+                        <p className="mb-6 text-gray-500 dark:text-gray-400">
+                            Phone number: {currentUser.phoneNumber}
+                        </p>
+                        <p className="mb-6 text-gray-500 dark:text-gray-400">
+                            Date of birth: {currentUser.dateOfBirth}
+                        </p>
+                        <p className="mb-6 text-gray-500 dark:text-gray-400">
+                            Qualification: {currentUser.qualification}
+                        </p>
+                        <p className="mb-6 text-gray-500 dark:text-gray-400">
+                            Experience: {currentUser.experience}
+                        </p>
+                        <p className="mb-6 text-gray-500 dark:text-gray-400">
+                            Date of joining: {currentUser.dateOfJoining}
+                        </p>
+                        <p className="mb-6 text-gray-500 dark:text-gray-400">
+                            Specilization: {currentUser.specilization}
+                        </p>
+                        <p className="mb-6 text-gray-500 dark:text-gray-400">
+                            Emergency contact: {currentUser.emergencyContact}
+                        </p>
+                        <p className="mb-6 text-gray-500 dark:text-gray-400">
+                            Current address: {currentUser.currentAddress}
+                        </p>
+                        <p className="mb-6 text-gray-500 dark:text-gray-400">
+                            Permanent address: {currentUser.permanentAddress}
+                        </p>
+                    </div>
+                </div>
+                <div className="hidden" id="payroll" role="tabpanel" aria-labelledby="payroll-tab">
+                    <EmployeePayroll userId={currentUser.id} />
+                </div>
+                {/*<div className="hidden" id="subjects" role="tabpanel" aria-labelledby="subjects-tab">*/}
+                {/*    <p>Subject</p>*/}
+                {/*</div>*/}
+                {/*<div className="hidden" id="fee-structure" role="tabpanel" aria-labelledby="fee-structure">*/}
+                {/*    <p>Fee structure</p>*/}
+                {/*</div>*/}
             </div>
         </div>
+
     </>)
 }
 
@@ -234,4 +266,643 @@ function UserProfileShimmer() {
             </div>
         </div>
     </>)
+}
+
+function EmployeePayroll({ userId }) {
+    const [salaryComponents, setSalaryComponents] = useState([]);
+    const [employeeSalary, setEmployeeSalary] = useState({
+        basicSalary: 0,
+        allowances: [],
+        deductions: [],
+        bonuses: [],
+        totalSalary: 0,
+        netSalary: 0
+    });
+    const [isLoading, setIsLoading] = useState(true);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+    const modalRef = useRef();
+    const { showToaster } = useToaster();
+
+    useEffect(() => {
+        fetchSalaryComponents();
+        fetchEmployeeSalary();
+    }, [userId]);
+
+    const fetchSalaryComponents = async () => {
+        try {
+            const components = await PayrollService.getAllSalaryComponentsAsync();
+            setSalaryComponents(components);
+            
+            // Initialize employee salary structure
+            const allowances = components.filter(c => c.componentType === 'allowance');
+            const deductions = components.filter(c => c.componentType === 'deduction');
+            const bonuses = components.filter(c => c.componentType === 'bonus');
+            
+            setEmployeeSalary(prev => ({
+                ...prev,
+                allowances: allowances.map(a => ({ ...a, amount: 0, isActive: false })),
+                deductions: deductions.map(d => ({ ...d, amount: 0, isActive: false })),
+                bonuses: bonuses.map(b => ({ 
+                    ...b, 
+                    amount: 0, 
+                    isActive: false,
+                    monthlyDistribution: []
+                }))
+            }));
+        } catch (error) {
+            console.error('Error fetching salary components:', error);
+            showToaster("error", "Failed to load salary components");
+        }
+    };
+
+    const fetchEmployeeSalary = async () => {
+        try {
+            const savedSalary = await PayrollService.getEmployeeSalaryAsync(userId);
+            if (savedSalary) {
+                const salaryStructure = savedSalary.salaryStructure || {};
+                setEmployeeSalary(prev => ({
+                    basicSalary: savedSalary.basicSalary || 0,
+                    allowances: prev.allowances.map(a => {
+                        const savedAllowance = salaryStructure.allowances?.find(sa => sa.id == a.id);
+                        return {
+                            ...a,
+                            amount: savedAllowance?.amount || 0,
+                            isActive: savedAllowance ? true : false
+                        };
+                    }),
+                    deductions: prev.deductions.map(d => {
+                        const savedDeduction = salaryStructure.deductions?.find(sd => sd.id == d.id);
+                        return {
+                            ...d,
+                            amount: savedDeduction?.amount || 0,
+                            isActive: savedDeduction ? true : false
+                        };
+                    }),
+                    bonuses: prev.bonuses.map(b => {
+                        const savedBonus = salaryStructure.bonuses?.find(sb => sb.id == b.id);
+                        return {
+                            ...b,
+                            amount: savedBonus?.amount || 0,
+                            isActive: savedBonus ? true : false,
+                            monthlyDistribution: savedBonus?.monthlyDistribution || []
+                        };
+                    }),
+                    totalSalary: salaryStructure.totalSalary || 0,
+                    netSalary: salaryStructure.netSalary || 0
+                }));
+            }
+            console.log(savedSalary)
+        } catch (error) {
+            console.error('Error fetching employee salary:', error);
+            // Don't show error toast as it might be a new employee
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleBasicSalaryChange = (value) => {
+        const basicSalary = parseFloat(value) || 0;
+        setEmployeeSalary(prev => ({
+            ...prev,
+            basicSalary,
+            totalSalary: calculateTotalSalary(basicSalary, prev.allowances, prev.deductions, prev.bonuses),
+            netSalary: calculateNetSalary(basicSalary, prev.allowances, prev.deductions, prev.bonuses)
+        }));
+    };
+
+    const handleComponentChange = (componentId, type, field, value) => {
+        setEmployeeSalary(prev => {
+            const components = type === 'allowance' ? prev.allowances : 
+                             type === 'deduction' ? prev.deductions : prev.bonuses;
+            const updatedComponents = components.map(c => 
+                c.id == componentId ? { ...c, [field]: field === 'isActive' ? value : parseFloat(value) || 0 } : c
+            );
+            
+            return {
+                ...prev,
+                [type === 'allowance' ? 'allowances' : type === 'deduction' ? 'deductions' : 'bonuses']: updatedComponents,
+                totalSalary: calculateTotalSalary(prev.basicSalary, 
+                    type === 'allowance' ? updatedComponents : prev.allowances, 
+                    type === 'deduction' ? updatedComponents : prev.deductions,
+                    type === 'bonus' ? updatedComponents : prev.bonuses),
+                netSalary: calculateNetSalary(prev.basicSalary, 
+                    type === 'allowance' ? updatedComponents : prev.allowances, 
+                    type === 'deduction' ? updatedComponents : prev.deductions,
+                    type === 'bonus' ? updatedComponents : prev.bonuses)
+            };
+        });
+    };
+
+    const handleBonusMonthAdd = (componentId, monthId, monthName) => {
+        setEmployeeSalary(prev => {
+            const updatedBonuses = prev.bonuses.map(b => 
+                b.id == componentId ? { 
+                    ...b, 
+                    monthlyDistribution: [...(b.monthlyDistribution || []), {
+                        monthId: monthId,
+                        monthName: monthName,
+                        amount: 0
+                    }]
+                } : b
+            );
+            
+            return {
+                ...prev,
+                bonuses: updatedBonuses,
+                totalSalary: calculateTotalSalary(prev.basicSalary, prev.allowances, prev.deductions, updatedBonuses),
+                netSalary: calculateNetSalary(prev.basicSalary, prev.allowances, prev.deductions, updatedBonuses)
+            };
+        });
+    };
+
+    const handleBonusMonthRemove = (componentId, monthIndex) => {
+        setEmployeeSalary(prev => {
+            const updatedBonuses = prev.bonuses.map(b => 
+                b.id == componentId ? { 
+                    ...b, 
+                    monthlyDistribution: b.monthlyDistribution.filter((_, index) => index !== monthIndex)
+                } : b
+            );
+            
+            return {
+                ...prev,
+                bonuses: updatedBonuses,
+                totalSalary: calculateTotalSalary(prev.basicSalary, prev.allowances, prev.deductions, updatedBonuses),
+                netSalary: calculateNetSalary(prev.basicSalary, prev.allowances, prev.deductions, updatedBonuses)
+            };
+        });
+    };
+
+    const handleBonusMonthAmountChange = (componentId, monthIndex, amount) => {
+        setEmployeeSalary(prev => {
+            const updatedBonuses = prev.bonuses.map(b => 
+                b.id == componentId ? { 
+                    ...b, 
+                    monthlyDistribution: b.monthlyDistribution.map((month, index) => 
+                        index == monthIndex ? { ...month, amount: amount } : month
+                    )
+                } : b
+            );
+            
+            return {
+                ...prev,
+                bonuses: updatedBonuses,
+                totalSalary: calculateTotalSalary(prev.basicSalary, prev.allowances, prev.deductions, updatedBonuses),
+                netSalary: calculateNetSalary(prev.basicSalary, prev.allowances, prev.deductions, updatedBonuses)
+            };
+        });
+    };
+
+    const handleBonusDistributeEqually = (componentId) => {
+        setEmployeeSalary(prev => {
+            const bonus = prev.bonuses.find(b => b.id == componentId);
+            if (!bonus || !bonus.monthlyDistribution || bonus.monthlyDistribution.length === 0) return prev;
+
+            const equalAmount = bonus.amount / bonus.monthlyDistribution.length;
+            const updatedBonuses = prev.bonuses.map(b => 
+                b.id == componentId ? { 
+                    ...b, 
+                    monthlyDistribution: b.monthlyDistribution.map(month => ({
+                        ...month,
+                        amount: equalAmount
+                    }))
+                } : b
+            );
+            
+            return {
+                ...prev,
+                bonuses: updatedBonuses,
+                totalSalary: calculateTotalSalary(prev.basicSalary, prev.allowances, prev.deductions, updatedBonuses),
+                netSalary: calculateNetSalary(prev.basicSalary, prev.allowances, prev.deductions, updatedBonuses)
+            };
+        });
+    };
+
+    const calculateTotalSalary = (basicSalary, allowances, deductions, bonuses) => {
+        const allowanceTotal = allowances
+            .filter(a => a.isActive)
+            .reduce((sum, a) => {
+                if (a.calculationType === 'percentage') {
+                    return sum + (+basicSalary * a.amount / 100);
+                }
+                return sum + a.amount;
+            }, 0);
+        
+        const bonusTotal = bonuses
+            .filter(b => b.isActive && b.monthlyDistribution && b.monthlyDistribution.length > 0)
+            .reduce((sum, b) => sum + b.monthlyDistribution.reduce((monthSum, month) => monthSum + month.amount, 0), 0);
+        
+        return +basicSalary + allowanceTotal + bonusTotal;
+    };
+
+    const calculateNetSalary = (basicSalary, allowances, deductions, bonuses) => {
+        const totalSalary = calculateTotalSalary(basicSalary, allowances, deductions, bonuses);
+        const deductionTotal = deductions
+            .filter(d => d.isActive)
+            .reduce((sum, d) => {
+                if (d.calculationType === 'percentage') {
+                    return sum + (totalSalary * d.amount / 100);
+                }
+                return sum + d.amount;
+            }, 0);
+        
+        return totalSalary - deductionTotal;
+    };
+
+    const openModal = (id) => {
+        const modalElement = document.querySelector(`#${id}`);
+        const modalOptions = {
+            onHide: () => {
+                modalRef.current = null;
+                setIsModalOpen(false);
+            },
+            onShow: () => {
+                setIsModalOpen(true);
+            },
+            onToggle: () => {
+                console.log('modal has been toggled');
+            }
+        }
+
+        if (!modalRef.current) {
+            modalRef.current = new Modal(modalElement, modalOptions);
+        }
+
+        modalRef.current.show();
+    };
+
+    const closeModal = () => {
+        if (modalRef.current) {
+            modalRef.current.hide();
+            modalRef.current = null;
+        }
+    };
+
+    const saveEmployeeSalary = async () => {
+        // Validate bonus distributions
+        const invalidBonuses = employeeSalary.bonuses.filter(b => 
+            b.isActive && b.monthlyDistribution && b.monthlyDistribution.length > 0
+        ).filter(b => {
+            const totalDistributed = b.monthlyDistribution.reduce((sum, month) => sum + month.amount, 0);
+            return Math.abs(totalDistributed - b.amount) > 0.01; // Allow for small floating point differences
+        });
+
+        if (invalidBonuses.length > 0) {
+            showToaster("error", "Bonus distribution amounts must equal the total bonus amount");
+            return;
+        }
+
+        setIsSaving(true);
+        try {
+            await PayrollService.saveEmployeeSalaryAsync(userId, employeeSalary);
+            showToaster("success", "Salary structure saved successfully");
+            closeModal();
+        } catch (error) {
+            console.error('Error saving employee salary:', error);
+            showToaster("error", "Failed to save salary structure");
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    if (isLoading) {
+        return (
+            <div className="bg-white shadow-lg w-full p-6 font-medium text-gray-500 border border-gray-200 rounded-xl dark:border-gray-700 dark:text-gray-400 dark:bg-gray-800 animate-pulse">
+                <div className="h-4 bg-gray-200 rounded dark:bg-gray-700 w-1/4 mb-4"></div>
+                <div className="h-4 bg-gray-200 rounded dark:bg-gray-700 w-1/2 mb-4"></div>
+                <div className="h-4 bg-gray-200 rounded dark:bg-gray-700 w-3/4"></div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="space-y-6">
+            {/* Salary Summary Card */}
+            <div className="bg-white shadow-lg w-full p-6 font-medium text-gray-500 border border-gray-200 rounded-xl dark:border-gray-700 dark:text-gray-400 dark:bg-gray-800">
+                <div className="flex justify-between items-center mb-4">
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Salary Summary</h3>
+                    <button
+                        onClick={() => openModal('saveSalaryModal')}
+                        disabled={isSaving}
+                        className="flex items-center justify-center text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        {isSaving ? (
+                            <>
+                                <svg className="animate-spin -ml-1 mr-3 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                Saving...
+                            </>
+                        ) : (
+                            <>
+                                <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                </svg>
+                                Save Salary Structure
+                            </>
+                        )}
+                    </button>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                        <div className="text-sm text-gray-500 dark:text-gray-400">Basic Salary</div>
+                        <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                            ₹{employeeSalary.basicSalary.toLocaleString()}
+                        </div>
+                    </div>
+                    <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                        <div className="text-sm text-gray-500 dark:text-gray-400">Total Salary</div>
+                        <div className="text-2xl font-bold text-green-600 dark:text-green-400">
+                            ₹{employeeSalary.totalSalary.toLocaleString()}
+                        </div>
+                    </div>
+                    <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                        <div className="text-sm text-gray-500 dark:text-gray-400">Net Salary</div>
+                        <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                            ₹{employeeSalary.netSalary.toLocaleString()}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Basic Salary Input */}
+            <div className="bg-white shadow-lg w-full p-6 font-medium text-gray-500 border border-gray-200 rounded-xl dark:border-gray-700 dark:text-gray-400 dark:bg-gray-800">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Basic Salary</h3>
+                <div className="max-w-xs">
+                    <label htmlFor="basicSalary" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Basic Salary Amount
+                    </label>
+                    <input
+                        type="text"
+                        id="basicSalary"
+                        value={employeeSalary.basicSalary}
+                        onChange={(e) => handleBasicSalaryChange(e.target.value)}
+                        className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                        placeholder="Enter basic salary"
+                    />
+                </div>
+            </div>
+
+            {/* Allowances Section */}
+            {employeeSalary.allowances.length > 0 && (
+                <div className="bg-white shadow-lg w-full p-6 font-medium text-gray-500 border border-gray-200 rounded-xl dark:border-gray-700 dark:text-gray-400 dark:bg-gray-800">
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Allowances</h3>
+                    <div className="space-y-4">
+                        {employeeSalary.allowances.map((allowance) => (
+                            <div key={allowance.id} className="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-600 rounded-lg">
+                                <div className="flex items-center space-x-4">
+                                    <input
+                                        type="checkbox"
+                                        id={`allowance-${allowance.id}`}
+                                        checked={allowance.isActive}
+                                        onChange={(e) => handleComponentChange(allowance.id, 'allowance', 'isActive', e.target.checked)}
+                                        className="w-4 h-4 text-primary-600 bg-gray-100 border-gray-300 rounded focus:ring-primary-500 dark:focus:ring-primary-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                    />
+                                    <label htmlFor={`allowance-${allowance.id}`} className="text-sm font-medium text-gray-900 dark:text-white">
+                                        {allowance.name}
+                                    </label>
+                                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                                        ({allowance.calculationType === 'percentage' ? 'Percentage' : 'Fixed Amount'})
+                                    </span>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <input
+                                        type="text"
+                                        value={allowance.amount}
+                                        onChange={(e) => handleComponentChange(allowance.id, 'allowance', 'amount', e.target.value)}
+                                        disabled={!allowance.isActive}
+                                        className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-24 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 disabled:opacity-50"
+                                        placeholder={allowance.calculationType === 'percentage' ? '%' : 'Amount'}
+                                    />
+                                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                                        {allowance.calculationType === 'percentage' ? '%' : '₹'}
+                                    </span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {/* Bonuses Section */}
+            {employeeSalary.bonuses.length > 0 && (
+                <div className="bg-white shadow-lg w-full p-6 font-medium text-gray-500 border border-gray-200 rounded-xl dark:border-gray-700 dark:text-gray-400 dark:bg-gray-800">
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Bonuses</h3>
+                    <div className="space-y-4">
+                        {employeeSalary.bonuses.map((bonus) => (
+                            <div key={bonus.id} className="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
+                                <div className="flex items-center justify-between mb-4">
+                                    <div className="flex items-center space-x-4">
+                                        <input
+                                            type="checkbox"
+                                            id={`bonus-${bonus.id}`}
+                                            checked={bonus.isActive}
+                                            onChange={(e) => handleComponentChange(bonus.id, 'bonus', 'isActive', e.target.checked)}
+                                            className="w-4 h-4 text-primary-600 bg-gray-100 border-gray-300 rounded focus:ring-primary-500 dark:focus:ring-primary-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                        />
+                                        <label htmlFor={`bonus-${bonus.id}`} className="text-sm font-medium text-gray-900 dark:text-white">
+                                            {bonus.name}
+                                        </label>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                        <input
+                                            type="text"
+                                            value={bonus.amount}
+                                            onChange={(e) => handleComponentChange(bonus.id, 'bonus', 'amount', e.target.value)}
+                                            disabled={!bonus.isActive}
+                                            className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-24 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 disabled:opacity-50"
+                                            placeholder="Amount"
+                                        />
+                                        <span className="text-sm text-gray-500 dark:text-gray-400">₹</span>
+                                    </div>
+                                </div>
+                                
+                                {bonus.isActive && (
+                                    <div className="ml-8 space-y-3">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                                Bonus Distribution
+                                            </label>
+                                            <div className="flex items-center space-x-4 mb-3">
+                                                <select
+                                                    value=""
+                                                    onChange={(e) => {
+                                                        if (e.target.value) {
+                                                            const monthId = parseInt(e.target.value);
+                                                            const month = Constants.MonthsOfYear.find(m => m.id == monthId);
+                                                            if (!bonus.monthlyDistribution?.find(m => m.monthId == monthId)) {
+                                                                handleBonusMonthAdd(bonus.id, monthId, month.name);
+                                                            }
+                                                            e.target.value = "";
+                                                        }
+                                                    }}
+                                                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-48 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                                >
+                                                    <option value="">Select month</option>
+                                                    {Constants.MonthsOfYear.filter(month => 
+                                                        !bonus.monthlyDistribution?.some(m => m.monthId == month.id)
+                                                    ).map((month) => (
+                                                        <option key={month.id} value={month.id}>
+                                                            {month.name}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleBonusDistributeEqually(bonus.id)}
+                                                    className="text-primary-600 hover:text-primary-800 dark:text-primary-400 dark:hover:text-primary-300 text-sm font-medium"
+                                                >
+                                                    Distribute Equally
+                                                </button>
+                                            </div>
+                                            
+                                            {bonus.monthlyDistribution && bonus.monthlyDistribution.length > 0 && (
+                                                <div className="space-y-2">
+                                                    {bonus.monthlyDistribution.map((monthDist, index) => (
+                                                        <div key={monthDist.monthId} className="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                                            <div className="flex-1">
+                                                                <div className="text-sm font-medium text-gray-900 dark:text-white">{monthDist.monthName}</div>
+                                                            </div>
+                                                            <div className="flex items-center space-x-2">
+                                                                <input
+                                                                    type="number"
+                                                                    value={monthDist.amount}
+                                                                    onChange={(e) => handleBonusMonthAmountChange(bonus.id, index, parseFloat(e.target.value) || 0)}
+                                                                    className="bg-white dark:bg-gray-600 border border-gray-300 dark:border-gray-500 text-gray-900 dark:text-white text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-24 p-2 dark:placeholder-gray-400"
+                                                                    placeholder="Amount"
+                                                                />
+                                                                <span className="text-sm text-gray-500 dark:text-gray-400">₹</span>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => handleBonusMonthRemove(bonus.id, index)}
+                                                                    className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+                                                                >
+                                                                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                                        <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                                                                    </svg>
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                            
+                                            {bonus.monthlyDistribution && bonus.monthlyDistribution.length > 0 && (
+                                                <div className="bg-blue-50 dark:bg-blue-900 p-3 rounded-lg">
+                                                    <div className="text-sm text-blue-600 dark:text-blue-400 mb-2">Summary</div>
+                                                    <div className="grid grid-cols-2 gap-4 text-sm">
+                                                        <div>
+                                                            <span className="text-gray-500 dark:text-gray-400">Total Bonus:</span>
+                                                            <span className="ml-2 font-semibold text-gray-900 dark:text-white">₹{bonus.amount.toLocaleString()}</span>
+                                                        </div>
+                                                        <div>
+                                                            <span className="text-gray-500 dark:text-gray-400">Distributed:</span>
+                                                            <span className="ml-2 font-semibold text-green-600 dark:text-green-400">
+                                                                ₹{bonus.monthlyDistribution.reduce((sum, m) => sum + m.amount, 0).toLocaleString()}
+                                                            </span>
+                                                        </div>
+                                                        <div>
+                                                            <span className="text-gray-500 dark:text-gray-400">Remaining:</span>
+                                                            <span className={`ml-2 font-semibold ${(bonus.amount - bonus.monthlyDistribution.reduce((sum, m) => sum + m.amount, 0)) === 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                                                                ₹{(bonus.amount - bonus.monthlyDistribution.reduce((sum, m) => sum + m.amount, 0)).toLocaleString()}
+                                                            </span>
+                                                        </div>
+                                                        <div>
+                                                            <span className="text-gray-500 dark:text-gray-400">Months:</span>
+                                                            <span className="ml-2 font-semibold text-blue-600 dark:text-blue-400">{bonus.monthlyDistribution.length}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {/* Deductions Section */}
+            {employeeSalary.deductions.length > 0 && (
+                <div className="bg-white shadow-lg w-full p-6 font-medium text-gray-500 border border-gray-200 rounded-xl dark:border-gray-700 dark:text-gray-400 dark:bg-gray-800">
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Deductions</h3>
+                    <div className="space-y-4">
+                        {employeeSalary.deductions.map((deduction) => (
+                            <div key={deduction.id} className="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-600 rounded-lg">
+                                <div className="flex items-center space-x-4">
+                                    <input
+                                        type="checkbox"
+                                        id={`deduction-${deduction.id}`}
+                                        checked={deduction.isActive}
+                                        onChange={(e) => handleComponentChange(deduction.id, 'deduction', 'isActive', e.target.checked)}
+                                        className="w-4 h-4 text-primary-600 bg-gray-100 border-gray-300 rounded focus:ring-primary-500 dark:focus:ring-primary-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                    />
+                                    <label htmlFor={`deduction-${deduction.id}`} className="text-sm font-medium text-gray-900 dark:text-white">
+                                        {deduction.name}
+                                    </label>
+                                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                                        ({deduction.calculationType === 'percentage' ? 'Percentage' : 'Fixed Amount'})
+                                    </span>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <input
+                                        type="text"
+                                        value={deduction.amount}
+                                        onChange={(e) => handleComponentChange(deduction.id, 'deduction', 'amount', e.target.value)}
+                                        disabled={!deduction.isActive}
+                                        className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-24 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 disabled:opacity-50"
+                                        placeholder={deduction.calculationType === 'percentage' ? '%' : 'Amount'}
+                                    />
+                                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                                        {deduction.calculationType === 'percentage' ? '%' : '₹'}
+                                    </span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {/* Save Salary Modal */}
+            <div id="saveSalaryModal" tabIndex="-1" aria-hidden="true" className="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
+                <div className="relative p-4 w-full max-w-md h-full md:h-auto">
+                    <div className="relative bg-white rounded-lg shadow dark:bg-gray-800">
+                        <div className="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                                Save Salary Structure
+                            </h3>
+                            <button type="button" className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white" onClick={closeModal}>
+                                <svg className="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                                    <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                                </svg>
+                                <span className="sr-only">Close modal</span>
+                            </button>
+                        </div>
+                        <div className="p-4 md:p-5">
+                            <p className="text-gray-500 dark:text-gray-400 mb-4">
+                                Are you sure you want to save this salary structure for the employee?
+                            </p>
+                            <div className="flex items-center justify-end space-x-2">
+                                <button type="button" className="text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-gray-200 rounded-lg border border-gray-200 text-sm font-medium px-5 py-2.5 hover:text-gray-900 focus:z-10 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-500 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-600" onClick={closeModal}>
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={isSaving}
+                                    className="text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    onClick={saveEmployeeSalary}
+                                >
+                                    {isSaving ? 'Saving...' : 'Save'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
 }
