@@ -1,6 +1,5 @@
-import { PayrollService, UserService } from '@/services';
+import { FileUploadService, PayrollService, UserService } from '@/services';
 import { useLoader, useToaster } from '@/shared/contexts';
-import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 
 export default function ProfilePage() {
@@ -61,6 +60,20 @@ export default function ProfilePage() {
         }
     };
 
+    const handleUpload = async (e) => {
+        e.preventDefault();
+        if (!e.target.files[0]) return;
+
+        const formData = new FormData();
+        formData.append('file', e.target.files[0]);
+
+        FileUploadService.uploadFile(`action=profileimage&id=${userDetails.id}&type=user`, formData).then(data => {
+            setUserDetails((prev) => ({ ...prev, imageUrl: data.imageUrl }))
+        }).catch(error => {
+            console.log(error);
+        })
+    };
+
     if (isLoading) {
         return (
             <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900 dark:to-purple-900 p-4">
@@ -91,21 +104,53 @@ export default function ProfilePage() {
                 <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-gray-200/50 dark:border-gray-700/50 mb-6">
                     <div className="text-center">
                         {/* Profile Image */}
-                        <div className="mb-6">
-                            {!userDetails?.imageUrl ? (
-                                <div className="w-32 h-32 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full mx-auto flex items-center justify-center">
-                                    <svg className="w-16 h-16 text-white" fill="currentColor" viewBox="0 0 24 24">
-                                        <path fillRule="evenodd" d="M12 20a7.966 7.966 0 0 1-5.002-1.756l.002.001v-.683c0-1.794 1.492-3.25 3.333-3.25h3.334c1.84 0 3.333 1.456 3.333 3.25v.683A7.966 7.966 0 0 1 12 20ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10c0 5.5-4.44 9.963-9.932 10h-.138C6.438 21.962 2 17.5 2 12Zm10-5c-1.84 0-3.333 1.455-3.333 3.25S10.159 13.5 12 13.5c1.84 0 3.333-1.455 3.333-3.25S13.841 7 12 7Z" clipRule="evenodd" />
+                        <label htmlFor="dropzone-file">
+                            <div className="mx-auto w-36 h-36 text-gray-400 dark:text-white group relative flex items-center justify-center">
+                                {/*<!-- Default SVG (Visible by default) -->*/}
+
+                                {!userDetails.imageUrl &&
+                                    <svg className="absolute inset-0 w-36 h-36 text-gray-400 dark:text-white transition-opacity duration-300 group-hover:opacity-0"
+                                        xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
+                                        <path fillRule="evenodd"
+                                            d="M12 20a7.966 7.966 0 0 1-5.002-1.756l.002.001v-.683c0-1.794 1.492-3.25 3.333-3.25h3.334c1.84 0 3.333 1.456 3.333 3.25v.683A7.966 7.966 0 0 1 12 20ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10c0 5.5-4.44 9.963-9.932 10h-.138C6.438 21.962 2 17.5 2 12Zm10-5c-1.84 0-3.333 1.455-3.333 3.25S10.159 13.5 12 13.5c1.84 0 3.333-1.455 3.333-3.25S13.841 7 12 7Z"
+                                            clipRule="evenodd" />
                                     </svg>
-                                </div>
-                            ) : (
-                                <img
-                                    src={userDetails.imageUrl}
-                                    alt={`${userDetails.firstName} ${userDetails.lastName}`}
-                                    className="w-32 h-32 rounded-full mx-auto object-cover border-4 border-white dark:border-gray-700 shadow-lg"
-                                />
-                            )}
-                        </div>
+                                }
+                                {userDetails.imageUrl &&
+                                    <img className="mx-auto object-contain mb-4 w-36 h-36 rounded-full transition-opacity duration-300 group-hover:opacity-0" src={userDetails.imageUrl} alt={userDetails.firstName} />
+                                }
+
+                                {/*<!-- Hover SVG (Visible only on hover) -->*/}
+                                <svg
+                                    className="w-11 h-11 text-gray-500 dark:text-gray-400 absolute transition-opacity duration-300 opacity-0 group-hover:opacity-100 cursor-pointer"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    fill="none"
+                                    viewBox="0 0 20 16">
+                                    <path
+                                        stroke="currentColor"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth="2"
+                                        d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2" />
+                                </svg>
+                            </div>
+                            <input id="dropzone-file" type="file" className="hidden" onChange={handleUpload} />
+                        </label>
+                        {/*<div className="mb-6">*/}
+                        {/*    {!userDetails?.imageUrl ? (*/}
+                        {/*        <div className="w-32 h-32 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full mx-auto flex items-center justify-center">*/}
+                        {/*            <svg className="w-16 h-16 text-white" fill="currentColor" viewBox="0 0 24 24">*/}
+                        {/*                <path fillRule="evenodd" d="M12 20a7.966 7.966 0 0 1-5.002-1.756l.002.001v-.683c0-1.794 1.492-3.25 3.333-3.25h3.334c1.84 0 3.333 1.456 3.333 3.25v.683A7.966 7.966 0 0 1 12 20ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10c0 5.5-4.44 9.963-9.932 10h-.138C6.438 21.962 2 17.5 2 12Zm10-5c-1.84 0-3.333 1.455-3.333 3.25S10.159 13.5 12 13.5c1.84 0 3.333-1.455 3.333-3.25S13.841 7 12 7Z" clipRule="evenodd" />*/}
+                        {/*            </svg>*/}
+                        {/*        </div>*/}
+                        {/*    ) : (*/}
+                        {/*        <img*/}
+                        {/*            src={userDetails.imageUrl}*/}
+                        {/*            alt={`${userDetails.firstName} ${userDetails.lastName}`}*/}
+                        {/*            className="w-32 h-32 rounded-full mx-auto object-cover border-4 border-white dark:border-gray-700 shadow-lg"*/}
+                        {/*        />*/}
+                        {/*    )}*/}
+                        {/*</div>*/}
 
                         {/* User Name and Email */}
                         <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
