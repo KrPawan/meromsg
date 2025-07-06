@@ -45,6 +45,10 @@ class PayrollService extends BaseService {
         return await this.getAsync(`${this.baseUrl}?type=employee-salary&userId=${userId}`);
     }
 
+    async getMySalaryAsync(userId) {
+        return await this.getAsync(`${this.baseUrl}?type=my-salary`);
+    }
+
     async saveEmployeeSalaryAsync(userId, salaryData) {
         return await this.postAsync(`${this.baseUrl}?type=employee-salary&userId=${userId}`, salaryData);
     }

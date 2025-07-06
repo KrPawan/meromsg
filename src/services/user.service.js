@@ -10,6 +10,10 @@ class UserService extends BaseService {
         return await this.getAsync(this.baseUrl + `?id=${id}`);
     }
 
+    async getMyProfileAsync(id) {
+        return await this.getAsync(this.baseUrl + `?type=my-profile`);
+    }
+
     async getAllUsersAsync() {
         return await this.getAsync(this.baseUrl);
     }

@@ -14,6 +14,8 @@ const handler = async (req, res, token) => {
                     return await payrollRepository.getClassSalaryStructuresAsync(classId);
                 else
                     return await payrollRepository.getAllSalaryStructuresAsync();
+            if (type == 'my-salary')
+                return await payrollRepository.getEmployeeSalaryAsync(token.id);
             if (type == 'employee-salary' && userId)
                 return await payrollRepository.getEmployeeSalaryAsync(userId);
             if (type == 'salary-sheets')

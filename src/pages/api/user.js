@@ -3,12 +3,14 @@ import { UserRepository } from "../../../server/repository";
 
 const handler = async (req, res, token) => {
     const userRepository = new UserRepository(token)
-    const { id } = req.query;
+    const { id, type } = req.query;
 
     switch (req.method) {
         case 'GET':
             if (id)
                 return await userRepository.getUserAsync(id);
+            else if (type == 'my-profile')
+                return await userRepository.getUserAsync(token.id);
             else
                 return await userRepository.getAllUsersAsync();
         case 'POST':
