@@ -307,6 +307,7 @@ function EmployeePayroll({ userId }) {
                     ...b, 
                     amount: 0, 
                     isActive: false,
+                    bonusType: 'onetime', // 'onetime' or 'partial'
                     monthlyDistribution: []
                 }))
             }));
@@ -345,6 +346,7 @@ function EmployeePayroll({ userId }) {
                             ...b,
                             amount: savedBonus?.amount || 0,
                             isActive: savedBonus ? true : false,
+                            bonusType: savedBonus?.bonusType || 'onetime',
                             monthlyDistribution: savedBonus?.monthlyDistribution || []
                         };
                     }),
@@ -375,8 +377,8 @@ function EmployeePayroll({ userId }) {
         setEmployeeSalary(prev => {
             const components = type === 'allowance' ? prev.allowances : 
                              type === 'deduction' ? prev.deductions : prev.bonuses;
-            const updatedComponents = components.map(c => 
-                c.id == componentId ? { ...c, [field]: field === 'isActive' ? value : parseFloat(value) || 0 } : c
+            const updatedComponents = components.map(c =>
+                c.id == componentId ? { ...c, [field]: (field === 'isActive' || field === 'bonusType') ? value : parseFloat(value) || 0 } : c
             );
             
             return {
@@ -396,14 +398,23 @@ function EmployeePayroll({ userId }) {
 
     const handleBonusMonthAdd = (componentId, monthId, monthName) => {
         setEmployeeSalary(prev => {
+            const bonus = prev.bonuses.find(b => b.id == componentId);
             const updatedBonuses = prev.bonuses.map(b => 
                 b.id == componentId ? { 
                     ...b, 
-                    monthlyDistribution: [...(b.monthlyDistribution || []), {
-                        monthId: monthId,
-                        monthName: monthName,
-                        amount: 0
-                    }]
+                    monthlyDistribution: b.bonusType === 'onetime' ? 
+                        // For one-time bonuses, replace the distribution with single month
+                        [{
+                            monthId: monthId,
+                            monthName: monthName,
+                            amount: b.amount // Use full bonus amount
+                        }] :
+                        // For partial bonuses, add to existing distribution
+                        [...(b.monthlyDistribution || []), {
+                            monthId: monthId,
+                            monthName: monthName,
+                            amount: 0
+                        }]
                 } : b
             );
             
@@ -491,7 +502,15 @@ function EmployeePayroll({ userId }) {
         
         const bonusTotal = bonuses
             .filter(b => b.isActive && b.monthlyDistribution && b.monthlyDistribution.length > 0)
-            .reduce((sum, b) => sum + b.monthlyDistribution.reduce((monthSum, month) => monthSum + month.amount, 0), 0);
+            .reduce((sum, b) => {
+                if (b.bonusType === 'onetime') {
+                    // For one-time bonuses, use the full amount
+                    return sum + b.amount;
+                } else {
+                    // For partial bonuses, sum the monthly distribution
+                    return sum + b.monthlyDistribution.reduce((monthSum, month) => monthSum + month.amount, 0);
+                }
+            }, 0);
         
         return +basicSalary + allowanceTotal + bonusTotal;
     };
@@ -544,12 +563,25 @@ function EmployeePayroll({ userId }) {
         const invalidBonuses = employeeSalary.bonuses.filter(b => 
             b.isActive && b.monthlyDistribution && b.monthlyDistribution.length > 0
         ).filter(b => {
-            const totalDistributed = b.monthlyDistribution.reduce((sum, month) => sum + month.amount, 0);
-            return Math.abs(totalDistributed - b.amount) > 0.01; // Allow for small floating point differences
+            if (b.bonusType === 'onetime') {
+                // For one-time bonuses, just check if a month is selected
+                return b.monthlyDistribution.length === 0;
+            } else {
+                // For partial bonuses, check if distributed amount equals total amount
+                const totalDistributed = b.monthlyDistribution.reduce((sum, month) => sum + month.amount, 0);
+                return Math.abs(totalDistributed - b.amount) > 0.01; // Allow for small floating point differences
+            }
         });
 
         if (invalidBonuses.length > 0) {
-            showToaster("error", "Bonus distribution amounts must equal the total bonus amount");
+            const oneTimeBonuses = invalidBonuses.filter(b => b.bonusType === 'onetime');
+            const partialBonuses = invalidBonuses.filter(b => b.bonusType === 'partial');
+            
+            if (oneTimeBonuses.length > 0) {
+                showToaster("error", "One-time bonuses must have a payment month selected");
+            } else if (partialBonuses.length > 0) {
+                showToaster("error", "Partial bonus distribution amounts must equal the total bonus amount");
+            }
             return;
         }
 
@@ -721,6 +753,87 @@ function EmployeePayroll({ userId }) {
                                 </div>
                                 
                                 {bonus.isActive && (
+                                    <div className="ml-8 mb-4">
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                            Bonus Type
+                                        </label>
+                                        <div className="flex items-center space-x-4">
+                                            <label className="flex items-center">
+                                                <input
+                                                    type="radio"
+                                                    name={`bonus-type-${bonus.id}`}
+                                                    value="onetime"
+                                                    checked={bonus.bonusType === 'onetime'}
+                                                    onChange={(e) => handleComponentChange(bonus.id, 'bonus', 'bonusType', e.target.value)}
+                                                    className="w-4 h-4 text-primary-600 bg-gray-100 border-gray-300 focus:ring-primary-500 dark:focus:ring-primary-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                                />
+                                                <span className="ml-2 text-sm text-gray-900 dark:text-white">One Time</span>
+                                            </label>
+                                            <label className="flex items-center">
+                                                <input
+                                                    type="radio"
+                                                    name={`bonus-type-${bonus.id}`}
+                                                    value="partial"
+                                                    checked={bonus.bonusType === 'partial'}
+                                                    onChange={(e) => handleComponentChange(bonus.id, 'bonus', 'bonusType', e.target.value)}
+                                                    className="w-4 h-4 text-primary-600 bg-gray-100 border-gray-300 focus:ring-primary-500 dark:focus:ring-primary-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                                />
+                                                <span className="ml-2 text-sm text-gray-900 dark:text-white">Partial Payment</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                )}
+                                
+                                {bonus.isActive && bonus.bonusType === 'onetime' && (
+                                    <div className="ml-8 space-y-3">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                                Payment Month
+                                            </label>
+                                            <div className="flex items-center space-x-4">
+                                                <select
+                                                    value={bonus.monthlyDistribution?.[0]?.monthId || ""}
+                                                    onChange={(e) => {
+                                                        if (e.target.value) {
+                                                            const monthId = parseInt(e.target.value);
+                                                            const month = Constants.MonthsOfYear.find(m => m.id == monthId);
+                                                            // Clear existing distribution and add new month
+                                                            handleBonusMonthAdd(bonus.id, monthId, month.name);
+                                                        }
+                                                    }}
+                                                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-48 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                                >
+                                                    <option value="">Select month</option>
+                                                    {Constants.MonthsOfYear.map((month) => (
+                                                        <option key={month.id} value={month.id}>
+                                                            {month.name}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </div>
+                                            
+                                            {bonus.monthlyDistribution && bonus.monthlyDistribution.length > 0 && (
+                                                <div className="bg-green-50 dark:bg-green-900 p-3 rounded-lg mt-2">
+                                                    <div className="text-sm text-green-600 dark:text-green-400 mb-2">One Time Payment</div>
+                                                    <div className="text-sm">
+                                                        <span className="text-gray-500 dark:text-gray-400">Month:</span>
+                                                        <span className="ml-2 font-semibold text-gray-900 dark:text-white">
+                                                            {bonus.monthlyDistribution[0]?.monthName}
+                                                        </span>
+                                                    </div>
+                                                    <div className="text-sm mt-1">
+                                                        <span className="text-gray-500 dark:text-gray-400">Amount:</span>
+                                                        <span className="ml-2 font-semibold text-green-600 dark:text-green-400">
+                                                            ₹{bonus.amount.toLocaleString()}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {bonus.isActive && bonus.bonusType === 'partial' && (
                                     <div className="ml-8 space-y-3">
                                         <div>
                                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -791,7 +904,7 @@ function EmployeePayroll({ userId }) {
                                             )}
                                             
                                             {bonus.monthlyDistribution && bonus.monthlyDistribution.length > 0 && (
-                                                <div className="bg-blue-50 dark:bg-blue-900 p-3 rounded-lg">
+                                                <div className="bg-blue-50 dark:bg-blue-900 p-3 rounded-lg mt-2">
                                                     <div className="text-sm text-blue-600 dark:text-blue-400 mb-2">Summary</div>
                                                     <div className="grid grid-cols-2 gap-4 text-sm">
                                                         <div>

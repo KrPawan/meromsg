@@ -1,5 +1,5 @@
 import Database from "../db-config/database";
-import { SalaryComponent, SalaryStructure, EmployeeSalary } from "../models";
+import { EmployeeSalary, SalaryComponent, SalarySheet, SalarySheetItem, SalaryStructure } from "../models";
 
 export default class PayrollRepository {
 
@@ -7,6 +7,8 @@ export default class PayrollRepository {
         this.salaryComponentTable = new Database(SalaryComponent, user);
         this.salaryStructureTable = new Database(SalaryStructure, user);
         this.employeeSalaryTable = new Database(EmployeeSalary, user);
+        this.salarySheetTable = new Database(SalarySheet, user);
+        this.salarySheetItemTable = new Database(SalarySheetItem, user);
     }
 
     async getAllSalaryComponentsAsync() {
@@ -52,12 +54,22 @@ export default class PayrollRepository {
         if (employeeSalary) {
             employeeSalary.salaryStructure = JSON.parse(employeeSalary.salaryStructure || '{}');
         }
+
         return employeeSalary;
+    }
+
+    async getEmployeeSalariesByIdsAsync(userIds) {
+        const employeeSalaries = await this.employeeSalaryTable.fetchAsync({ "userId": { [Database.Operators.IN]: userIds } });
+        for (let employeeSalary of employeeSalaries) {
+            employeeSalary.salaryStructure = JSON.parse(employeeSalary.salaryStructure || '{}');
+        }
+
+        return employeeSalaries;
     }
 
     async saveEmployeeSalaryAsync(userId, salaryData) {
         const existingSalary = await this.getEmployeeSalaryAsync(userId);
-        
+
         const salaryStructure = {
             basicSalary: salaryData.basicSalary,
             allowances: salaryData.allowances.filter(a => a.isActive),
@@ -84,5 +96,128 @@ export default class PayrollRepository {
         return await this.saveEmployeeSalaryAsync(userId, salaryData);
     }
 
+    // Salary Sheet Management
+    async getAllSalarySheetsAsync() {
+        return await this.salarySheetTable.fetchAsync();
+    }
 
+    async getSalarySheetAsync(id) {
+        const salarySheet = await this.salarySheetTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: id } });
+        if (salarySheet) {
+            salarySheet.items = await this.salarySheetItemTable.fetchAsync({ "salarySheetId": { [Database.Operators.EQUALS]: id } });
+        }
+
+        return salarySheet;
+    }
+
+    async getSalarySheetByMonthAsync(month, year) {
+        const salarySheet = await this.salarySheetTable.singleOrDefault({
+            "month": { [Database.Operators.EQUALS]: month },
+            "year": { [Database.Operators.EQUALS]: year }
+        });
+        if (salarySheet) {
+            salarySheet.items = await this.salarySheetItemTable.fetchAsync({ "salarySheetId": { [Database.Operators.EQUALS]: salarySheet.id } });
+        }
+
+        return salarySheet;
+    }
+
+    async createSalarySheetAsync(month, year, employees) {
+
+        const existingSalarySheet = await this.salarySheetTable.singleOrDefault({ "month": { [Database.Operators.EQUALS]: month }, "year": { [Database.Operators.EQUALS]: year } });
+        if (existingSalarySheet) {
+            throw new Error('Salary sheet if this month already exist');
+        }
+
+        let totalAmount = 0;
+        let salarySheetsItems = [];
+        let employeeSalaries = await this.getEmployeeSalariesByIdsAsync(employees.map(emp => emp.id));
+
+        for (const employee of employees) {
+            const employeeSalary = employeeSalaries.find(emp => emp.userId == employee.id);
+            if (employeeSalary) {
+                const salaryStructure = employeeSalary.salaryStructure || {};
+                const allowances = salaryStructure.allowances || [];
+                const deductions = salaryStructure.deductions || [];
+                const bonuses = salaryStructure.bonuses || [];
+
+                const totalAllowances = allowances.reduce((sum, item) => sum + (+item.amount || 0), 0);
+                const totalDeductions = deductions.reduce((sum, item) => sum + (+item.amount || 0), 0);
+                const totalBonuses = bonuses.reduce((sum, item) => sum + (+item.amount || 0), 0);
+
+                const totalSalary = (+employeeSalary.basicSalary || 0) + totalAllowances + totalBonuses;
+                const netSalary = totalSalary - totalDeductions;
+
+                salarySheetsItems.push({
+                    userId: employee.id,
+                    basicSalary: employeeSalary.basicSalary || 0,
+                    allowances: JSON.stringify(allowances),
+                    deductions: JSON.stringify(deductions),
+                    bonuses: JSON.stringify(bonuses),
+                    totalSalary: totalSalary,
+                    netSalary: netSalary,
+                    status: 'PENDING'
+                });
+
+                totalAmount += netSalary;
+            }
+        }
+
+        const salarySheetData = {
+            month: month,
+            year: year,
+            status: 'DRAFT',
+            totalAmount: totalAmount
+        };
+
+        const salarySheetId = await this.salarySheetTable.insertAsync(salarySheetData);
+        salarySheetsItems.forEach(salarySheetItem => {
+            salarySheetItem.salarySheetId = salarySheetId;
+        });
+
+        await this.salarySheetItemTable.insertBulkAsync(salarySheetsItems);
+        return salarySheetId;
+    }
+
+    async approveSalarySheetAsync(id, approvedBy) {
+        const salarySheet = await this.getSalarySheetAsync(id);
+        if (salarySheet && salarySheet.status === 'DRAFT') {
+            // Update salary sheet status
+            await this.salarySheetTable.updateAsync(id, {
+                status: 'APPROVED',
+                approvedBy: approvedBy,
+                approvedOn: this.salarySheetTable.currentDateTimeString()
+            });
+
+            // Update all items status
+            this.salarySheetItemTable.updateBulkAsync(salarySheet.items.map(item => { return { id: item.id, status: 'APPROVED' } }))
+
+            return true;
+        }
+
+        return false;
+    }
+
+    async processSalaryPaymentAsync(id) {
+        const salarySheet = await this.getSalarySheetAsync(id);
+        if (salarySheet && salarySheet.status === 'APPROVED') {
+            // Update salary sheet status
+            await this.salarySheetTable.updateAsync(id, {
+                status: 'PAID'
+            });
+
+            // Update all items status
+            this.salarySheetItemTable.updateBulkAsync(salarySheet.items.map(item => { return { id: item.id, status: 'PAID' } }))
+            return true;
+        }
+
+        return false;
+    }
+
+    async deleteSalarySheetAsync(id) {
+        // Delete all items first
+        await this.salarySheetItemTable.deleteAsync({ "salarySheetId": { [Database.Operators.EQUALS]: id } });
+        // Delete salary sheet
+        return await this.salarySheetTable.deleteAsync(id);
+    }
 }

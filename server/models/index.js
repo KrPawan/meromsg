@@ -12,7 +12,7 @@ export { BillNumberConfiguration, ReceiptNumberConfiguration, RollNumberConfigur
 export { OAuthUser } from "./oauth-user.model";
 export { Department, Designation, FiscalYearDetail, Location, Org } from "./org.model";
 export { Payment } from "./payment.model";
-export { SalaryComponent, SalaryStructure, EmployeeSalary } from "./payroll.model";
+export { SalaryComponent, SalaryStructure, EmployeeSalary, SalarySheet, SalarySheetItem } from "./payroll.model";
 export { ClassStudentView, Student, StudentClassMapping } from "./student.model";
 export { TimeTable } from "./time-table.model";
 export { AccountVerificationRequest, User, UserBasicDetailsView, UserRole, UserRoleMapping } from "./user.model";

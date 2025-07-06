@@ -440,6 +440,55 @@ CREATE TABLE EmployeeSalary (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
+-- Salary Sheet Tables
+-- Create SalarySheet table
+CREATE TABLE IF NOT EXISTS SalarySheet (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    month INT NOT NULL,
+    year INT NOT NULL,
+    status ENUM('DRAFT', 'APPROVED', 'PAID') DEFAULT 'DRAFT',
+    totalAmount DECIMAL(10,2) DEFAULT 0.00,
+    approvedBy INT,
+    approvedOn DATETIME,
+    generatedOn DATETIME DEFAULT CURRENT_TIMESTAMP,
+    createdBy INT NOT NULL,
+    createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updatedBy INT,
+    updatedOn DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_tenant_month_year (tenantId, month, year),
+    INDEX idx_status (status),
+    INDEX idx_created_by (createdBy)
+);
+
+-- Create SalarySheetItem table
+CREATE TABLE IF NOT EXISTS SalarySheetItem (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    salarySheetId INT NOT NULL,
+    userId INT NOT NULL,
+    basicSalary DECIMAL(10,2) DEFAULT 0.00,
+    allowances JSON,
+    deductions JSON,
+    bonuses JSON,
+    totalSalary DECIMAL(10,2) DEFAULT 0.00,
+    netSalary DECIMAL(10,2) DEFAULT 0.00,
+    status ENUM('PENDING', 'APPROVED', 'PAID') DEFAULT 'PENDING',
+    createdBy INT NOT NULL,
+    createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updatedBy INT,
+    updatedOn DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (salarySheetId) REFERENCES SalarySheet(id) ON DELETE CASCADE,
+    FOREIGN KEY (userId) REFERENCES User(id) ON DELETE CASCADE,
+    INDEX idx_salary_sheet_id (salarySheetId),
+    INDEX idx_user_id (userId),
+    INDEX idx_status (status)
+);
+
+-- Add indexes for better performance
+CREATE INDEX idx_salary_sheet_tenant ON SalarySheet(tenantId);
+CREATE INDEX idx_salary_sheet_item_tenant ON SalarySheetItem(tenantId); 
+
 CREATE VIEW GuardianBasicDetailsView
 AS
 (SELECT
