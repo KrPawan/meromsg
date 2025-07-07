@@ -89,6 +89,18 @@ class PayrollService extends BaseService {
     async deleteSalarySheet(id) {
         return await this.deleteAsync(`${this.baseUrl}?type=salary-sheet&id=${id}`);
     }
+
+    // Attendance-based Salary Calculation
+    async calculateSalaryWithAttendanceAsync(userId, month, year) {
+        return await this.getAsync(`${this.baseUrl}?type=salary-with-attendance&userId=${userId}&month=${month}&year=${year}`);
+    }
+
+    async createAttendanceBasedSalarySheet(month, year) {
+        return await this.postAsync(`${this.baseUrl}?type=attendance-salary-sheet`, {
+            month,
+            year
+        });
+    }
 }
 
 export default PayrollService = new PayrollService();

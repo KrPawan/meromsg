@@ -7,6 +7,7 @@ export { default as DashboardService } from "./dashboard.service";
 export { default as FeesService } from "./fees.service";
 export { default as FileUploadService } from "./file-upload.service";
 export { default as GuardianService } from "./guardian.service";
+export { default as HRMSService } from "./hrms.service";
 export { default as NumberConfigurationService } from "./number-configuration.service";
 export { default as OrgService } from "./org.service";
 export { default as PaymentService } from "./payment.service";

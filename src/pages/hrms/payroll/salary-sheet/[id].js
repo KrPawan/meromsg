@@ -132,6 +132,26 @@ export default function SalarySheetDetailPage() {
         }
     };
 
+    const getAttendanceData = (item) => {
+        try {
+            return JSON.parse(item.attendanceData || '{}');
+        } catch {
+            return {};
+        }
+    };
+
+    const getAttendanceBadge = (attendancePercentage) => {
+        if (attendancePercentage >= 90) {
+            return <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">Excellent</span>;
+        } else if (attendancePercentage >= 80) {
+            return <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300">Good</span>;
+        } else if (attendancePercentage >= 70) {
+            return <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300">Fair</span>;
+        } else {
+            return <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300">Poor</span>;
+        }
+    };
+
     if (!salarySheet) {
         return (
             <div className="flex items-center justify-center h-64">
@@ -202,8 +222,7 @@ export default function SalarySheetDetailPage() {
                                     className="text-white bg-green-600 hover:bg-green-700 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-green-600 dark:hover:bg-green-700 focus:outline-none dark:focus:ring-green-800"
                                 >
                                     <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
-                                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd" />
+                                        <path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                                     </svg>
                                     Process Payment
                                 </button>
@@ -223,13 +242,31 @@ export default function SalarySheetDetailPage() {
                         </div>
                     </div>
 
-                    {/* Summary Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                    {/* Salary Sheet Info */}
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
                         <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
                             <div className="flex items-center">
                                 <div className="p-2 bg-blue-100 rounded-lg">
                                     <svg className="w-6 h-6 text-blue-600" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
+                                        <path fillRule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                                    </svg>
+                                </div>
+                                <div className="ml-4">
+                                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                                        Total Amount
+                                    </p>
+                                    <p className="text-sm font-bold text-gray-900 dark:text-white">
+                                        {formatCurrency(salarySheet.totalAmount)}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+                            <div className="flex items-center">
+                                <div className="p-2 bg-green-100 rounded-lg">
+                                    <svg className="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                                     </svg>
                                 </div>
                                 <div className="ml-4">
@@ -239,43 +276,6 @@ export default function SalarySheetDetailPage() {
                                     <div className="mt-1">
                                         {getStatusBadge(salarySheet.status)}
                                     </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
-                            <div className="flex items-center">
-                                <div className="p-2 bg-green-100 rounded-lg">
-                                    <svg className="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z" />
-                                    </svg>
-                                </div>
-                                <div className="ml-4">
-                                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                                        Employees
-                                    </p>
-                                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                                        {salarySheet.items?.length || 0}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
-                            <div className="flex items-center">
-                                <div className="p-2 bg-yellow-100 rounded-lg">
-                                    <svg className="w-6 h-6 text-yellow-600" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
-                                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd" />
-                                    </svg>
-                                </div>
-                                <div className="ml-4">
-                                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                                        Total Amount
-                                    </p>
-                                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                                        {formatCurrency(salarySheet.totalAmount)}
-                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -297,6 +297,24 @@ export default function SalarySheetDetailPage() {
                                 </div>
                             </div>
                         </div>
+
+                        <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+                            <div className="flex items-center">
+                                <div className="p-2 bg-orange-100 rounded-lg">
+                                    <svg className="w-6 h-6 text-orange-600" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                        <path fillRule="evenodd" d="M16 19h4a1 1 0 0 0 1-1v-1a3 3 0 0 0-3-3h-2m-2.236-4a3 3 0 1 0 0-4M3 18v-1a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Zm8-10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                    </svg>
+                                </div>
+                                <div className="ml-4">
+                                    <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                                        Employees
+                                    </p>
+                                    <p className="text-sm font-bold text-gray-900 dark:text-white">
+                                        {salarySheet.items?.length || 0}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     {/* Employee Salary Details */}
@@ -314,6 +332,7 @@ export default function SalarySheetDetailPage() {
                                             <th scope="col" className="px-6 py-3">Allowances</th>
                                             <th scope="col" className="px-6 py-3">Deductions</th>
                                             <th scope="col" className="px-6 py-3">Bonuses</th>
+                                            <th scope="col" className="px-6 py-3">Attendance</th>
                                             <th scope="col" className="px-6 py-3">Total Salary</th>
                                             <th scope="col" className="px-6 py-3">Net Salary</th>
                                             <th scope="col" className="px-6 py-3">Status</th>
@@ -324,10 +343,11 @@ export default function SalarySheetDetailPage() {
                                             const allowances = parseJsonField(item.allowances);
                                             const deductions = parseJsonField(item.deductions);
                                             const bonuses = parseJsonField(item.bonuses);
+                                            const attendanceData = getAttendanceData(item);
 
-                                            const totalAllowances = allowances.reduce((sum, a) => sum + (+a.amount || 0), 0);
-                                            const totalDeductions = deductions.reduce((sum, d) => sum + (+d.amount || 0), 0);
-                                            const totalBonuses = bonuses.reduce((sum, b) => sum + (+b.amount || 0), 0);
+                                            const totalAllowances = allowances.reduce((sum, allowance) => sum + (allowance.amount || 0), 0);
+                                            const totalDeductions = deductions.reduce((sum, deduction) => sum + (deduction.amount || 0), 0);
+                                            const totalBonuses = bonuses.reduce((sum, bonus) => sum + (bonus.amount || 0), 0);
 
                                             return (
                                                 <tr key={item.id} className="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
@@ -345,6 +365,25 @@ export default function SalarySheetDetailPage() {
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         {formatCurrency(totalBonuses)}
+                                                    </td>
+                                                    <td className="px-6 py-4">
+                                                        <div className="space-y-1">
+                                                            <div className="flex items-center space-x-2">
+                                                                <span className="text-xs text-gray-500">Present:</span>
+                                                                <span className="text-xs font-medium text-green-600">{attendanceData.presentDays || 0}</span>
+                                                            </div>
+                                                            <div className="flex items-center space-x-2">
+                                                                <span className="text-xs text-gray-500">Absent:</span>
+                                                                <span className="text-xs font-medium text-red-600">{attendanceData.absentDays || 0}</span>
+                                                            </div>
+                                                            <div className="flex items-center space-x-2">
+                                                                <span className="text-xs text-gray-500">Late:</span>
+                                                                <span className="text-xs font-medium text-yellow-600">{attendanceData.lateDays || 0}</span>
+                                                            </div>
+                                                            <div className="mt-1">
+                                                                {getAttendanceBadge(attendanceData.attendancePercentage || 0)}
+                                                            </div>
+                                                        </div>
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         {formatCurrency(item.totalSalary)}
@@ -366,92 +405,46 @@ export default function SalarySheetDetailPage() {
                 </div>
             </section>
 
-            {/* Payment Processing Modal */}
-            <div id="processPaymentModal" tabIndex="-1" className="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
+            {/* Process Payment Modal */}
+            <div id="processPaymentModal" tabIndex="-1" aria-hidden="true" className="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
                 <div className="relative p-4 w-full max-w-md h-full md:h-auto">
-                    <div className="relative bg-white rounded-lg shadow dark:bg-gray-700">
-                        <div className="flex items-start justify-between p-4 border-b rounded-t dark:border-gray-600">
-                            <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                    <div className="relative bg-white rounded-lg shadow dark:bg-gray-800">
+                        <div className="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                                 Process Salary Payment
                             </h3>
-                            <button type="button" onClick={closeModal} className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white">
-                                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                                    <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd"></path>
+                            <button type="button" className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white" onClick={closeModal}>
+                                <svg className="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+                                    <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
                                 </svg>
+                                <span className="sr-only">Close modal</span>
                             </button>
                         </div>
-                        <div className="p-6 space-y-6">
-                            <div className="p-4 mb-4 text-sm text-yellow-700 bg-yellow-100 rounded-lg dark:bg-yellow-200 dark:text-yellow-800">
-                                <span className="font-medium">Warning!</span> This action will mark all salaries as paid and cannot be undone.
+                        <div className="p-4 md:p-5">
+                            <p className="text-gray-500 dark:text-gray-400 mb-4">
+                                Are you sure you want to process the salary payment for {Constants.MonthsOfYear.find(month => month.id == salarySheet.month).name} {salarySheet.year}?
+                            </p>
+                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                                Total Amount: <span className="font-semibold">{formatCurrency(salarySheet.totalAmount)}</span>
+                            </p>
+                            <div className="flex items-center justify-end space-x-2">
+                                <button type="button" className="text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:ring-gray-300 rounded-lg border border-gray-200 text-sm font-medium px-5 py-2.5 hover:text-gray-900 focus:z-10 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-500 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-600" onClick={closeModal}>
+                                    Cancel
+                                </button>
+                                <button type="button" className="text-white bg-green-600 hover:bg-green-700 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-green-600 dark:hover:bg-green-700 focus:outline-none dark:focus:ring-green-800" onClick={handleProcessPayment} disabled={processing}>
+                                    {processing ? (
+                                        <>
+                                            <svg className="animate-spin -ml-1 mr-3 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                            </svg>
+                                            Processing...
+                                        </>
+                                    ) : (
+                                        'Process Payment'
+                                    )}
+                                </button>
                             </div>
-
-                            <div className="text-center">
-                                <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                                    Total Amount to Pay: {formatCurrency(salarySheet.totalAmount)}
-                                </p>
-                                <p className="text-sm text-gray-600 dark:text-gray-400">
-                                    {salarySheet.items?.length || 0} employees will receive their salary
-                                </p>
-                            </div>
-
-                            <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h4 className="font-semibold mb-2">Payment Summary</h4>
-                                <div className="space-y-2 text-sm">
-                                    <div className="flex justify-between">
-                                        <span>Basic Salaries:</span>
-                                        <span>{formatCurrency(
-                                            salarySheet.items?.reduce((sum, item) => sum + (item.basicSalary || 0), 0) || 0
-                                        )}</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <span>Total Allowances:</span>
-                                        <span>{formatCurrency(
-                                            salarySheet.items?.reduce((sum, item) => {
-                                                const allowances = parseJsonField(item.allowances);
-                                                return sum + allowances.reduce((a, b) => a + (b.amount || 0), 0);
-                                            }, 0) || 0
-                                        )}</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <span>Total Bonuses:</span>
-                                        <span>{formatCurrency(
-                                            salarySheet.items?.reduce((sum, item) => {
-                                                const bonuses = parseJsonField(item.bonuses);
-                                                return sum + bonuses.reduce((a, b) => a + (b.amount || 0), 0);
-                                            }, 0) || 0
-                                        )}</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <span>Total Deductions:</span>
-                                        <span className="text-red-600">-{formatCurrency(
-                                            salarySheet.items?.reduce((sum, item) => {
-                                                const deductions = parseJsonField(item.deductions);
-                                                return sum + deductions.reduce((a, b) => a + (b.amount || 0), 0);
-                                            }, 0) || 0
-                                        )}</span>
-                                    </div>
-                                    <hr />
-                                    <div className="flex justify-between font-bold">
-                                        <span>Net Total:</span>
-                                        <span>{formatCurrency(salarySheet.totalAmount)}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="flex items-center p-6 space-x-2 border-t border-gray-200 rounded-b dark:border-gray-600">
-                            <button
-                                onClick={handleProcessPayment}
-                                disabled={processing}
-                                className="text-white bg-green-600 hover:bg-green-700 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800 disabled:opacity-50"
-                            >
-                                {processing ? 'Processing...' : 'Confirm Payment'}
-                            </button>
-                            <button
-                                onClick={closeModal}
-                                className="text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:ring-gray-300 rounded-lg border border-gray-200 text-sm font-medium px-5 py-2.5 hover:text-gray-900 focus:z-10 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-500 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-600"
-                            >
-                                Cancel
-                            </button>
                         </div>
                     </div>
                 </div>

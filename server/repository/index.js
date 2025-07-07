@@ -8,6 +8,7 @@ export { default as ExcelImportExtension } from "./extensions/excel.extension";
 export { default as FeeEstimateRepository } from "./fee-estimate.repository";
 export { default as FeesRepository } from "./fees.repository";
 export { default as GuardianRepository } from "./guardian.repository";
+export { default as HRMSRepository } from "./hrms.repository";
 export { default as NumberConfigurationRepository } from "./number-configuration.repository";
 export { default as OAuthUserRepository } from "./oauth-user.repository";
 export { default as OrgRepository } from "./org.repository";

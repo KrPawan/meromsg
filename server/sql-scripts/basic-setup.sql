@@ -45,3 +45,18 @@ INSERT INTO OAuthUser (
     (SELECT id FROM User WHERE email = @email ORDER BY id DESC LIMIT 1),
     @email, '0987654321', @password, 1, 1
    );
+
+-- Insert default leave types
+INSERT INTO LeaveType (tenantId, name, description, isPaid, maxDaysPerYear, color, createdBy) VALUES
+(@newTenantId, 'Sick Leave', 'Medical leave for illness or health issues', TRUE, 15, '#EF4444', 1),
+(@newTenantId, 'Casual Leave', 'Personal leave for urgent matters', FALSE, 10, '#F59E0B', 1),
+(@newTenantId, 'Annual Leave', 'Regular vacation leave', TRUE, 21, '#10B981', 1),
+(@newTenantId, 'Maternity Leave', 'Leave for expecting mothers', TRUE, 90, '#EC4899', 1),
+(@newTenantId, 'Paternity Leave', 'Leave for new fathers', TRUE, 15, '#8B5CF6', 1),
+(@newTenantId, 'Bereavement Leave', 'Leave for family bereavement', TRUE, 7, '#6B7280', 1),
+(@newTenantId, 'Study Leave', 'Leave for educational purposes', FALSE, 5, '#3B82F6', 1),
+(@newTenantId, 'Unpaid Leave', 'Leave without pay', FALSE, 30, '#DC2626', 1);
+
+-- Insert default attendance configuration
+INSERT INTO AttendanceConfiguration (tenantId, workingHours, lateThreshold, earlyDepartureThreshold, overtimeThreshold, weekendDays, holidays, createdBy) VALUES
+(@newTenantId, 8.0, 15, 30, 8.0, '[0,6]', '[]', 1);

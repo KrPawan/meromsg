@@ -35,7 +35,6 @@ export default function DashboardComponent() {
 
     const fetchDashboardData = async () => {
         try {
-            showLoader();
             setIsLoading(true);
 
             // Fetch all dashboard data in parallel
@@ -57,7 +56,6 @@ export default function DashboardComponent() {
             console.error('Error fetching dashboard data:', error);
             // Keep default values if API fails
         } finally {
-            hideLoader();
             setIsLoading(false);
         }
     };

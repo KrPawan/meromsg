@@ -1,5 +1,6 @@
 import Database from "../db-config/database";
 import { EmployeeSalary, SalaryComponent, SalarySheet, SalarySheetItem, SalaryStructure } from "../models";
+import { HRMSRepository } from "./index";
 
 export default class PayrollRepository {
 
@@ -9,6 +10,7 @@ export default class PayrollRepository {
         this.employeeSalaryTable = new Database(EmployeeSalary, user);
         this.salarySheetTable = new Database(SalarySheet, user);
         this.salarySheetItemTable = new Database(SalarySheetItem, user);
+        this.hrmsRepository = new HRMSRepository(user);
     }
 
     async getAllSalaryComponentsAsync() {
@@ -141,22 +143,58 @@ export default class PayrollRepository {
                 const deductions = salaryStructure.deductions || [];
                 const bonuses = salaryStructure.bonuses || [];
 
-                const totalAllowances = allowances.reduce((sum, item) => sum + (+item.amount || 0), 0);
+                // Get attendance data for this employee
+                const attendanceData = await this.hrmsRepository.calculateSalaryWithAttendanceAsync(
+                    employee.id, 
+                    month, 
+                    year
+                );
+
+                // Calculate attendance-based salary adjustments
+                const attendancePercentage = attendanceData.attendancePercentage / 100;
+                const presentDays = attendanceData.presentDays;
+                const absentDays = attendanceData.absentDays;
+                const totalWorkingDays = attendanceData.totalWorkingDays;
+
+                // Calculate basic salary based on attendance
+                const basicSalaryPerDay = (+employeeSalary.basicSalary || 0) / 30; // Assuming 30 days per month
+                const basicSalary = basicSalaryPerDay * presentDays;
+
+                // Calculate allowances based on attendance
+                const totalAllowances = allowances.reduce((sum, item) => {
+                    const allowanceAmount = +item.amount || 0;
+                    return sum + (allowanceAmount * attendancePercentage);
+                }, 0);
+
+                // Deductions remain the same (not affected by attendance)
                 const totalDeductions = deductions.reduce((sum, item) => sum + (+item.amount || 0), 0);
+
+                // Bonuses remain the same (not affected by attendance)
                 const totalBonuses = bonuses.reduce((sum, item) => sum + (+item.amount || 0), 0);
 
-                const totalSalary = (+employeeSalary.basicSalary || 0) + totalAllowances + totalBonuses;
+                // Calculate total and net salary
+                const totalSalary = basicSalary + totalAllowances + totalBonuses;
                 const netSalary = totalSalary - totalDeductions;
+
+                // Prepare attendance data for storage
+                const attendanceInfo = {
+                    presentDays: presentDays,
+                    absentDays: absentDays,
+                    totalWorkingDays: totalWorkingDays,
+                    attendancePercentage: attendanceData.attendancePercentage,
+                    lateDays: attendanceData.lateDays
+                };
 
                 salarySheetsItems.push({
                     userId: employee.id,
-                    basicSalary: employeeSalary.basicSalary || 0,
-                    allowances: JSON.stringify(allowances),
+                    basicSalary: basicSalary,
+                    allowances: JSON.stringify(allowances.map(a => ({ ...a, amount: a.amount * attendancePercentage }))),
                     deductions: JSON.stringify(deductions),
                     bonuses: JSON.stringify(bonuses),
                     totalSalary: totalSalary,
                     netSalary: netSalary,
-                    status: 'PENDING'
+                    status: 'PENDING',
+                    attendanceData: JSON.stringify(attendanceInfo)
                 });
 
                 totalAmount += netSalary;
@@ -167,7 +205,8 @@ export default class PayrollRepository {
             month: month,
             year: year,
             status: 'DRAFT',
-            totalAmount: totalAmount
+            totalAmount: totalAmount,
+            type: 'ATTENDANCE_BASED'
         };
 
         const salarySheetId = await this.salarySheetTable.insertAsync(salarySheetData);
@@ -203,11 +242,13 @@ export default class PayrollRepository {
         if (salarySheet && salarySheet.status === 'APPROVED') {
             // Update salary sheet status
             await this.salarySheetTable.updateAsync(id, {
-                status: 'PAID'
+                status: 'PAID',
+                processedOn: this.salarySheetTable.currentDateTimeString()
             });
 
             // Update all items status
             this.salarySheetItemTable.updateBulkAsync(salarySheet.items.map(item => { return { id: item.id, status: 'PAID' } }))
+
             return true;
         }
 
@@ -215,9 +256,92 @@ export default class PayrollRepository {
     }
 
     async deleteSalarySheetAsync(id) {
-        // Delete all items first
-        await this.salarySheetItemTable.deleteAsync({ "salarySheetId": { [Database.Operators.EQUALS]: id } });
+        // Delete salary sheet items first
+        await this.salarySheetItemTable.deleteBulkByFilterAsync({ "salarySheetId": { [Database.Operators.EQUALS]: id } });
         // Delete salary sheet
         return await this.salarySheetTable.deleteAsync(id);
+    }
+
+    // Attendance-based Salary Calculation
+    async createAttendanceBasedSalarySheetAsync(month, year) {
+        const existingSalarySheet = await this.salarySheetTable.singleOrDefault({ 
+            "month": { [Database.Operators.EQUALS]: month }, 
+            "year": { [Database.Operators.EQUALS]: year } 
+        });
+        
+        if (existingSalarySheet) {
+            throw new Error('Salary sheet for this month already exists');
+        }
+
+        // Get all employees with salary structures
+        const employeeSalaries = await this.employeeSalaryTable.fetchAsync();
+        let totalAmount = 0;
+        let salarySheetsItems = [];
+
+        for (const employeeSalary of employeeSalaries) {
+            // Get attendance data for this employee
+            const attendanceData = await this.hrmsRepository.calculateSalaryWithAttendanceAsync(
+                employeeSalary.userId, 
+                month, 
+                year
+            );
+
+            if (employeeSalary.salaryStructure) {
+                const salaryStructure = JSON.parse(employeeSalary.salaryStructure);
+                const allowances = salaryStructure.allowances || [];
+                const deductions = salaryStructure.deductions || [];
+                const bonuses = salaryStructure.bonuses || [];
+
+                // Calculate attendance-based salary
+                const attendancePercentage = attendanceData.attendancePercentage / 100;
+                const basicSalary = (+employeeSalary.basicSalary || 0) * attendancePercentage;
+                
+                const totalAllowances = allowances.reduce((sum, item) => sum + (+item.amount || 0), 0) * attendancePercentage;
+                const totalDeductions = deductions.reduce((sum, item) => sum + (+item.amount || 0), 0);
+                const totalBonuses = bonuses.reduce((sum, item) => sum + (+item.amount || 0), 0);
+
+                const totalSalary = basicSalary + totalAllowances + totalBonuses;
+                const netSalary = totalSalary - totalDeductions;
+
+                // Prepare attendance data for storage
+                const attendanceInfo = {
+                    presentDays: attendanceData.presentDays,
+                    absentDays: attendanceData.absentDays,
+                    totalWorkingDays: attendanceData.totalWorkingDays,
+                    attendancePercentage: attendanceData.attendancePercentage,
+                    lateDays: attendanceData.lateDays
+                };
+
+                salarySheetsItems.push({
+                    userId: employeeSalary.userId,
+                    basicSalary: basicSalary,
+                    allowances: JSON.stringify(allowances.map(a => ({ ...a, amount: a.amount * attendancePercentage }))),
+                    deductions: JSON.stringify(deductions),
+                    bonuses: JSON.stringify(bonuses),
+                    totalSalary: totalSalary,
+                    netSalary: netSalary,
+                    status: 'PENDING',
+                    attendanceData: JSON.stringify(attendanceInfo)
+                });
+
+                totalAmount += netSalary;
+            }
+        }
+
+        const salarySheetData = {
+            month: month,
+            year: year,
+            status: 'DRAFT',
+            totalAmount: totalAmount,
+            type: 'ATTENDANCE_BASED'
+        };
+
+        const salarySheetId = await this.salarySheetTable.insertAsync(salarySheetData);
+        salarySheetsItems.forEach(salarySheetItem => {
+            salarySheetItem.salarySheetId = salarySheetId;
+        });
+
+        await this.salarySheetItemTable.insertBulkAsync(salarySheetsItems);
+        return salarySheetId;
     }
 }

@@ -1,8 +1,9 @@
 import { withAuthMiddleware } from "@/lib/auth-middleware";
-import { PayrollRepository } from "../../../server/repository";
+import { PayrollRepository, HRMSRepository } from "../../../server/repository";
 
 const handler = async (req, res, token) => {
-    const payrollRepository = new PayrollRepository(token)
+    const payrollRepository = new PayrollRepository(token);
+    const hrmsRepository = new HRMSRepository(token);
     const { id, type, classId, userId, bonusId, month, year } = req.query;
 
     switch (req.method) {
@@ -24,6 +25,8 @@ const handler = async (req, res, token) => {
                 return await payrollRepository.getSalarySheetAsync(id);
             if (type == 'salary-sheet-by-month' && month && year)
                 return await payrollRepository.getSalarySheetByMonthAsync(month, year);
+            if (type == 'salary-with-attendance' && userId && month && year)
+                return await hrmsRepository.calculateSalaryWithAttendanceAsync(userId, parseInt(month), parseInt(year));
         case 'POST':
             if (type == 'component')
                 return await payrollRepository.saveSalaryComponentAsync(req.body);
@@ -33,6 +36,8 @@ const handler = async (req, res, token) => {
                 return await payrollRepository.saveEmployeeSalaryAsync(userId, req.body);
             if (type == 'create-salary-sheet')
                 return await payrollRepository.createSalarySheetAsync(req.body.month, req.body.year, req.body.employees);
+            if (type == 'attendance-salary-sheet')
+                return await payrollRepository.createAttendanceBasedSalarySheetAsync(req.body.month, req.body.year);
         case 'PUT':
             if (type == 'component')
                 return await payrollRepository.updateSalaryComponentAsync(id, req.body);

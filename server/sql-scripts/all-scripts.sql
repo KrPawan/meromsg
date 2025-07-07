@@ -452,6 +452,7 @@ CREATE TABLE IF NOT EXISTS SalarySheet (
     approvedBy INT,
     approvedOn DATETIME,
     generatedOn DATETIME DEFAULT CURRENT_TIMESTAMP,
+    processedOn DATETIME DEFAULT CURRENT_TIMESTAMP,
     createdBy INT NOT NULL,
     createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
     updatedBy INT,
@@ -474,6 +475,7 @@ CREATE TABLE IF NOT EXISTS SalarySheetItem (
     totalSalary DECIMAL(10,2) DEFAULT 0.00,
     netSalary DECIMAL(10,2) DEFAULT 0.00,
     status ENUM('PENDING', 'APPROVED', 'PAID') DEFAULT 'PENDING',
+    attendanceData JSON,
     createdBy INT NOT NULL,
     createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
     updatedBy INT,
@@ -488,6 +490,89 @@ CREATE TABLE IF NOT EXISTS SalarySheetItem (
 -- Add indexes for better performance
 CREATE INDEX idx_salary_sheet_tenant ON SalarySheet(tenantId);
 CREATE INDEX idx_salary_sheet_item_tenant ON SalarySheetItem(tenantId); 
+
+
+-- Employee Attendance Table
+CREATE TABLE IF NOT EXISTS EmployeeAttendance (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId NVARCHAR(64) NOT NULL,
+    userId INT NOT NULL,
+    date DATE NOT NULL,
+    checkIn TIME NULL,
+    checkOut TIME NULL,
+    totalHours DECIMAL(5,2) DEFAULT 0.00,
+    status ENUM('present', 'absent', 'late', 'half-day') DEFAULT 'present',
+    remarks TEXT NULL,
+    createdBy INT NOT NULL,
+    createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updatedBy INT NULL,
+    updatedOn DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_tenant_user_date (tenantId, userId, date),
+    INDEX idx_date (date),
+    INDEX idx_user (userId)
+);
+
+-- Leave Types Table
+CREATE TABLE IF NOT EXISTS LeaveType (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId NVARCHAR(64) NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    description TEXT NULL,
+    isPaid BOOLEAN DEFAULT FALSE,
+    maxDaysPerYear INT DEFAULT 0,
+    color VARCHAR(7) DEFAULT '#3B82F6',
+    createdBy INT NOT NULL,
+    createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updatedBy INT NULL,
+    updatedOn DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_tenant (tenantId),
+    UNIQUE KEY uk_tenant_name (tenantId, name)
+);
+
+-- Leave Applications Table
+CREATE TABLE IF NOT EXISTS LeaveApplication (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId NVARCHAR(64) NOT NULL,
+    userId INT NOT NULL,
+    leaveTypeId INT NOT NULL,
+    startDate DATE NOT NULL,
+    endDate DATE NOT NULL,
+    totalDays INT NOT NULL,
+    reason TEXT NOT NULL,
+    status ENUM('pending', 'approved', 'rejected') DEFAULT 'pending',
+    approvedBy INT NULL,
+    approvedOn DATETIME NULL,
+    remarks TEXT NULL,
+    createdBy INT NOT NULL,
+    createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updatedBy INT NULL,
+    updatedOn DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_tenant_user (tenantId, userId),
+    INDEX idx_status (status),
+    INDEX idx_dates (startDate, endDate),
+    FOREIGN KEY (leaveTypeId) REFERENCES LeaveType(id) ON DELETE CASCADE
+);
+
+-- Attendance Configuration Table
+CREATE TABLE IF NOT EXISTS AttendanceConfiguration (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId NVARCHAR(64) NOT NULL,
+    workingHours DECIMAL(3,1) DEFAULT 8.0,
+    lateThreshold INT DEFAULT 15,
+    earlyDepartureThreshold INT DEFAULT 30,
+    overtimeThreshold DECIMAL(3,1) DEFAULT 8.0,
+    weekendDays JSON DEFAULT '[]',
+    holidays JSON DEFAULT '[]',
+    createdBy INT NOT NULL,
+    createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updatedBy INT NULL,
+    updatedOn DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_tenant (tenantId),
+    UNIQUE KEY uk_tenant (tenantId)
+);
+
+
+
 
 CREATE VIEW GuardianBasicDetailsView
 AS

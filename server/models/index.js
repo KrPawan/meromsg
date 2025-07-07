@@ -16,3 +16,4 @@ export { SalaryComponent, SalaryStructure, EmployeeSalary, SalarySheet, SalarySh
 export { ClassStudentView, Student, StudentClassMapping } from "./student.model";
 export { TimeTable } from "./time-table.model";
 export { AccountVerificationRequest, User, UserBasicDetailsView, UserRole, UserRoleMapping } from "./user.model";
+export { EmployeeAttendance, LeaveType, LeaveApplication, AttendanceConfiguration } from "./hrms.model";

@@ -18,12 +18,12 @@ export class EmployeeSalary {
 
 export class SalarySheet {
     static TableName = "SalarySheet";
-    static Columns = ["id", "tenantId", "month", "year", "status", "totalAmount", "approvedBy", "approvedOn", "generatedOn", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static Columns = ["id", "tenantId", "month", "year", "status", "totalAmount", "approvedBy", "approvedOn", "generatedOn", "processedOn", "createdBy", "createdOn", "updatedBy", "updatedOn"];
     static PrimaryKey = "id";
 }
 
 export class SalarySheetItem {
     static TableName = "SalarySheetItem";
-    static Columns = ["id", "tenantId", "salarySheetId", "userId", "basicSalary", "allowances", "deductions", "bonuses", "totalSalary", "netSalary", "status", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static Columns = ["id", "tenantId", "salarySheetId", "userId", "basicSalary", "allowances", "deductions", "bonuses", "totalSalary", "netSalary", "status", "attendanceData", "createdBy", "createdOn", "updatedBy", "updatedOn"];
     static PrimaryKey = "id";
 }
