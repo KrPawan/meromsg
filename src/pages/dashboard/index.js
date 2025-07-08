@@ -33,18 +33,15 @@ export default function DashboardComponent() {
         recentActivities: []
     });
 
-    const fetchDashboardData = async () => {
-        try {
-            setIsLoading(true);
+    const fetchDashboardData = () => {
+        setIsLoading(true);
 
-            // Fetch all dashboard data in parallel
-            const [stats, financial, academic, activities] = await Promise.all([
-                DashboardService.getDashboardStatsAsync(),
-                DashboardService.getFinancialStatsAsync(),
-                DashboardService.getAcademicStatsAsync(),
-                DashboardService.getRecentActivitiesAsync()
-            ]);
-
+        Promise.all([
+            DashboardService.getDashboardStatsAsync(),
+            DashboardService.getFinancialStatsAsync(),
+            DashboardService.getAcademicStatsAsync(),
+            DashboardService.getRecentActivitiesAsync()
+        ]).then(([stats, financial, academic, activities]) => {
             setDashboardData({
                 students: stats.students,
                 teachers: stats.teachers,
@@ -52,12 +49,10 @@ export default function DashboardComponent() {
                 academics: academic,
                 recentActivities: activities
             });
-        } catch (error) {
-            console.error('Error fetching dashboard data:', error);
-            // Keep default values if API fails
-        } finally {
+        }).catch(error => {
+        }).finally(() => {
             setIsLoading(false);
-        }
+        });
     };
 
     useEffect(() => {

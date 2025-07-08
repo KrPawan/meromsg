@@ -8,3 +8,4 @@ export { default as FeePaymentReceiptsModal } from "./fee-payment-receipts.modal
 export { default as FileUploadModal } from "./file-upload.modal";
 export { default as StudentFeePaymentModal } from "./student-fee-payment.modal";
 export { default as StudentImportModal } from "./student-import.modal";
+export { default as AddOrUpdateExaminationModal } from "./add-update-examination.modal";

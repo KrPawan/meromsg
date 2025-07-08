@@ -10,6 +10,10 @@ class AcademicDetailsService extends BaseService {
         return await this.getAsync(this.baseUrl);
     }
 
+    async getAllAcademicYearsAsync() {
+        return await this.getAsync(this.baseUrl +`?type=academic-year`);
+    }
+
     async saveAcademicDetailsAsync(academicDetails) {
         return await this.postAsync(this.baseUrl, academicDetails);
     }

@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 export default function AcademicDetailsComponent() {
 
     const [errors, setErrors] = useState({});
-    const [academicDetails, setAcademicDetails] = useState({ noOfPeriods: "", classCapacity: "", academicYear: "", weekends: [], attendance: "" });
+    const [academicDetails, setAcademicDetails] = useState({ noOfPeriods: "", classCapacity: "", academicYearName: "", startDate: "", endDate: "", weekends: [], attendance: "" });
     const { showLoader, hideLoader } = useLoader();
     const { showToaster } = useToaster();
     const [weekends, setWeekends] = useState([]);
@@ -90,10 +90,22 @@ export default function AcademicDetailsComponent() {
                                 {errors.classCapacity && <p className="text-red-500 text-xs">{errors.classCapacity}</p>}
                             </div>
                             <div>
-                                <label htmlFor="academicYear" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Current academic year</label>
-                                <input type="text" name="academicYear" id="academicYear" value={academicDetails.academicYear}
+                                <label htmlFor="academicYearName" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Current academic year</label>
+                                <input type="text" name="academicYearName" id="academicYearName" value={academicDetails.academicYearName}
                                     className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                     placeholder="2080-81" required=""
+                                    onChange={handleInputChange} />
+                            </div>
+                            <div>
+                                <label htmlFor="startDate" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Academic Year Start Date</label>
+                                <input type="date" name="startDate" id="startDate" value={academicDetails.startDate || ""}
+                                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                    onChange={handleInputChange} />
+                            </div>
+                            <div>
+                                <label htmlFor="endDate" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Academic Year End Date</label>
+                                <input type="date" name="endDate" id="endDate" value={academicDetails.endDate || ""}
+                                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                     onChange={handleInputChange} />
                             </div>
                             <div>

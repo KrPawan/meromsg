@@ -3,10 +3,12 @@ import { AcademicDetailsRepository } from "../../../server/repository";
 
 const handler = async (req, res, token) => {
     const academicDetailsRepository = new AcademicDetailsRepository(token)
-    const { id } = req.query;
+    const { id, type } = req.query;
 
     switch (req.method) {
         case 'GET':
+            if (type == 'academic-year')
+                return await academicDetailsRepository.getAllAcademicYearsAsync();
             return await academicDetailsRepository.getAcademicDetailsAsync();
         case 'POST':
             return await academicDetailsRepository.saveAcademicDetailsAsync(req.body);

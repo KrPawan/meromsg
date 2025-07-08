@@ -1,4 +1,4 @@
-export { AcademicDetails } from "./academic-details.model";
+export { AcademicDetails, AcademicYear } from "./academic-details.model";
 export { AttendanceLogs } from "./attendance.model";
 export { Billing } from "./billing.model";
 export { Class, Section, Subject } from "./class.model";
@@ -17,3 +17,4 @@ export { ClassStudentView, Student, StudentClassMapping } from "./student.model"
 export { TimeTable } from "./time-table.model";
 export { AccountVerificationRequest, User, UserBasicDetailsView, UserRole, UserRoleMapping } from "./user.model";
 export { EmployeeAttendance, LeaveType, LeaveApplication, AttendanceConfiguration } from "./hrms.model";
+export { Examination, StudentExamMark, StudentExamMarkView } from "./examination.model";

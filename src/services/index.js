@@ -1,6 +1,7 @@
 export { default as AcademicDetailsService } from "./academic-details.service";
 export { default as AccountVerificationService } from "./account-verification.service";
 export { default as AttendanceService } from "./attendance.service";
+export { default as BaseService } from "./base.service";
 export { default as BillingService } from "./billing.service";
 export { default as ClassService } from "./class.service";
 export { default as DashboardService } from "./dashboard.service";
@@ -16,3 +17,4 @@ export { default as StudentService } from "./student.service";
 export { default as TimeTableService } from "./time-table.service";
 export { default as UserRoleService } from "./user-role.service";
 export { default as UserService } from "./user.service";
+export { default as ExaminationService } from "./examination.service";
