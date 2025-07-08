@@ -1,4 +1,4 @@
-import { FileUploadService, StudentService } from '@/services';
+import { FileUploadService, StudentService, ExaminationService } from '@/services';
 import { AddOrUpdateStudentModal, StudentFeePaymentModal } from '@/shared/modals';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
@@ -10,6 +10,13 @@ export default function StudentDetails() {
     const router = useRouter();
     const { studentid } = router.query; // Get studentid from URL
     const [isPopupOpen, setIsPopupOpen] = useState(false);
+    const [examMarks, setExamMarks] = useState([]);
+    const [activeTab, setActiveTab] = useState('profile');
+    const [showPromoteModal, setShowPromoteModal] = useState(false);
+    const [promoteTargetClassId, setPromoteTargetClassId] = useState("");
+    const [promoteTargetSectionId, setPromoteTargetSectionId] = useState("");
+    const [promoteLoading, setPromoteLoading] = useState(false);
+    const [allClasses, setAllClasses] = useState([]);
 
     const fetchStudent = async () => {
         StudentService.getStudentsAsync(studentid).then(data => {
@@ -18,8 +25,15 @@ export default function StudentDetails() {
     };
 
     useEffect(() => {
-        if (studentid)
+        if (studentid) {
             fetchStudent();
+            ExaminationService.getStudentExamMarkViewByStudentIdAsync(studentid).then(setExamMarks).catch(() => setExamMarks([]));
+        }
+        // Fetch all classes for promotion modal
+        StudentService.getAllStudentsAsync().then(() => {}).catch(() => {}); // dummy to keep consistent
+        import('@/services/class.service').then(mod => {
+            mod.default.getAllClasses().then(setAllClasses).catch(() => setAllClasses([]));
+        });
     }, [studentid]);
 
     const showModal = (id) => {
@@ -55,14 +69,104 @@ export default function StudentDetails() {
         }
     }
 
+    const handlePromoteStudent = () => {
+        setShowPromoteModal(true);
+        setPromoteTargetClassId("");
+        setPromoteTargetSectionId("");
+    };
+
+    const handlePromoteSubmit = async () => {
+        setPromoteLoading(true);
+        try {
+            await StudentService.promoteStudentsAsync(currentStudent.classId, promoteTargetClassId, promoteTargetSectionId, [currentStudent.id]);
+            setShowPromoteModal(false);
+            fetchStudent();
+            ExaminationService.getStudentExamMarkViewByStudentIdAsync(studentid).then(setExamMarks).catch(() => setExamMarks([]));
+            alert('Student promoted successfully');
+        } catch (e) {
+            alert('Failed to promote student');
+        } finally {
+            setPromoteLoading(false);
+        }
+    };
+
     return (
         <div>
             <section className="bg-gray-50 dark:bg-gray-900 p-3 sm:p-5">
                 <div className="mx-auto max-w-screen-xl px-4 lg:px-4">
                     <div className="bg-white dark:bg-gray-800 relative shadow-lg sm:rounded-lg overflow-hidden">
-                        <div className="lg:grid lg:grid-cols-2 lg:gap-8 xl:gap-16 py-8">
-                            {currentStudent && <StudentProfile currentStudent={currentStudent} showModal={showModal} setCurrentStudent={setCurrentStudent} />}
-                            {!currentStudent && <StudentProfileShimmer />}
+                        {/* Tab Navigation */}
+                        <div className="border-b border-gray-200 dark:border-gray-700">
+                            <nav className="flex space-x-8 px-6" aria-label="Tabs">
+                                <button
+                                    onClick={() => setActiveTab('profile')}
+                                    className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'profile'
+                                        ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+                                    }`}
+                                >
+                                    Profile Details
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('exams')}
+                                    className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'exams'
+                                        ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+                                    }`}
+                                >
+                                    Exam Marks
+                                </button>
+                            </nav>
+                        </div>
+                        <div className="py-8 px-4 lg:px-8">
+                            {activeTab === 'profile' && (
+                                <div className="lg:grid lg:grid-cols-2 lg:gap-8 xl:gap-16">
+                                    {currentStudent && <StudentProfile currentStudent={currentStudent} showModal={showModal} setCurrentStudent={setCurrentStudent} />}
+                                    {!currentStudent && <StudentProfileShimmer />}
+                                    {currentStudent && (
+                                        <div className="mt-6 flex justify-end">
+                                            <button onClick={handlePromoteStudent} className="px-4 py-2 rounded bg-green-600 text-white font-semibold shadow hover:bg-green-700">Promote</button>
+                                        </div>
+                                    )}
+                                    {showPromoteModal && (
+                                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+                                            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 w-full max-w-md">
+                                                <h2 className="text-lg font-bold mb-4 text-gray-900 dark:text-white">Promote Student to</h2>
+                                                <div className="mb-4">
+                                                    <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Target Class</label>
+                                                    <select className="w-full p-2 rounded border dark:bg-gray-700 dark:text-white" value={promoteTargetClassId} onChange={e => setPromoteTargetClassId(e.target.value)}>
+                                                        <option value="" disabled>Select class</option>
+                                                        {allClasses.filter(cls => cls.id !== currentStudent.classId).map(cls => (
+                                                            <option key={cls.id} value={cls.id}>{cls.name}</option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                                {promoteTargetClassId && (
+                                                    <div className="mb-4">
+                                                        <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Target Section</label>
+                                                        <select className="w-full p-2 rounded border dark:bg-gray-700 dark:text-white" value={promoteTargetSectionId} onChange={e => setPromoteTargetSectionId(e.target.value)}>
+                                                            <option value="" disabled>Select section</option>
+                                                            {allClasses.find(cls => cls.id == promoteTargetClassId)?.sections.map(sec => (
+                                                                <option key={sec.id} value={sec.id}>{sec.name}</option>
+                                                            ))}
+                                                        </select>
+                                                    </div>
+                                                )}
+                                                <div className="flex justify-end space-x-2 mt-6">
+                                                    <button className="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200" onClick={() => setShowPromoteModal(false)} disabled={promoteLoading}>Cancel</button>
+                                                    <button className="px-4 py-2 rounded bg-green-600 text-white" onClick={handlePromoteSubmit} disabled={!promoteTargetClassId || !promoteTargetSectionId || promoteLoading}>{promoteLoading ? 'Promoting...' : 'Promote'}</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                            {activeTab === 'exams' && (
+                                <div className="mt-2">
+                                    <h2 className="text-lg font-bold mb-4 text-gray-900 dark:text-white">Exam-wise Marks</h2>
+                                    <ExamMarksTable examMarks={examMarks} />
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -393,4 +497,51 @@ function StudentProfileShimmer() {
             </div>
         </div>
     </>)
+}
+
+function ExamMarksTable({ examMarks }) {
+    if (!examMarks || examMarks.length === 0) {
+        return <div className="text-gray-500 dark:text-gray-400">No exam marks available.</div>;
+    }
+    // Group by examId + examName
+    const grouped = {};
+    examMarks.forEach(mark => {
+        const key = `${mark.examId}||${mark.examName}`;
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(mark);
+    });
+    return (
+        <div className="overflow-x-auto">
+            {Object.entries(grouped).map(([key, marks]) => {
+                const [examId, examName] = key.split('||');
+                return (
+                    <div key={examId} className="mb-6">
+                        <div className="font-semibold text-primary-700 dark:text-primary-400 mb-2">{examName}</div>
+                        <table className="min-w-full text-sm text-left text-gray-500 dark:text-gray-400 border">
+                            <thead className="text-xs text-gray-700 uppercase bg-gray-100 dark:bg-gray-700 dark:text-gray-200">
+                                <tr>
+                                    <th className="px-4 py-2">Subject</th>
+                                    <th className="px-4 py-2">Marks Obtained</th>
+                                    <th className="px-4 py-2">Max Marks</th>
+                                    <th className="px-4 py-2">Percentage</th>
+                                    <th className="px-4 py-2">Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {marks.map(mark => (
+                                    <tr key={mark.subjectId} className="border-b">
+                                        <td className="px-4 py-2">{mark.subjectName}</td>
+                                        <td className="px-4 py-2">{mark.marksObtained}</td>
+                                        <td className="px-4 py-2">{mark.maxMarks}</td>
+                                        <td className="px-4 py-2">{mark.percentage}%</td>
+                                        <td className="px-4 py-2">{mark.remarks || '-'}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                );
+            })}
+        </div>
+    );
 }

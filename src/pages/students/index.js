@@ -16,6 +16,11 @@ export default function StudentsComponent() {
     const [selectedClassId, setSelectedClassId] = useState("");
     const [isDataLoading, setIsDataLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [showPromoteModal, setShowPromoteModal] = useState(false);
+    const [promoteTargetClassId, setPromoteTargetClassId] = useState("");
+    const [promoteTargetSectionId, setPromoteTargetSectionId] = useState("");
+    const [promoteLoading, setPromoteLoading] = useState(false);
+    const [selectedStudentIds, setSelectedStudentIds] = useState([]);
 
     const fetchAllClasses = async () => {
         setIsDataLoading(true);
@@ -120,6 +125,47 @@ export default function StudentsComponent() {
         fetchAllStudents(classId);
     }
 
+    const handleStudentCheckbox = (id) => {
+        setSelectedStudentIds(prev => prev.includes(id) ? prev.filter(sid => sid !== id) : [...prev, id]);
+    };
+
+    const handleSelectAll = (checked) => {
+        if (checked) {
+            setSelectedStudentIds(filteredStudents.map(s => s.id));
+        } else {
+            setSelectedStudentIds([]);
+        }
+    };
+
+    const handlePromoteSelected = () => {
+        if (selectedStudentIds.length === 0) return;
+        setShowPromoteModal(true);
+        setPromoteTargetClassId("");
+        setPromoteTargetSectionId("");
+    };
+
+    const handlePromoteSingle = (studentId) => {
+        setSelectedStudentIds([studentId]);
+        setShowPromoteModal(true);
+        setPromoteTargetClassId("");
+        setPromoteTargetSectionId("");
+    };
+
+    const handlePromoteSubmit = async () => {
+        setPromoteLoading(true);
+        try {
+            await StudentService.promoteStudentsAsync(selectedClassId, promoteTargetClassId, promoteTargetSectionId, selectedStudentIds);
+            showToaster("success", "Students promoted successfully");
+            setShowPromoteModal(false);
+            setSelectedStudentIds([]);
+            fetchAllStudents(selectedClassId);
+        } catch (e) {
+            showToaster("error", "Failed to promote students");
+        } finally {
+            setPromoteLoading(false);
+        }
+    };
+
     return (
         <>
             <section className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 p-4 py-8 antialiased md:py-12">
@@ -166,22 +212,49 @@ export default function StudentsComponent() {
                                             </svg>
                                         </a>
                                     </div>
+                                    <button type="button" onClick={handlePromoteSelected} disabled={selectedStudentIds.length === 0} className="ml-4 flex items-center text-white bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 focus:ring-4 focus:ring-green-300 font-semibold rounded-xl text-sm px-4 py-2 shadow-lg transition-all duration-300 disabled:opacity-50">
+                                        <svg className="h-4 w-4 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                            <path clipRule="evenodd" fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" />
+                                        </svg>
+                                        Promote Selected
+                                    </button>
                                 </div>
                             </div>
                         }
 
                         <div className="overflow-x-auto p-6">
+                            <div className="mb-2 flex items-center space-x-2">
+                                <input type="checkbox" checked={selectedStudentIds.length === filteredStudents.length && filteredStudents.length > 0} onChange={e => handleSelectAll(e.target.checked)} />
+                                <span className="text-sm">Select All</span>
+                            </div>
                             <table className="w-full text-sm text-left text-gray-700 dark:text-gray-200 rounded-xl overflow-hidden shadow-md">
                                 <thead className="text-xs text-indigo-700 uppercase bg-gradient-to-r from-indigo-100 to-purple-100 dark:from-gray-800 dark:to-gray-900 dark:text-indigo-300">
                                     <tr>
+                                        <th className="px-2 py-4"></th>
                                         <th scope="col" className="px-6 py-4">Student name</th>
                                         <th scope="col" className="px-6 py-4">Class</th>
                                         <th scope="col" className="px-6 py-4">Roll no</th>
                                         <th scope="col" className="px-6 py-4">Emergency contact</th>
+                                        <th className="px-2 py-4">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody className={selectedClassId && isDataLoading ? "animate-pulse" : ""}>
-                                    {selectedClassId && !isDataLoading && (filteredStudents.length > 0) && filteredStudents.map(student => <StudentRowItem key={student.id} id={student.id} student={student} />)}
+                                    {selectedClassId && !isDataLoading && (filteredStudents.length > 0) && filteredStudents.map(student => (
+                                        <tr key={student.id} className="border-b dark:border-gray-700">
+                                            <td className="px-2 py-3">
+                                                <input type="checkbox" checked={selectedStudentIds.includes(student.id)} onChange={() => handleStudentCheckbox(student.id)} />
+                                            </td>
+                                            <td className="px-4 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white cursor-pointer">
+                                                <Link href={`/students/${student.id}`}>{`${student.firstName} ${student.lastName}`}</Link>
+                                            </td>
+                                            <td className="px-4 py-3">{student.classname + (student.sectionname && ` - ${student.sectionname}`)}</td>
+                                            <td className="px-4 py-3">{student.regNo}</td>
+                                            <td className="px-4 py-3">{student.emergencyContact}</td>
+                                            <td className="px-2 py-3">
+                                                <button onClick={() => handlePromoteSingle(student.id)} className="text-green-600 hover:underline">Promote</button>
+                                            </td>
+                                        </tr>
+                                    ))}
                                     {selectedClassId && isDataLoading && Array.from(Array(20).keys()).map(key => <StudentRowItemShimmer key={key} />)}
                                 </tbody>
                             </table>
@@ -193,6 +266,37 @@ export default function StudentsComponent() {
                 </div>
                 {selectedClassId && <AddOrUpdateStudentModal closeModal={closeModal} classId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} isModalOpen={isModalOpen} />}
                 {selectedClassId && <StudentImportModal headerTitle="Import Students" closeModal={closeModal} selectedClassId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} allClasses={allClasses} isModalOpen={isModalOpen} />}
+                {showPromoteModal && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+                        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 w-full max-w-md">
+                            <h2 className="text-lg font-bold mb-4 text-gray-900 dark:text-white">Promote Students to</h2>
+                            <div className="mb-4">
+                                <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Target Class</label>
+                                <select className="w-full p-2 rounded border dark:bg-gray-700 dark:text-white" value={promoteTargetClassId} onChange={e => setPromoteTargetClassId(e.target.value)}>
+                                    <option value="" disabled>Select class</option>
+                                    {allClasses.filter(cls => cls.id !== selectedClassId).map(cls => (
+                                        <option key={cls.id} value={cls.id}>{cls.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            {promoteTargetClassId && allClasses.find(cls => cls.id == promoteTargetClassId)?.sections?.length > 0 && (
+                                <div className="mb-4">
+                                    <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Target Section</label>
+                                    <select className="w-full p-2 rounded border dark:bg-gray-700 dark:text-white" value={promoteTargetSectionId} onChange={e => setPromoteTargetSectionId(e.target.value)}>
+                                        <option value="" disabled>Select section</option>
+                                        {allClasses.find(cls => cls.id == promoteTargetClassId)?.sections.map(sec => (
+                                            <option key={sec.id} value={sec.id}>{sec.name}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
+                            <div className="flex justify-end space-x-2 mt-6">
+                                <button className="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200" onClick={() => setShowPromoteModal(false)} disabled={promoteLoading}>Cancel</button>
+                                <button className="px-4 py-2 rounded bg-green-600 text-white" onClick={handlePromoteSubmit} disabled={!promoteTargetClassId || (allClasses.find(cls => cls.id == promoteTargetClassId)?.sections?.length > 0 && !promoteTargetSectionId) || promoteLoading}>{promoteLoading ? 'Promoting...' : 'Promote'}</button>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </section>
         </>
     )

@@ -33,6 +33,12 @@ class StudentService extends BaseService {
     async getParentDetailsByEmail(email) {
         return await this.getAsync(this.baseUrl + `?email=${email}&action=guardiansearch`)
     }
+
+    async promoteStudentsAsync(classId, targetClassId, targetSectionId, studentIds) {
+        const body = { classId, targetClassId, targetSectionId };
+        if (studentIds) body.studentIds = studentIds;
+        return await this.postAsync(this.baseUrl + '?action=promote', body);
+    }
 }
 
 export default StudentService = new StudentService();

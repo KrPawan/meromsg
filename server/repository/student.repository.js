@@ -178,4 +178,21 @@ export default class StudentRepository {
     async getGuardianByEmailAsync(email) {
         return await this.guardianTable.fetchAsync({ "email": { [Database.Operators.EQUALS]: email } });
     }
+
+    async promoteStudents(classId, targetClassId, targetSectionId, studentIds) {
+        // Get all students in the current class or only selected ones
+        let students;
+        if (studentIds && studentIds.length > 0) {
+            students = await this.classStudentView.fetchAsync({ "id": { [Database.Operators.IN]: studentIds } });
+        } else {
+            students = await this.classStudentView.fetchAsync({ "classId": { [Database.Operators.EQUALS]: classId } });
+        }
+        if (!students.length) return 0;
+        // Remove old mappings and add new ones
+        const ids = students.map(s => s.id);
+        await this.studentClassMappingTable.deleteBulkByFilterAsync({ studentId: { [Database.Operators.IN]: ids } });
+        const newMappings = ids.map(studentId => ({ studentId, classId: targetClassId, sectionId: targetSectionId }));
+        await this.studentClassMappingTable.insertBulkAsync(newMappings);
+        return ids.length;
+    }
 }

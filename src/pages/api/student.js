@@ -15,6 +15,10 @@ const handler = async (req, res, token) => {
                 return await studentRepository.getAllStudentAsync(req.query);
             }
         case 'POST':
+            if (req.query.action === 'promote') {
+                const { classId, targetClassId, targetSectionId, studentIds } = req.body;
+                return await studentRepository.promoteStudents(classId, targetClassId, targetSectionId, studentIds);
+            }
             return await studentRepository.saveStudentAsync(req.body);
         case 'PUT':
             if (id)
