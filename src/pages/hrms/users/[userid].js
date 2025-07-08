@@ -1,4 +1,4 @@
-import { FileUploadService, UserService, PayrollService } from '@/services';
+import { FileUploadService, UserService, PayrollService, HRMSService } from '@/services';
 import { useToaster } from '@/shared/contexts';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
@@ -15,6 +15,13 @@ export default function UserDetails() {
 
     const [currentUser, setCurrentUser] = useState();
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [attendanceLogs, setAttendanceLogs] = useState([]);
+    const [attendanceLoading, setAttendanceLoading] = useState(false);
+    const [attendanceError, setAttendanceError] = useState(null);
+    const [leaveRequests, setLeaveRequests] = useState([]);
+    const [leaveLoading, setLeaveLoading] = useState(false);
+    const [leaveError, setLeaveError] = useState(null);
+    const [activeTab, setActiveTab] = useState('profile');
 
     const fetchUserDetails = async () => {
         UserService.getUserAsync(userid).then(data => {
@@ -29,6 +36,28 @@ export default function UserDetails() {
             fetchUserDetails();
         }
     }, [userid]);
+
+    useEffect(() => {
+        if (currentUser?.id) {
+            setAttendanceLoading(true);
+            setAttendanceError(null);
+            // Fetch last 30 days attendance logs
+            const endDate = new Date();
+            const startDate = new Date();
+            startDate.setDate(endDate.getDate() - 29);
+            HRMSService.getEmployeeAttendanceAsync(currentUser.id, startDate.toISOString().split('T')[0], endDate.toISOString().split('T')[0])
+                .then(data => setAttendanceLogs(data || []))
+                .catch(err => setAttendanceError('Failed to load attendance logs'))
+                .finally(() => setAttendanceLoading(false));
+            // Fetch leave requests
+            setLeaveLoading(true);
+            setLeaveError(null);
+            HRMSService.getEmployeeLeaveApplicationsAsync(currentUser.id)
+                .then(data => setLeaveRequests(data || []))
+                .catch(err => setLeaveError('Failed to load leave requests'))
+                .finally(() => setLeaveLoading(false));
+        }
+    }, [currentUser?.id]);
 
     const openModal = (id) => {
         const modalElement = document.querySelector(`#${id}`);
@@ -68,7 +97,7 @@ export default function UserDetails() {
                 <div className="mx-auto max-w-screen-xl px-4 lg:px-4">
                     <div className="bg-white dark:bg-gray-800 relative shadow-lg sm:rounded-lg overflow-hidden">
                         <div className="lg:grid lg:gap-8 xl:gap-16 py-8">
-                            {currentUser && <UserProfile currentUser={currentUser} openModal={openModal} setCurrentUser={setCurrentUser} />}
+                            {currentUser && <UserProfile currentUser={currentUser} openModal={openModal} setCurrentUser={setCurrentUser} activeTab={activeTab} setActiveTab={setActiveTab} attendanceLoading={attendanceLoading} attendanceError={attendanceError} attendanceLogs={attendanceLogs} leaveRequests={leaveRequests} leaveLoading={leaveLoading} leaveError={leaveError} />}
                             {!currentUser && <UserProfileShimmer />}
                         </div>
                     </div>
@@ -79,7 +108,7 @@ export default function UserDetails() {
     )
 }
 
-function UserProfile({ currentUser, openModal, setCurrentUser }) {
+function UserProfile({ currentUser, openModal, setCurrentUser, activeTab, setActiveTab, attendanceLoading, attendanceError, attendanceLogs, leaveRequests, leaveLoading, leaveError }) {
 
     const handleUpload = async (e) => {
         e.preventDefault();
@@ -96,7 +125,7 @@ function UserProfile({ currentUser, openModal, setCurrentUser }) {
     };
 
     useEffect(() => {
-        window.initFlowbite();
+        window.initFlowbite && window.initFlowbite();
     }, [])
 
     return (<>
@@ -161,20 +190,20 @@ function UserProfile({ currentUser, openModal, setCurrentUser }) {
 
         <div className="p-6">
             <div className="mb-4 border-b border-gray-200 dark:border-gray-700">
-                <ul className="flex flex-wrap -mb-px text-sm font-medium text-center" id="default-tab" data-tabs-toggle="#default-tab-content" role="tablist">
+                <ul className="flex flex-wrap -mb-px text-sm font-medium text-center" id="default-tab" role="tablist">
                     <li className="me-2" role="presentation">
-                        <button className="inline-block p-4 border-b-2 rounded-t-lg" id="profile-tab" data-tabs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">Profile</button>
+                        <button className={`inline-block p-4 border-b-2 rounded-t-lg ${activeTab === 'profile' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300'}`} onClick={() => setActiveTab('profile')} id="profile-tab" type="button" role="tab" aria-controls="profile" aria-selected={activeTab === 'profile'}>Profile</button>
                     </li>
                     <li className="me-2" role="presentation">
-                        <button className="inline-block p-4 border-b-2 rounded-t-lg hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300" id="payroll-tab" data-tabs-target="#payroll" type="button" role="tab" aria-controls="payroll" aria-selected="false">Payroll</button>
+                        <button className={`inline-block p-4 border-b-2 rounded-t-lg ${activeTab === 'payroll' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300'}`} onClick={() => setActiveTab('payroll')} id="payroll-tab" type="button" role="tab" aria-controls="payroll" aria-selected={activeTab === 'payroll'}>Payroll</button>
                     </li>
-                    {/*<li role="presentation">*/}
-                    {/*    <button className="inline-block p-4 border-b-2 rounded-t-lg hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300" id="fee-structure-tab" data-tabs-target="#fee-structure" type="button" role="tab" aria-controls="fee-structure" aria-selected="false">Fee structure</button>*/}
-                    {/*</li>*/}
+                    <li className="me-2" role="presentation">
+                        <button className={`inline-block p-4 border-b-2 rounded-t-lg ${activeTab === 'attendance' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300'}`} onClick={() => setActiveTab('attendance')} id="attendance-tab" type="button" role="tab" aria-controls="attendance" aria-selected={activeTab === 'attendance'}>Attendance</button>
+                    </li>
                 </ul>
             </div>
             <div id="default-tab-content">
-                <div className="hidden" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+                <div className={activeTab === 'profile' ? '' : 'hidden'} id="profile" role="tabpanel" aria-labelledby="profile-tab">
                     <div className="bg-white shadow-lg w-full p-6 font-medium text-gray-500 border border-gray-200 rounded-xl dark:border-gray-700 dark:text-gray-400 dark:bg-gray-800">
                         <p className="mb-6 text-gray-500 dark:text-gray-400">
                             Email: {currentUser.email}
@@ -208,15 +237,79 @@ function UserProfile({ currentUser, openModal, setCurrentUser }) {
                         </p>
                     </div>
                 </div>
-                <div className="hidden" id="payroll" role="tabpanel" aria-labelledby="payroll-tab">
+                <div className={activeTab === 'payroll' ? '' : 'hidden'} id="payroll" role="tabpanel" aria-labelledby="payroll-tab">
                     <EmployeePayroll userId={currentUser.id} />
                 </div>
-                {/*<div className="hidden" id="subjects" role="tabpanel" aria-labelledby="subjects-tab">*/}
-                {/*    <p>Subject</p>*/}
-                {/*</div>*/}
-                {/*<div className="hidden" id="fee-structure" role="tabpanel" aria-labelledby="fee-structure">*/}
-                {/*    <p>Fee structure</p>*/}
-                {/*</div>*/}
+                <div className={activeTab === 'attendance' ? '' : 'hidden'} id="attendance" role="tabpanel" aria-labelledby="attendance-tab">
+                    <div className="bg-white shadow-lg w-full p-6 font-medium text-gray-500 border border-gray-200 rounded-xl dark:border-gray-700 dark:text-gray-400 dark:bg-gray-800">
+                        <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Attendance Logs (Last 30 Days)</h4>
+                        {attendanceLoading ? (
+                            <div className="text-center py-6 text-gray-400">Loading attendance logs...</div>
+                        ) : attendanceError ? (
+                            <div className="text-center py-6 text-red-500">{attendanceError}</div>
+                        ) : attendanceLogs.length === 0 ? (
+                            <div className="text-center py-6 text-gray-400">No attendance records found.</div>
+                        ) : (
+                            <div className="overflow-x-auto mb-8">
+                                <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                    <thead>
+                                        <tr>
+                                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Date</th>
+                                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Remarks</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                        {attendanceLogs.map((log, idx) => (
+                                            <tr key={idx}>
+                                                <td className="px-4 py-2 whitespace-nowrap text-gray-900 dark:text-white">{log.date}</td>
+                                                <td className="px-4 py-2 whitespace-nowrap">
+                                                    <span className={`inline-block px-2 py-1 rounded text-xs font-semibold ${log.status === 'Present' ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' : log.status === 'Absent' ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300'}`}>{log.status}</span>
+                                                </td>
+                                                <td className="px-4 py-2 whitespace-nowrap text-gray-500 dark:text-gray-300">{log.remarks || '-'}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                        <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Leave Requests</h4>
+                        {leaveLoading ? (
+                            <div className="text-center py-6 text-gray-400">Loading leave requests...</div>
+                        ) : leaveError ? (
+                            <div className="text-center py-6 text-red-500">{leaveError}</div>
+                        ) : leaveRequests.length === 0 ? (
+                            <div className="text-center py-6 text-gray-400">No leave requests found.</div>
+                        ) : (
+                            <div className="overflow-x-auto">
+                                <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                    <thead>
+                                        <tr>
+                                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Type</th>
+                                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">From</th>
+                                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">To</th>
+                                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Remarks</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                        {leaveRequests.map((leave, idx) => (
+                                            <tr key={idx}>
+                                                <td className="px-4 py-2 whitespace-nowrap text-gray-900 dark:text-white">{leave.leaveTypeName || leave.type || '-'}</td>
+                                                <td className="px-4 py-2 whitespace-nowrap text-gray-500 dark:text-gray-300">{leave.fromDate}</td>
+                                                <td className="px-4 py-2 whitespace-nowrap text-gray-500 dark:text-gray-300">{leave.toDate}</td>
+                                                <td className="px-4 py-2 whitespace-nowrap">
+                                                    <span className={`inline-block px-2 py-1 rounded text-xs font-semibold ${leave.status === 'Approved' ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' : leave.status === 'Rejected' ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300'}`}>{leave.status}</span>
+                                                </td>
+                                                <td className="px-4 py-2 whitespace-nowrap text-gray-500 dark:text-gray-300">{leave.remarks || '-'}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -630,7 +723,7 @@ function EmployeePayroll({ userId }) {
                         ) : (
                             <>
                                 <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8.586 10l4.293-4.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                 </svg>
                                 Save Salary Structure
                             </>

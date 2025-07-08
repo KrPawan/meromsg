@@ -69,49 +69,47 @@ export default function UsersComponent() {
 
     return (
         <>
-            <section className="bg-gray-50 dark:bg-gray-900 p-3 sm:p-5">
-                <div className="mx-auto max-w-screen-xl px-4 lg:px-4">
-
-                    <div className="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 pt-5 pb-6">
-                        <div className="w-full md:w-1/2">
-                            <form className="flex items-center">
-                                <label htmlFor="simple-search" className="sr-only">Search</label>
-                                <div className="relative w-full">
-                                    <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                                        <svg className="w-5 h-5 text-gray-500 dark:text-gray-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                                            <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
-                                        </svg>
+            <section className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-cyan-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 p-4 py-8 antialiased md:py-12">
+                <div className="mx-auto max-w-screen-xl px-4 2xl:px-0">
+                    <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-lg rounded-2xl shadow-2xl border border-white/30 dark:border-white/10 mb-8">
+                        <div className="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 pt-8 pb-8 px-8">
+                            <div className="w-full md:w-1/2">
+                                <form className="flex items-center">
+                                    <label htmlFor="simple-search" className="sr-only">Search</label>
+                                    <div className="relative w-full">
+                                        <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                            <svg className="w-5 h-5 text-indigo-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                                <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
+                                            </svg>
+                                        </div>
+                                        <input type="text" id="simple-search" placeholder="Search users..." onChange={(e) => filterUsers(e.target.value)} className="bg-white/60 dark:bg-gray-700/60 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-xl focus:ring-indigo-500 focus:border-indigo-500 block w-full pl-10 p-3 shadow-md transition-all duration-300" />
                                     </div>
-                                    <input type="text" id="simple-search" placeholder="Search" onChange={(e) => filterUsers(e.target.value)}
-                                        className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full pl-10 p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                                    />
+                                </form>
+                            </div>
+                            {true &&
+                                <div className="w-full md:w-auto flex flex-col md:flex-row space-y-2 md:space-y-0 items-stretch md:items-center justify-end md:space-x-3 flex-shrink-0">
+                                    <button type="button" onClick={() => openModal('addOrUpdateUserModal')} className="flex items-center justify-center text-white bg-gradient-to-r from-indigo-500 to-cyan-600 hover:from-indigo-600 hover:to-cyan-700 focus:ring-4 focus:ring-indigo-300 font-semibold rounded-xl text-sm px-5 py-2.5 shadow-lg transition-all duration-300">
+                                        <svg className="h-4 w-4 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                            <path clipRule="evenodd" fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" />
+                                        </svg>
+                                        New
+                                    </button>
                                 </div>
-                            </form>
+                            }
                         </div>
-                        {true &&
-                            <div className="w-full md:w-auto flex flex-col md:flex-row space-y-2 md:space-y-0 items-stretch md:items-center justify-end md:space-x-3 flex-shrink-0">
-                                <button type="button" onClick={() => openModal("addOrUpdateUserModal")}
-                                    className="flex items-center justify-center text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
-                                    <svg className="h-3.5 w-3.5 mr-1" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                                        <path clipRule="evenodd" fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" />
-                                    </svg>
-                                    New
-                                </button>
+                        <div className="relative overflow-hidden px-8 pb-8">
+                            <div className="mx-auto max-w-screen-xl text-center">
+                                <div className="grid gap-8 lg:gap-12 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                                    {!isDataLoading && filteredUsers && filteredUsers.length > 0 && filteredUsers.map(user => <UserProfile key={user.id} userDetails={user} />)}
+                                    {isDataLoading && Array.from(Array(8).keys()).map(id => <UserProfileShimmer key={id} />)}
+                                </div>
+                                {!isDataLoading && filteredUsers && filteredUsers.length == 0 && <NoResultFoundComponent />}
                             </div>
-                        }
-                    </div>
-                    <div className="relative overflow-hidden">
-                        <div className="mx-auto max-w-screen-xl text-center">
-                            <div className="grid gap-4 lg:gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                                {!isDataLoading && filteredUsers && filteredUsers.length > 0 && filteredUsers.map(user => <UserProfile key={user.id} userDetails={user} />)}
-                                {isDataLoading && Array.from(Array(8).keys()).map(id => <UserProfileShimmer key={id} />)}
-                            </div>
-                            {!isDataLoading && filteredUsers && filteredUsers.length == 0 && <NoResultFoundComponent />}
                         </div>
                     </div>
                 </div>
+                <AddOrUpdateUserModal closeModal={closeModal} fetchData={fetchAllUsers} isModalOpen={isModalOpen} />
             </section>
-            <AddOrUpdateUserModal closeModal={closeModal} fetchData={fetchAllUsers} isModalOpen={isModalOpen} />
         </>
     )
 }

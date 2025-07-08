@@ -1,4 +1,4 @@
-import { FileUploadService, PayrollService, UserService } from '@/services';
+import { FileUploadService, PayrollService, UserService, HRMSService } from '@/services';
 import { useLoader, useToaster } from '@/shared/contexts';
 import { useEffect, useState } from 'react';
 
@@ -10,6 +10,19 @@ export default function ProfilePage() {
     const [salaryDetails, setSalaryDetails] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [activeTab, setActiveTab] = useState('profile');
+    const [attendanceLogs, setAttendanceLogs] = useState([]);
+    const [attendanceLoading, setAttendanceLoading] = useState(false);
+    const [attendanceError, setAttendanceError] = useState(null);
+    const [leaveRequests, setLeaveRequests] = useState([]);
+    const [leaveLoading, setLeaveLoading] = useState(false);
+    const [leaveError, setLeaveError] = useState(null);
+    const [showAttendanceLogs, setShowAttendanceLogs] = useState(true);
+    const [showLeaveRequests, setShowLeaveRequests] = useState(true);
+    const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
+    const [leaveTypes, setLeaveTypes] = useState([]);
+    const [leaveForm, setLeaveForm] = useState({ leaveTypeId: '', startDate: '', endDate: '', reason: '' });
+    const [leaveFormLoading, setLeaveFormLoading] = useState(false);
+    const [attendanceSubTab, setAttendanceSubTab] = useState('attendance');
 
     useEffect(() => {
         fetchUserProfile();
@@ -73,6 +86,66 @@ export default function ProfilePage() {
             console.log(error);
         })
     };
+
+    useEffect(() => {
+        if (activeTab === 'attendance' && userDetails?.id) {
+            // Fetch attendance logs (last 30 days)
+            setAttendanceLoading(true);
+            setAttendanceError(null);
+            const endDate = new Date();
+            const startDate = new Date();
+            startDate.setDate(endDate.getDate() - 29);
+            HRMSService.getEmployeeAttendanceAsync(userDetails.id, startDate.toISOString().split('T')[0], endDate.toISOString().split('T')[0])
+                .then(data => setAttendanceLogs(data || []))
+                .catch(() => setAttendanceError('Failed to load attendance logs'))
+                .finally(() => setAttendanceLoading(false));
+            // Fetch leave requests
+            setLeaveLoading(true);
+            setLeaveError(null);
+            HRMSService.getEmployeeLeaveApplicationsAsync(userDetails.id)
+                .then(data => setLeaveRequests(data || []))
+                .catch(() => setLeaveError('Failed to load leave requests'))
+                .finally(() => setLeaveLoading(false));
+        }
+    }, [activeTab, userDetails?.id]);
+
+    useEffect(() => {
+        if (activeTab === 'attendance' && isLeaveModalOpen) {
+            HRMSService.getAllLeaveTypesAsync().then(setLeaveTypes).catch(() => setLeaveTypes([]));
+        }
+    }, [activeTab, isLeaveModalOpen]);
+
+    async function handleLeaveApplicationSubmit(e) {
+        e.preventDefault();
+        setLeaveFormLoading(true);
+        try {
+            const startDate = new Date(leaveForm.startDate);
+            const endDate = new Date(leaveForm.endDate);
+            const totalDays = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+
+            await HRMSService.saveLeaveApplicationAsync({
+                userId: userDetails.id,
+                leaveTypeId: leaveForm.leaveTypeId,
+                startDate: leaveForm.startDate,
+                endDate: leaveForm.endDate,
+                reason: leaveForm.reason,
+                totalDays: totalDays,
+            });
+            showToaster('success', 'Leave application submitted successfully');
+            setIsLeaveModalOpen(false);
+            setLeaveForm({ leaveTypeId: '', startDate: '', endDate: '', reason: '' });
+            // Refresh leave requests
+            setLeaveLoading(true);
+            HRMSService.getEmployeeLeaveApplicationsAsync(userDetails.id)
+                .then(data => setLeaveRequests(data || []))
+                .catch(() => {})
+                .finally(() => setLeaveLoading(false));
+        } catch (err) {
+            showToaster('error', 'Failed to submit leave application');
+        } finally {
+            setLeaveFormLoading(false);
+        }
+    }
 
     if (isLoading) {
         return (
@@ -211,6 +284,15 @@ export default function ProfilePage() {
                                     }`}
                             >
                                 Salary Details
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('attendance')}
+                                className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'attendance'
+                                        ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+                                    }`}
+                            >
+                                Attendance & Leave
                             </button>
                         </nav>
                     </div>
@@ -446,6 +528,149 @@ export default function ProfilePage() {
                                         <div className="text-4xl">💰</div>
                                     </div>
                                 </div>
+                            </div>
+                        )}
+
+                        {/* Attendance & Leave Tab */}
+                        {activeTab === 'attendance' && (
+                            <div className="bg-white shadow-lg w-full p-6 font-medium text-gray-500 border border-gray-200 rounded-xl dark:border-gray-700 dark:text-gray-400 dark:bg-gray-800">
+                                {/* Sub-tabs for Attendance & Leave */}
+                                <div className="mb-6 border-b border-gray-200 dark:border-gray-700">
+                                    <nav className="flex space-x-8" aria-label="Attendance & Leave Subtabs">
+                                        <button
+                                            onClick={() => setAttendanceSubTab('attendance')}
+                                            className={`py-2 px-1 border-b-2 font-medium text-sm ${attendanceSubTab === 'attendance'
+                                                ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400'
+                                                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+                                            }`}
+                                        >
+                                            Attendance Logs
+                                        </button>
+                                        <button
+                                            onClick={() => setAttendanceSubTab('leave')}
+                                            className={`py-2 px-1 border-b-2 font-medium text-sm ${attendanceSubTab === 'leave'
+                                                ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400'
+                                                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+                                            }`}
+                                        >
+                                            Leave Requests
+                                        </button>
+                                    </nav>
+                                </div>
+                                {/* Attendance Logs Table */}
+                                {attendanceSubTab === 'attendance' && (
+                                    <>
+                                        <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Attendance Logs (Last 30 Days)</h4>
+                                        {attendanceLoading ? (
+                                            <div className="text-center py-6 text-gray-400">Loading attendance logs...</div>
+                                        ) : attendanceError ? (
+                                            <div className="text-center py-6 text-red-500">{attendanceError}</div>
+                                        ) : attendanceLogs.length === 0 ? (
+                                            <div className="text-center py-6 text-gray-400">No attendance records found.</div>
+                                        ) : (
+                                            <div className="overflow-x-auto mb-8">
+                                                <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                                    <thead>
+                                                        <tr>
+                                                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Date</th>
+                                                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                                                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Remarks</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                                        {attendanceLogs.map((log, idx) => (
+                                                            <tr key={idx}>
+                                                                <td className="px-4 py-2 whitespace-nowrap text-gray-900 dark:text-white">{log.date}</td>
+                                                                <td className="px-4 py-2 whitespace-nowrap">
+                                                                    <span className={`inline-block px-2 py-1 rounded text-xs font-semibold ${log.status === 'Present' ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' : log.status === 'Absent' ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300'}`}>{log.status}</span>
+                                                                </td>
+                                                                <td className="px-4 py-2 whitespace-nowrap text-gray-500 dark:text-gray-300">{log.remarks || '-'}</td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        )}
+                                    </>
+                                )}
+                                {/* Leave Requests Table and Apply Button */}
+                                {attendanceSubTab === 'leave' && (
+                                    <>
+                                        <div className="flex justify-end mb-4">
+                                            <button onClick={() => setIsLeaveModalOpen(true)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">Apply Leave</button>
+                                        </div>
+                                        <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Leave Requests</h4>
+                                        {leaveLoading ? (
+                                            <div className="text-center py-6 text-gray-400">Loading leave requests...</div>
+                                        ) : leaveError ? (
+                                            <div className="text-center py-6 text-red-500">{leaveError}</div>
+                                        ) : leaveRequests.length === 0 ? (
+                                            <div className="text-center py-6 text-gray-400">No leave requests found.</div>
+                                        ) : (
+                                            <div className="overflow-x-auto">
+                                                <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                                    <thead>
+                                                        <tr>
+                                                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Type</th>
+                                                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">From</th>
+                                                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">To</th>
+                                                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                                                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Remarks</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                                        {leaveRequests.map((leave, idx) => (
+                                                            <tr key={idx}>
+                                                                <td className="px-4 py-2 whitespace-nowrap text-gray-900 dark:text-white">{leave.leaveTypeName || leave.type || '-'}</td>
+                                                                <td className="px-4 py-2 whitespace-nowrap text-gray-500 dark:text-gray-300">{leave.startDate}</td>
+                                                                <td className="px-4 py-2 whitespace-nowrap text-gray-500 dark:text-gray-300">{leave.endDate}</td>
+                                                                <td className="px-4 py-2 whitespace-nowrap">
+                                                                    <span className={`inline-block px-2 py-1 rounded text-xs font-semibold ${leave.status === 'Approved' ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' : leave.status === 'Rejected' ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300'}`}>{leave.status}</span>
+                                                                </td>
+                                                                <td className="px-4 py-2 whitespace-nowrap text-gray-500 dark:text-gray-300">{leave.remarks || '-'}</td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        )}
+                                    </>
+                                )}
+                                {/* Leave Application Modal */}
+                                {isLeaveModalOpen && (
+                                    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                                        <div className="bg-white dark:bg-gray-800 rounded-lg p-8 max-w-md w-full mx-4">
+                                            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Apply Leave</h3>
+                                            <form onSubmit={handleLeaveApplicationSubmit} className="space-y-4">
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Leave Type</label>
+                                                    <select required value={leaveForm.leaveTypeId} onChange={e => setLeaveForm(f => ({ ...f, leaveTypeId: e.target.value }))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                                                        <option value="">Select Leave Type</option>
+                                                        {leaveTypes.map(lt => <option key={lt.id} value={lt.id}>{lt.name}</option>)}
+                                                    </select>
+                                                </div>
+                                                <div className="grid grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Start Date</label>
+                                                        <input required type="date" value={leaveForm.startDate} onChange={e => setLeaveForm(f => ({ ...f, startDate: e.target.value }))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">End Date</label>
+                                                        <input required type="date" value={leaveForm.endDate} onChange={e => setLeaveForm(f => ({ ...f, endDate: e.target.value }))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Reason</label>
+                                                    <textarea required value={leaveForm.reason} onChange={e => setLeaveForm(f => ({ ...f, reason: e.target.value }))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white" rows="3" />
+                                                </div>
+                                                <div className="flex justify-end space-x-4 mt-6">
+                                                    <button type="button" onClick={() => setIsLeaveModalOpen(false)} className="px-4 py-2 text-gray-600 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors dark:text-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600">Cancel</button>
+                                                    <button type="submit" disabled={leaveFormLoading} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-60">{leaveFormLoading ? 'Submitting...' : 'Submit'}</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         )}
                     </div>

@@ -122,57 +122,46 @@ export default function StudentsComponent() {
 
     return (
         <>
-            <section className="bg-gray-50 dark:bg-gray-900 p-3 sm:p-5">
-                <div className="mx-auto max-w-screen-xl px-4 lg:px-4">
-                    {/* <!-- Start coding here --> */}
-                    <div className="bg-white dark:bg-gray-800 relative shadow-lg sm:rounded-lg overflow-hidden">
-                        <div className="flex flex-col md:flex-row space-y-3 md:space-y-0 md:space-x-4 p-4">
-                            <select id="classId" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 w-36"
-                                onChange={(e) => { selectClass(e.target.value); }} value={selectedClassId}>
+            <section className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 p-4 py-8 antialiased md:py-12">
+                <div className="mx-auto max-w-screen-xl px-4 2xl:px-0">
+                    <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-lg rounded-2xl shadow-2xl border border-white/30 dark:border-white/10 mb-8">
+                        <div className="flex flex-col md:flex-row space-y-3 md:space-y-0 md:space-x-4 p-6">
+                            <select id="classId" className="bg-white/60 dark:bg-gray-700/60 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-xl focus:ring-indigo-500 focus:border-indigo-500 block p-3 shadow-md transition-all duration-300 w-44" onChange={(e) => { selectClass(e.target.value); }} value={selectedClassId}>
                                 <option value="" disabled>Select class</option>
                                 {allClasses.map(cls => <option key={cls.id} value={cls.id}>{cls.name}</option>)}
                             </select>
-                            {/* <button type="button"
-                                onClick={showModal}
-                                className="flex items-center justify-center text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
-                                Search
-                            </button> */}
                         </div>
 
                         {selectedClassId && hasPrivilege(["STUDENTS.MANAGE"]) &&
-                            <div className="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4">
+                            <div className="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-6 border-t border-gray-200 dark:border-gray-700">
                                 <div className="w-full md:w-1/2">
                                     <form className="flex items-center">
                                         <label htmlFor="simple-search" className="sr-only">Search</label>
                                         <div className="relative w-full">
                                             <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                                                <svg aria-hidden="true" className="w-5 h-5 text-gray-500 dark:text-gray-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                                <svg aria-hidden="true" className="w-5 h-5 text-indigo-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
                                                     <path fillRule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clipRule="evenodd" />
                                                 </svg>
                                             </div>
-                                            <input type="text" id="simple-search" placeholder="Search"
-                                                className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full pl-10 p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                                                onChange={(e) => { filterCandidates(e.target.value) }} />
+                                            <input type="text" id="simple-search" placeholder="Search students..." className="bg-white/60 dark:bg-gray-700/60 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-xl focus:ring-indigo-500 focus:border-indigo-500 block w-full pl-10 p-3 shadow-md transition-all duration-300" onChange={(e) => { filterCandidates(e.target.value) }} />
                                         </div>
                                     </form>
                                 </div>
                                 <div className="w-full md:w-auto flex flex-col md:flex-row space-y-2 md:space-y-0 items-stretch md:items-center justify-end md:space-x-3 flex-shrink-0">
-                                    <button type="button"
-                                        onClick={showModal}
-                                        className="flex items-center justify-center text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
-                                        <svg className="h-3.5 w-3.5 mr-1" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <button type="button" onClick={showModal} className="flex items-center justify-center text-white bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 focus:ring-4 focus:ring-indigo-300 font-semibold rounded-xl text-sm px-5 py-2.5 shadow-lg transition-all duration-300">
+                                        <svg className="h-4 w-4 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                                             <path clipRule="evenodd" fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" />
                                         </svg>
                                         New Student
                                     </button>
                                     <div className="flex justify-end">
                                         <a className="group cursor-pointer mr-3" title="Import students" onClick={showFileUploadModal}>
-                                            <svg className="w-7 h-7 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                            <svg className="w-7 h-7 text-indigo-400 group-hover:text-indigo-600 transition duration-150" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                                                 <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 5v9m-5 0H5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-2M8 9l4-5 4 5m1 8h.01" />
                                             </svg>
                                         </a>
                                         <a className="group cursor-pointer" title="Export students" href={`/api/file-upload?classId=${selectedClassId}`}>
-                                            <svg className="w-7 h-7 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                            <svg className="w-7 h-7 text-indigo-400 group-hover:text-indigo-600 transition duration-150" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                                                 <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 13V4M7 14H5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-2m-1-5-4 5-4-5m9 8h.01" />
                                             </svg>
                                         </a>
@@ -181,15 +170,14 @@ export default function StudentsComponent() {
                             </div>
                         }
 
-                        <div className="overflow-x-auto p-4">
-                            <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-                                <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                        <div className="overflow-x-auto p-6">
+                            <table className="w-full text-sm text-left text-gray-700 dark:text-gray-200 rounded-xl overflow-hidden shadow-md">
+                                <thead className="text-xs text-indigo-700 uppercase bg-gradient-to-r from-indigo-100 to-purple-100 dark:from-gray-800 dark:to-gray-900 dark:text-indigo-300">
                                     <tr>
-                                        <th scope="col" className="px-4 py-3">Student name</th>
-                                        <th scope="col" className="px-4 py-3">Class</th>
-                                        <th scope="col" className="px-4 py-3">Roll no</th>
-                                        <th scope="col" className="px-4 py-3">Emergency contact</th>
-                                        {/* <th scope="col" className="px-4 py-3 flex justify-center">Actions</th> */}
+                                        <th scope="col" className="px-6 py-4">Student name</th>
+                                        <th scope="col" className="px-6 py-4">Class</th>
+                                        <th scope="col" className="px-6 py-4">Roll no</th>
+                                        <th scope="col" className="px-6 py-4">Emergency contact</th>
                                     </tr>
                                 </thead>
                                 <tbody className={selectedClassId && isDataLoading ? "animate-pulse" : ""}>
@@ -203,9 +191,9 @@ export default function StudentsComponent() {
                         </div>
                     </div>
                 </div>
+                {selectedClassId && <AddOrUpdateStudentModal closeModal={closeModal} classId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} isModalOpen={isModalOpen} />}
+                {selectedClassId && <StudentImportModal headerTitle="Import Students" closeModal={closeModal} selectedClassId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} allClasses={allClasses} isModalOpen={isModalOpen} />}
             </section>
-            {selectedClassId && <AddOrUpdateStudentModal closeModal={closeModal} classId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} isModalOpen={isModalOpen} />}
-            {selectedClassId && <StudentImportModal headerTitle="Import Students" closeModal={closeModal} selectedClassId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} allClasses={allClasses} isModalOpen={isModalOpen} />}
         </>
     )
 }
