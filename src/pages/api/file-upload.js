@@ -70,6 +70,24 @@ const handler = async (req, res, token) => {
                     await studentRepository.updateProfilePictureAsync(id, filePath);
 
                 return { message: 'File uploaded', imageUrl: filePath };
+            } else if (action == 'orglogo') {
+                const uploadDir = path.join(process.cwd(), 'public', 'org-logo');
+                if (!fs.existsSync(uploadDir)) {
+                    fs.mkdirSync(uploadDir, { recursive: true });
+                }
+
+                const form = new IncomingForm({ multiples: false, keepExtensions: true, uploadDir: uploadDir });
+
+                const files = await new Promise((resolve, reject) => {
+                    form.parse(req, (err, fields, files) => {
+                        if (err) reject(err);
+                        else resolve(files);
+                    });
+                })
+
+                const file = files.file;
+                const filePath = path.join('/org-logo', path.basename(file[0].filepath));
+                return { message: 'File uploaded', imageUrl: filePath };
             }
 
             break;

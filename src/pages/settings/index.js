@@ -120,6 +120,21 @@ export default function SettingsComponent({ children }) {
                             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 text-center">Billing settings</p>
                         </div>
                     </Link>
+
+                    <Link href="/settings/idcard" className="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white/80 backdrop-blur-sm px-6 py-8 hover:bg-white hover:shadow-2xl hover:scale-105 transition-all duration-300 dark:border-gray-700 dark:bg-gray-800/80 dark:hover:bg-gray-800 shadow-lg h-40">
+                        <div className="absolute inset-0 bg-gradient-to-br from-amber-500/10 to-yellow-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <div className="relative z-10 flex flex-col items-center justify-center h-full">
+                            <div className="flex items-center justify-center mb-4">
+                                <div className="p-3 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl shadow-lg group-hover:shadow-xl transition-shadow duration-300">
+                                    <svg className="w-8 h-8 text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                        <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Zm6-10.125a1.875 1.875 0 1 1-3.75 0 1.875 1.875 0 0 1 3.75 0Zm1.294 6.336a6.721 6.721 0 0 1-3.17.789 6.721 6.721 0 0 1-3.168-.789 3.376 3.376 0 0 1 6.338 0Z" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <span className="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors duration-300">ID Card</span>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 text-center">Card layout design</p>
+                        </div>
+                    </Link>
                 </div>
 
                 {/* Footer Section */}

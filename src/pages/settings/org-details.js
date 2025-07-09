@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { OrgService } from "@/services";
+import { OrgService, FileUploadService } from "@/services";
 import { useLoader, useToaster } from "@/shared/contexts";
 import { DatePickerComponent } from "@/shared/components";
 
 export default function OrgDetailsComponent() {
 
     const [errors, setErrors] = useState({});
-    const [orgDetails, setOrgDetails] = useState({ fullName: "", shortName: "", establishedOn: "", registrationNumber: "", contactNumber: "", fullAddress: "" });
+    const [orgDetails, setOrgDetails] = useState({ fullName: "", shortName: "", establishedOn: "", registrationNumber: "", contactNumber: "", fullAddress: "", logoUrl: "" });
     const { showLoader, hideLoader } = useLoader();
     const { showToaster } = useToaster();
 
@@ -22,11 +22,28 @@ export default function OrgDetailsComponent() {
         getOrg();
     }, [])
 
-
     const handleInputChange = (e) => {
         const { id, value } = e.target;
         setOrgDetails((prev) => ({ ...prev, [id]: value }));
     }
+
+    const handleLogoUpload = async (e) => {
+        e.preventDefault();
+        if (!e.target.files[0]) return;
+
+        const formData = new FormData();
+        formData.append('file', e.target.files[0]);
+
+        showLoader();
+        FileUploadService.uploadFile(`action=orglogo`, formData).then(data => {
+            setOrgDetails((prev) => ({ ...prev, logoUrl: data.imageUrl }));
+            showToaster("success", "Logo uploaded successfully");
+            hideLoader();
+        }).catch(error => {
+            showToaster("error", "Failed to upload logo");
+            hideLoader();
+        });
+    };
 
     const updateOrgDetails = () => {
         showLoader();
@@ -87,6 +104,32 @@ export default function OrgDetailsComponent() {
                                     placeholder="Full address" required=""
                                     onChange={handleInputChange} >
                                 </textarea>
+                            </div>
+                            <div className="sm:col-span-2">
+                                <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Organization Logo</label>
+                                <div className="flex items-center space-x-4">
+                                    <div className="flex-shrink-0">
+                                        {orgDetails.logoUrl ? (
+                                            <img src={orgDetails.logoUrl} alt="Organization Logo" className="w-16 h-16 rounded-lg object-cover border border-gray-300" />
+                                        ) : (
+                                            <div className="w-16 h-16 bg-gray-200 rounded-lg flex items-center justify-center border border-gray-300">
+                                                <svg className="w-8 h-8 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                                    <path fillRule="evenodd" d="M1.5 6a2.25 2.25 0 0 1 2.25-2.25h16.5A2.25 2.25 0 0 1 22.5 6v12a2.25 2.25 0 0 1-2.25 2.25H3.75A2.25 2.25 0 0 1 1.5 18V6ZM3 16.06V18c0 .414.336.75.75.75h16.5A.75.75 0 0 0 21 18v-1.94l-2.69-2.689a1.5 1.5 0 0 0-2.12 0l-.88.879.28.282a.75.75 0 1 1-1.06-1.06l.282-.282-1.94-1.939a1.5 1.5 0 0 0-2.12 0L3 16.061Zm10.125-7.81a1.125 1.125 0 1 1 2.25 0 1.125 1.125 0 0 1-2.25 0Z" clipRule="evenodd" />
+                                                </svg>
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div className="flex-1">
+                                        <label htmlFor="logo-upload" className="cursor-pointer inline-flex items-center px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg transition-colors duration-200">
+                                            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                            </svg>
+                                            Upload Logo
+                                        </label>
+                                        <input id="logo-upload" type="file" className="hidden" accept="image/*" onChange={handleLogoUpload} />
+                                        <p className="text-xs text-gray-500 mt-1">Recommended size: 200x200 pixels, Max size: 2MB</p>
+                                    </div>
+                                </div>
                             </div>
                             <div className="sm:col-span-2 flex justify-end mt-6">
                                 <button onClick={updateOrgDetails} className="inline-flex items-center rounded-lg text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">

@@ -7,6 +7,7 @@ CREATE TABLE Org (
     registrationNumber VARCHAR(50) NULL,
     contactNumber VARCHAR(50) NOT NULL,
     fullAddress VARCHAR(200) NOT NULL,
+    logoUrl VARCHAR(500) NULL,
     createdBy INT NOT NULL DEFAULT(0),
     createdOn DATETIME NOT NULL DEFAULT(NOW()),
     updatedBy INT NOT NULL DEFAULT(0),
@@ -573,8 +574,15 @@ CREATE TABLE IF NOT EXISTS AttendanceConfiguration (
     UNIQUE KEY uk_tenant (tenantId)
 );
 
-
-
+CREATE TABLE IF NOT EXISTS IdCardConfig (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    config JSON NOT NULL,
+    createdBy INT NOT NULL DEFAULT(0),
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL DEFAULT(0),
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
 
 CREATE VIEW GuardianBasicDetailsView
 AS

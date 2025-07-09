@@ -1,7 +1,8 @@
-import { FileUploadService, StudentService, ExaminationService } from '@/services';
+import { FileUploadService, StudentService, ExaminationService, IdCardConfigService } from '@/services';
 import { AddOrUpdateStudentModal, StudentFeePaymentModal } from '@/shared/modals';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
+import OrgService from '@/services/org.service';
 
 export default function StudentDetails() {
 
@@ -17,6 +18,9 @@ export default function StudentDetails() {
     const [promoteTargetSectionId, setPromoteTargetSectionId] = useState("");
     const [promoteLoading, setPromoteLoading] = useState(false);
     const [allClasses, setAllClasses] = useState([]);
+    const [orgDetails, setOrgDetails] = useState(null);
+    const [idCardConfig, setIdCardConfig] = useState(null);
+    const [idCardSide, setIdCardSide] = useState('front'); // 'front' or 'back'
 
     const fetchStudent = async () => {
         StudentService.getStudentsAsync(studentid).then(data => {
@@ -30,9 +34,14 @@ export default function StudentDetails() {
             ExaminationService.getStudentExamMarkViewByStudentIdAsync(studentid).then(setExamMarks).catch(() => setExamMarks([]));
         }
         // Fetch all classes for promotion modal
-        StudentService.getAllStudentsAsync().then(() => {}).catch(() => {}); // dummy to keep consistent
+        StudentService.getAllStudentsAsync().then(() => { }).catch(() => { }); // dummy to keep consistent
         import('@/services/class.service').then(mod => {
             mod.default.getAllClasses().then(setAllClasses).catch(() => setAllClasses([]));
+        });
+        // Fetch org details for ID card
+        OrgService.getOrgAsync().then(setOrgDetails).catch(() => setOrgDetails(null));
+        IdCardConfigService.getConfigAsync().then(response => {
+            setIdCardConfig(response && response.config ? JSON.parse(response.config) : {});
         });
     }, [studentid]);
 
@@ -103,7 +112,7 @@ export default function StudentDetails() {
                                     className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'profile'
                                         ? 'border-blue-500 text-blue-600 dark:text-blue-400'
                                         : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
-                                    }`}
+                                        }`}
                                 >
                                     Profile Details
                                 </button>
@@ -112,9 +121,18 @@ export default function StudentDetails() {
                                     className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'exams'
                                         ? 'border-blue-500 text-blue-600 dark:text-blue-400'
                                         : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
-                                    }`}
+                                        }`}
                                 >
                                     Exam Marks
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('idcard')}
+                                    className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'idcard'
+                                        ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+                                        }`}
+                                >
+                                    Identity Card
                                 </button>
                             </nav>
                         </div>
@@ -165,6 +183,159 @@ export default function StudentDetails() {
                                 <div className="mt-2">
                                     <h2 className="text-lg font-bold mb-4 text-gray-900 dark:text-white">Exam-wise Marks</h2>
                                     <ExamMarksTable examMarks={examMarks} />
+                                </div>
+                            )}
+                            {activeTab === 'idcard' && idCardConfig && (
+                                <div className="flex flex-col items-center mt-6">
+                                    <div className="mb-8 flex justify-center">
+                                        <div className="flex space-x-1 bg-gray-100 dark:bg-gray-700 rounded-xl p-1">
+                                            <button
+                                                onClick={() => setIdCardSide('front')}
+                                                className={`px-8 py-3 rounded-lg font-medium text-sm transition-all duration-200 ${idCardSide === 'front'
+                                                        ? 'bg-white dark:bg-gray-600 text-primary-600 dark:text-primary-400 shadow-md'
+                                                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
+                                                    }`}
+                                            >
+                                                <div className="flex items-center space-x-2">
+                                                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
+                                                    </svg>
+                                                    <span>Front View</span>
+                                                </div>
+                                            </button>
+                                            <button
+                                                onClick={() => setIdCardSide('back')}
+                                                className={`px-8 py-3 rounded-lg font-medium text-sm transition-all duration-200 ${idCardSide === 'back'
+                                                        ? 'bg-white dark:bg-gray-600 text-primary-600 dark:text-primary-400 shadow-md'
+                                                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
+                                                    }`}
+                                            >
+                                                <div className="flex items-center space-x-2">
+                                                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
+                                                    </svg>
+                                                    <span>Back View</span>
+                                                </div>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        id="id-card-print"
+                                        className="bg-white border rounded-lg shadow-lg p-0"
+                                        style={idCardConfig.orientation === 'landscape'
+                                            ? { width: 336, height: 212, minWidth: 336, minHeight: 212, maxWidth: 336, maxHeight: 212, position: 'relative', overflow: 'hidden', fontFamily: 'sans-serif' }
+                                            : { width: 212, height: 336, minWidth: 212, minHeight: 336, maxWidth: 212, maxHeight: 336, position: 'relative', overflow: 'hidden', fontFamily: 'sans-serif' }
+                                        }
+                                    >
+                                        {idCardSide === 'front' ? (
+                                            idCardConfig.front.map((el, idx) => el.show && (
+                                                <div
+                                                    key={el.key}
+                                                    style={{
+                                                        position: 'absolute',
+                                                        left: el.x,
+                                                        top: el.y,
+                                                        fontSize: el.fontSize,
+                                                        color: el.color,
+                                                        fontFamily: el.font,
+                                                        textAlign: el.align,
+                                                        transform: `rotate(${el.rotation || 0}deg)`,
+                                                        width: el.key === 'photo' || el.key.startsWith('custom') ? el.width : 'auto',
+                                                        height: el.key === 'photo' || el.key.startsWith('custom') ? el.height : 'auto',
+                                                        zIndex: 1,
+                                                        background: 'none',
+                                                        padding: 0,
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                    }}
+                                                >
+                                                    {el.key === 'orgName' && orgDetails?.fullName}
+                                                    {el.key === 'orgAddress' && orgDetails?.fullAddress}
+                                                    {el.key === 'studentName' && `${currentStudent?.firstName} ${currentStudent?.lastName}`}
+                                                    {el.key === 'class' && currentStudent?.className}
+                                                    {el.key === 'rollNo' && currentStudent?.regNo}
+                                                    {el.key === 'photo' && (
+                                                        <div style={{ width: el.width, height: el.height, background: '#eee', borderRadius: 4, border: '1px solid #ccc', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                            {currentStudent?.imageUrl ? (
+                                                                <img src={currentStudent.imageUrl} alt={currentStudent.firstName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                                            ) : (
+                                                                <svg className="w-8 h-8 text-gray-400" fill="currentColor" viewBox="0 0 24 24"><path fillRule="evenodd" d="M12 20a7.966 7.966 0 0 1-5.002-1.756l.002.001v-.683c0-1.794 1.492-3.25 3.333-3.25h3.334c1.84 0 3.333 1.456 3.333 3.25v.683A7.966 7.966 0 0 1 12 20ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10c0 5.5-4.44 9.963-9.932 10h-.138C6.438 21.962 2 17.5 2 12Zm10-5c-1.84 0-3.333 1.455-3.333 3.25S10.159 13.5 12 13.5c1.84 0 3.333-1.455 3.333-3.25S13.841 7 12 7Z" clipRule="evenodd" /></svg>
+                                                            )}
+                                                        </div>
+                                                    )}
+                                                    {el.key === 'logo' && (
+                                                        <div style={{ width: el.width, height: el.height, background: '#f0f0f0', borderRadius: 4, border: '1px solid #ccc', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                            {orgDetails?.logoUrl ? (
+                                                                <img src={orgDetails.logoUrl} alt="Organization Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                                                            ) : (
+                                                                <svg className="w-6 h-6 text-gray-500" fill="currentColor" viewBox="0 0 24 24">
+                                                                    <path fillRule="evenodd" d="M1.5 6a2.25 2.25 0 0 1 2.25-2.25h16.5A2.25 2.25 0 0 1 22.5 6v12a2.25 2.25 0 0 1-2.25 2.25H3.75A2.25 2.25 0 0 1 1.5 18V6ZM3 16.06V18c0 .414.336.75.75.75h16.5A.75.75 0 0 0 21 18v-1.94l-2.69-2.689a1.5 1.5 0 0 0-2.12 0l-.88.879.28.282a.75.75 0 1 1-1.06-1.06l.282-.282-1.94-1.939a1.5 1.5 0 0 0-2.12 0L3 16.061Zm10.125-7.81a1.125 1.125 0 1 1 2.25 0 1.125 1.125 0 0 1-2.25 0Z" clipRule="evenodd" />
+                                                                </svg>
+                                                            )}
+                                                        </div>
+                                                    )}
+                                                    {el.key.startsWith('custom') && el.label}
+                                                </div>
+                                            ))
+                                        ) : (
+                                            idCardConfig.back && idCardConfig.back.map((el, idx) => el.show && (
+                                                <div
+                                                    key={el.key}
+                                                    style={{
+                                                        position: 'absolute',
+                                                        left: el.x,
+                                                        top: el.y,
+                                                        fontSize: el.fontSize,
+                                                        color: el.color,
+                                                        fontFamily: el.font,
+                                                        textAlign: el.align,
+                                                        transform: `rotate(${el.rotation || 0}deg)`,
+                                                        width: el.key === 'photo' || el.key === 'logo' || el.key.startsWith('custom') ? el.width : 'auto',
+                                                        height: el.key === 'photo' || el.key === 'logo' || el.key.startsWith('custom') ? el.height : 'auto',
+                                                        zIndex: 1,
+                                                        background: 'none',
+                                                        padding: 0,
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                    }}
+                                                >
+                                                    {el.key === 'orgName' && orgDetails?.fullName}
+                                                    {el.key === 'orgAddress' && orgDetails?.fullAddress}
+                                                    {el.key === 'studentName' && `${currentStudent?.firstName} ${currentStudent?.lastName}`}
+                                                    {el.key === 'class' && currentStudent?.className}
+                                                    {el.key === 'rollNo' && currentStudent?.regNo}
+                                                    {el.key === 'photo' && (
+                                                        <div style={{ width: el.width, height: el.height, background: '#eee', borderRadius: 4, border: '1px solid #ccc', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                            {currentStudent?.imageUrl ? (
+                                                                <img src={currentStudent.imageUrl} alt={currentStudent.firstName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                                            ) : (
+                                                                <svg className="w-8 h-8 text-gray-400" fill="currentColor" viewBox="0 0 24 24"><path fillRule="evenodd" d="M12 20a7.966 7.966 0 0 1-5.002-1.756l.002.001v-.683c0-1.794 1.492-3.25 3.333-3.25h3.334c1.84 0 3.333 1.456 3.333 3.25v.683A7.966 7.966 0 0 1 12 20ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10c0 5.5-4.44 9.963-9.932 10h-.138C6.438 21.962 2 17.5 2 12Zm10-5c-1.84 0-3.333 1.455-3.333 3.25S10.159 13.5 12 13.5c1.84 0 3.333-1.455 3.333-3.25S13.841 7 12 7Z" clipRule="evenodd" /></svg>
+                                                            )}
+                                                        </div>
+                                                    )}
+                                                    {el.key === 'logo' && (
+                                                        <div style={{ width: el.width, height: el.height, background: '#f0f0f0', borderRadius: 4, border: '1px solid #ccc', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                            {orgDetails?.logoUrl ? (
+                                                                <img src={orgDetails.logoUrl} alt="Organization Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                                                            ) : (
+                                                                <svg className="w-6 h-6 text-gray-500" fill="currentColor" viewBox="0 0 24 24">
+                                                                    <path fillRule="evenodd" d="M1.5 6a2.25 2.25 0 0 1 2.25-2.25h16.5A2.25 2.25 0 0 1 22.5 6v12a2.25 2.25 0 0 1-2.25 2.25H3.75A2.25 2.25 0 0 1 1.5 18V6ZM3 16.06V18c0 .414.336.75.75.75h16.5A.75.75 0 0 0 21 18v-1.94l-2.69-2.689a1.5 1.5 0 0 0-2.12 0l-.88.879.28.282a.75.75 0 1 1-1.06-1.06l.282-.282-1.94-1.939a1.5 1.5 0 0 0-2.12 0L3 16.061Zm10.125-7.81a1.125 1.125 0 1 1 2.25 0 1.125 1.125 0 0 1-2.25 0Z" clipRule="evenodd" />
+                                                                </svg>
+                                                            )}
+                                                        </div>
+                                                    )}
+                                                    {el.key.startsWith('custom') && el.label}
+                                                </div>
+                                            ))
+                                        )}
+                                    </div>
+                                    <div className="flex space-x-4 mt-8">
+                                        <button onClick={() => printIdCard(idCardConfig.orientation)} className="px-4 py-2 bg-blue-600 text-white rounded shadow hover:bg-blue-700">Print</button>
+                                        <button onClick={() => downloadIdCard(idCardConfig.orientation)} className="px-4 py-2 bg-green-600 text-white rounded shadow hover:bg-green-700">Download</button>
+                                    </div>
                                 </div>
                             )}
                         </div>
@@ -544,4 +715,29 @@ function ExamMarksTable({ examMarks }) {
             })}
         </div>
     );
+}
+
+function printIdCard(orientation) {
+    const printContents = document.getElementById('id-card-print').innerHTML;
+    const win = window.open('', '', orientation === 'portrait' ? 'height=700,width=500' : 'height=500,width=700');
+    win.document.write('<html><head><title>ID Card</title>');
+    win.document.write('<link rel="stylesheet" href="/styles/globals.css" />');
+    win.document.write('</head><body >');
+    win.document.write(printContents);
+    win.document.write('</body></html>');
+    win.document.close();
+    win.focus();
+    setTimeout(() => { win.print(); win.close(); }, 500);
+}
+
+function downloadIdCard(orientation) {
+    import('html2canvas').then(html2canvas => {
+        const card = document.getElementById('id-card-print');
+        html2canvas.default(card, { width: orientation === 'portrait' ? 212 : 336, height: orientation === 'portrait' ? 336 : 212 }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = `id-card-${orientation}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+    });
 }
