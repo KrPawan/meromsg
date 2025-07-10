@@ -116,10 +116,10 @@ export default function ConfigureTimeTableModal({ selectedClass, fetchData, clos
                                     ))}
                                 </tbody>
                             </table>
-                            <div className="flex items-center justify-end mt-4">
-                            <button type="button" onClick={saveOrUpdateTimeTable} className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-                                Save changes
-                            </button>
+                            <div className="flex items-center justify-end mt-8">
+                                <button type="button" onClick={saveOrUpdateTimeTable} className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-semibold rounded-lg text-base px-6 py-2.5 shadow-md transition-all duration-150 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
+                                    Save changes
+                                </button>
                             </div>
                         </div>
                     </div>

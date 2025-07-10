@@ -376,7 +376,7 @@ function NoClassFound() {
             {/*</svg>*/}
             <div>
                 <p className="ml-3 text-3xl font-light text-gray-500 dark:text-gray-400">No classes found</p>
-                <Link href="/settings/classes" className="text-sm font-medium text-primary-600 dark:text-primary-500 ml-3 cursor-pointer">Congifure now</Link>
+                <Link href="/settings/classes" className="text-sm font-medium text-primary-600 dark:text-primary-500 ml-3 cursor-pointer">Configure now</Link>
             </div>
         </div>
     );

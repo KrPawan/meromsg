@@ -308,7 +308,7 @@ function AddOrUpdateSubjectsModal({ classId, closeModal }) {
     const handleSubjectChange = (index, target) => {
         const { name, value } = target;
         const updatedSubjects = [...subjects];
-        updatedSubjects[index][name] = value;
+        updatedSubjects[index][name] = value ? value : null;
         setSubjects(updatedSubjects)
     };
 

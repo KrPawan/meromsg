@@ -1,4 +1,4 @@
-CREATE TABLE Org (
+CREATE TABLE IF NOT EXISTS Org (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     fullName VARCHAR(100) NOT NULL,
@@ -14,7 +14,7 @@ CREATE TABLE Org (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE OAuthUser (
+CREATE TABLE IF NOT EXISTS OAuthUser (
     id INT(11) AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     userId INT(11) NOT NULL,
@@ -25,7 +25,7 @@ CREATE TABLE OAuthUser (
     status SMALLINT NOT NULL
 );
 
-CREATE TABLE User (
+CREATE TABLE IF NOT EXISTS User (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     firstName VARCHAR(100) NOT NULL,
@@ -51,7 +51,7 @@ CREATE TABLE User (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE UserRole (
+CREATE TABLE IF NOT EXISTS UserRole (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     name VARCHAR(100) NOT NULL,
@@ -63,7 +63,7 @@ CREATE TABLE UserRole (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE UserRoleMapping (
+CREATE TABLE IF NOT EXISTS UserRoleMapping (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     userId INT NOT NULL,
@@ -74,7 +74,7 @@ CREATE TABLE UserRoleMapping (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE AcademicDetails (
+CREATE TABLE IF NOT EXISTS AcademicDetails (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     noOfPeriods INT NOT NULL,
@@ -90,7 +90,7 @@ CREATE TABLE AcademicDetails (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE AttendanceLogs (
+CREATE TABLE IF NOT EXISTS AttendanceLogs (
     id INT(11) AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     year INT(11) NOT NULL,
@@ -108,7 +108,7 @@ CREATE TABLE AttendanceLogs (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE Billing (
+CREATE TABLE IF NOT EXISTS Billing (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     billNumber VARCHAR(100) NOT NULL,
@@ -128,7 +128,7 @@ CREATE TABLE Billing (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE Class (
+CREATE TABLE IF NOT EXISTS Class (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     identifier VARCHAR(20) NOT NULL,
@@ -140,7 +140,7 @@ CREATE TABLE Class (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE Section (
+CREATE TABLE IF NOT EXISTS Section (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     classId INT NOT NULL,
@@ -151,7 +151,7 @@ CREATE TABLE Section (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE Subject (
+CREATE TABLE IF NOT EXISTS Subject (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     classId INT NOT NULL,
@@ -164,7 +164,7 @@ CREATE TABLE Subject (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE FeeEstimate (
+CREATE TABLE IF NOT EXISTS FeeEstimate (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     studentId INT NOT NULL,
@@ -179,7 +179,7 @@ CREATE TABLE FeeEstimate (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE FeeComponent (
+CREATE TABLE IF NOT EXISTS FeeComponent (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     name VARCHAR(100) NOT NULL,
@@ -192,7 +192,7 @@ CREATE TABLE FeeComponent (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE FeeStructure (
+CREATE TABLE IF NOT EXISTS FeeStructure (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     classId INT NOT NULL,
@@ -206,7 +206,7 @@ CREATE TABLE FeeStructure (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE ExcelImportRequest (
+CREATE TABLE IF NOT EXISTS ExcelImportRequest (
     id INT(11) AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     fileName VARCHAR(500) NOT NULL,
@@ -219,7 +219,7 @@ CREATE TABLE ExcelImportRequest (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE Guardian (
+CREATE TABLE IF NOT EXISTS Guardian (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     firstName VARCHAR(100) NOT NULL,
@@ -236,7 +236,7 @@ CREATE TABLE Guardian (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE ErrorLogs (
+CREATE TABLE IF NOT EXISTS ErrorLogs (
     id INT(11) AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     method VARCHAR(10) NOT NULL,
@@ -246,7 +246,7 @@ CREATE TABLE ErrorLogs (
     createdOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE RollNumberConfiguration (
+CREATE TABLE IF NOT EXISTS RollNumberConfiguration (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     classId INT NOT NULL,
@@ -260,7 +260,7 @@ CREATE TABLE RollNumberConfiguration (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE BillNumberConfiguration (
+CREATE TABLE IF NOT EXISTS BillNumberConfiguration (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     prefix VARCHAR(100) NOT NULL,
@@ -274,7 +274,7 @@ CREATE TABLE BillNumberConfiguration (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE ReceiptNumberConfiguration (
+CREATE TABLE IF NOT EXISTS ReceiptNumberConfiguration (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     prefix VARCHAR(100) NOT NULL,
@@ -288,7 +288,7 @@ CREATE TABLE ReceiptNumberConfiguration (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE FiscalYearDetail (
+CREATE TABLE IF NOT EXISTS FiscalYearDetail (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     name VARCHAR(100) NOT NULL,
@@ -301,7 +301,7 @@ CREATE TABLE FiscalYearDetail (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE Designation (
+CREATE TABLE IF NOT EXISTS Designation (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     name VARCHAR(100) NOT NULL,
@@ -312,7 +312,7 @@ CREATE TABLE Designation (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE Location (
+CREATE TABLE IF NOT EXISTS Location (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     name VARCHAR(100) NOT NULL,
@@ -328,7 +328,7 @@ CREATE TABLE Location (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE Department (
+CREATE TABLE IF NOT EXISTS Department (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     name VARCHAR(100) NOT NULL,
@@ -339,7 +339,7 @@ CREATE TABLE Department (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE Payment (
+CREATE TABLE IF NOT EXISTS Payment (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     receiptNumber VARCHAR(100) NOT NULL,
@@ -357,7 +357,7 @@ CREATE TABLE Payment (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE Student (
+CREATE TABLE IF NOT EXISTS Student (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     regNo VARCHAR(50) NULL,
@@ -379,7 +379,7 @@ CREATE TABLE Student (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE StudentClassMapping (
+CREATE TABLE IF NOT EXISTS StudentClassMapping (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     studentId INT NOT NULL,
@@ -391,7 +391,7 @@ CREATE TABLE StudentClassMapping (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE TimeTable (
+CREATE TABLE IF NOT EXISTS TimeTable (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     classId INT NOT NULL,
@@ -406,7 +406,7 @@ CREATE TABLE TimeTable (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE AccountVerificationRequest (
+CREATE TABLE IF NOT EXISTS AccountVerificationRequest (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NULL,
     userId INT NOT NULL,
@@ -418,7 +418,7 @@ CREATE TABLE AccountVerificationRequest (
     createdOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE SalaryComponent (
+CREATE TABLE IF NOT EXISTS SalaryComponent (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     name VARCHAR(100) NOT NULL,
@@ -431,7 +431,7 @@ CREATE TABLE SalaryComponent (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE TABLE EmployeeSalary (
+CREATE TABLE IF NOT EXISTS EmployeeSalary (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     userId INT NOT NULL,
@@ -459,10 +459,7 @@ CREATE TABLE IF NOT EXISTS SalarySheet (
     createdBy INT NOT NULL,
     createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
     updatedBy INT,
-    updatedOn DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    INDEX idx_tenant_month_year (tenantId, month, year),
-    INDEX idx_status (status),
-    INDEX idx_created_by (createdBy)
+    updatedOn DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
 -- Create SalarySheetItem table
@@ -482,17 +479,8 @@ CREATE TABLE IF NOT EXISTS SalarySheetItem (
     createdBy INT NOT NULL,
     createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
     updatedBy INT,
-    updatedOn DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (salarySheetId) REFERENCES SalarySheet(id) ON DELETE CASCADE,
-    FOREIGN KEY (userId) REFERENCES User(id) ON DELETE CASCADE,
-    INDEX idx_salary_sheet_id (salarySheetId),
-    INDEX idx_user_id (userId),
-    INDEX idx_status (status)
+    updatedOn DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
-
--- Add indexes for better performance
-CREATE INDEX idx_salary_sheet_tenant ON SalarySheet(tenantId);
-CREATE INDEX idx_salary_sheet_item_tenant ON SalarySheetItem(tenantId); 
 
 
 -- Employee Attendance Table
@@ -509,10 +497,7 @@ CREATE TABLE IF NOT EXISTS EmployeeAttendance (
     createdBy INT NOT NULL,
     createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
     updatedBy INT NULL,
-    updatedOn DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
-    INDEX idx_tenant_user_date (tenantId, userId, date),
-    INDEX idx_date (date),
-    INDEX idx_user (userId)
+    updatedOn DATETIME NULL ON UPDATE CURRENT_TIMESTAMP
 );
 
 -- Leave Types Table
@@ -527,9 +512,7 @@ CREATE TABLE IF NOT EXISTS LeaveType (
     createdBy INT NOT NULL,
     createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
     updatedBy INT NULL,
-    updatedOn DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
-    INDEX idx_tenant (tenantId),
-    UNIQUE KEY uk_tenant_name (tenantId, name)
+    updatedOn DATETIME NULL ON UPDATE CURRENT_TIMESTAMP
 );
 
 -- Leave Applications Table
@@ -549,11 +532,7 @@ CREATE TABLE IF NOT EXISTS LeaveApplication (
     createdBy INT NOT NULL,
     createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
     updatedBy INT NULL,
-    updatedOn DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
-    INDEX idx_tenant_user (tenantId, userId),
-    INDEX idx_status (status),
-    INDEX idx_dates (startDate, endDate),
-    FOREIGN KEY (leaveTypeId) REFERENCES LeaveType(id) ON DELETE CASCADE
+    updatedOn DATETIME NULL ON UPDATE CURRENT_TIMESTAMP
 );
 
 -- Attendance Configuration Table
@@ -569,9 +548,7 @@ CREATE TABLE IF NOT EXISTS AttendanceConfiguration (
     createdBy INT NOT NULL,
     createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
     updatedBy INT NULL,
-    updatedOn DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
-    INDEX idx_tenant (tenantId),
-    UNIQUE KEY uk_tenant (tenantId)
+    updatedOn DATETIME NULL ON UPDATE CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS IdCardConfig (
@@ -584,7 +561,54 @@ CREATE TABLE IF NOT EXISTS IdCardConfig (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
-CREATE VIEW GuardianBasicDetailsView
+CREATE TABLE IF NOT EXISTS AcademicYear (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    name VARCHAR(50) NOT NULL,
+    startDate DATE NOT NULL,
+    endDate DATE NOT NULL,
+    status ENUM('current', 'completed') NOT NULL DEFAULT 'completed',
+    createdBy INT NOT NULL DEFAULT(0),
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL DEFAULT(0),
+    updatedOn DATETIME NOT NULL DEFAULT(NOW()),
+    UNIQUE KEY uk_tenant_name (tenantId, name)
+);
+
+CREATE TABLE IF NOT EXISTS Examination (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    academicYearId INT NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    startDate DATE NOT NULL,
+    endDate DATE NOT NULL,
+    isFinal BOOLEAN DEFAULT FALSE,
+    isUsedInFinalGrade BOOLEAN DEFAULT FALSE,
+    weightage DECIMAL(5,2) DEFAULT 0.00,
+    createdBy INT NOT NULL DEFAULT(0),
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL DEFAULT(0),
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
+
+CREATE TABLE IF NOT EXISTS StudentExamMark (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    studentId INT NOT NULL,
+    examId INT NOT NULL,
+    examType ENUM('examination', 'unittest') NOT NULL,
+    subjectId INT NOT NULL,
+    marksObtained DECIMAL(5,2) NOT NULL,
+    maxMarks DECIMAL(5,2) NOT NULL,
+    percentage DECIMAL(5,2) GENERATED ALWAYS AS ((marksObtained / maxMarks) * 100) STORED,
+    remarks TEXT NULL,
+    createdBy INT NOT NULL DEFAULT(0),
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL DEFAULT(0),
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
+
+CREATE VIEW IF NOT EXISTS GuardianBasicDetailsView
 AS
 (SELECT
   G.id as userId,
@@ -601,7 +625,7 @@ INNER JOIN Org O ON O.tenantId = G.tenantId
 LEFT JOIN AcademicDetails AD ON AD.tenantId = G.tenantId
 );
 
-CREATE VIEW ClassStudentView 
+CREATE VIEW IF NOT EXISTS ClassStudentView 
 AS
 (SELECT
     s.id,
@@ -628,7 +652,7 @@ INNER JOIN Class c ON c.id = scm.classId AND c.tenantId = s.tenantId
 LEFT JOIN Section sec ON sec.id = scm.sectionId AND sec.tenantId = s.tenantId
 );
 
-CREATE VIEW UserBasicDetailsView
+CREATE VIEW IF NOT EXISTS UserBasicDetailsView
 AS
 (SELECT
   U.id as userId,

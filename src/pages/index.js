@@ -20,7 +20,7 @@ export default function Home() {
     } else if (status == 'unauthenticated') {
         router.push('/sign-in');
     } else {
-        return <>Loading...</>
+        return <div className="flex items-center justify-center min-h-screen text-lg text-gray-500 dark:text-gray-300">Loading...</div>;
     }
 
     return <></>;

@@ -117,9 +117,9 @@ export default function StudentImportModal({ headerTitle, closeModal, allClasses
                             </label>
                         </div>
                         {fileDetails &&
-                            <div className="w-full flex items-center justify-center mt-5">
+                            <div className="w-full flex items-center justify-center mt-8">
                                 <button type="button" onClick={importStudents}
-                                    className="flex items-center justify-center text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
+                                    className="flex items-center justify-center text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-semibold rounded-lg text-base px-6 py-2.5 shadow-md transition-all duration-150 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
                                     Import now
                                 </button>
                             </div>

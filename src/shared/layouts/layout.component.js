@@ -14,7 +14,7 @@ export default function LayoutComponent({ children }) {
     }
 
     return (
-        <div className="antialiased bg-gray-50 dark:bg-gray-900 h-screen">
+        <div className="antialiased bg-gray-50 dark:bg-gray-900 min-h-screen">
             <HeaderComponent user={data.user} org={data.org} />
             <SidebarComponent user={data.user} />
             <main className="md:ml-64 h-auto">
