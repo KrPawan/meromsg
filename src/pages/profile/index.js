@@ -1,4 +1,5 @@
-import { FileUploadService, PayrollService, UserService, HRMSService } from '@/services';
+import { FileUploadService, HRMSService, PayrollService, UserService } from '@/services';
+import { DatePickerComponent } from '@/shared/components';
 import { useLoader, useToaster } from '@/shared/contexts';
 import { useEffect, useState } from 'react';
 
@@ -652,11 +653,25 @@ export default function ProfilePage() {
                                                 <div className="grid grid-cols-2 gap-4">
                                                     <div>
                                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Start Date</label>
-                                                        <input required type="date" value={leaveForm.startDate} onChange={e => setLeaveForm(f => ({ ...f, startDate: e.target.value }))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                                                        <DatePickerComponent
+                                                            id="profile-leave-start-date"
+                                                            name="profile-leave-start-date"
+                                                            value={leaveForm.startDate}
+                                                            onChange={e => setLeaveForm(f => ({ ...f, startDate: e.target.value }))}
+                                                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                                            placeholder="Select date"
+                                                        />
                                                     </div>
                                                     <div>
                                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">End Date</label>
-                                                        <input required type="date" value={leaveForm.endDate} onChange={e => setLeaveForm(f => ({ ...f, endDate: e.target.value }))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+                                                        <DatePickerComponent
+                                                            id="profile-leave-end-date"
+                                                            name="profile-leave-end-date"
+                                                            value={leaveForm.endDate}
+                                                            onChange={e => setLeaveForm(f => ({ ...f, endDate: e.target.value }))}
+                                                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                                            placeholder="Select date"
+                                                        />
                                                     </div>
                                                 </div>
                                                 <div>

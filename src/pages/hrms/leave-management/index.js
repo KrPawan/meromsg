@@ -1,4 +1,5 @@
 import { HRMSService, UserService } from '@/services';
+import { DatePickerComponent } from '@/shared/components';
 import { useLoader, useToaster } from '@/shared/contexts';
 import { useEffect, useState } from 'react';
 
@@ -439,22 +440,26 @@ export default function LeaveManagementComponent() {
                                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                                 Start Date
                                             </label>
-                                            <input
-                                                type="date"
+                                            <DatePickerComponent
+                                                id="leave-start-date"
+                                                name="leave-start-date"
                                                 value={leaveApplicationForm.startDate}
-                                                onChange={(e) => setLeaveApplicationForm(prev => ({ ...prev, startDate: e.target.value }))}
+                                                onChange={e => setLeaveApplicationForm(prev => ({ ...prev, startDate: e.target.value }))}
                                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                                placeholder="Select date"
                                             />
                                         </div>
                                         <div>
                                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                                 End Date
                                             </label>
-                                            <input
-                                                type="date"
+                                            <DatePickerComponent
+                                                id="leave-end-date"
+                                                name="leave-end-date"
                                                 value={leaveApplicationForm.endDate}
-                                                onChange={(e) => setLeaveApplicationForm(prev => ({ ...prev, endDate: e.target.value }))}
+                                                onChange={e => setLeaveApplicationForm(prev => ({ ...prev, endDate: e.target.value }))}
                                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                                placeholder="Select date"
                                             />
                                         </div>
                                     </div>

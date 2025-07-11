@@ -16,6 +16,8 @@ export default class AcademicDetailsRepository {
                 let academicYear = await this.academicYearTable.singleOrDefault(academicDetails.academicYearId);
                 if (this.academicDetailsTable.compareFromNow(academicYear.endDate) != 1) {
                     await this.academicYearTable.updateAsync(academicYear.id, { status: 'completed' });
+                } else {
+                    academicDetails = { ...academicDetails, academicYearName: academicYear.name, startDate: academicYear.startDate, endDate: academicYear.endDate };
                 }
             }
         }

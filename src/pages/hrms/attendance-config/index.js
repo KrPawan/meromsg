@@ -1,4 +1,5 @@
 import { HRMSService } from '@/services';
+import { DatePickerComponent } from '@/shared/components';
 import { useLoader, useToaster } from '@/shared/contexts';
 import { useEffect, useState } from 'react';
 
@@ -200,19 +201,21 @@ export default function AttendanceConfigComponent() {
 
                     <div className="space-y-4">
                         {config.holidays.map((holiday, index) => (
-                            <div key={index} className="flex items-center space-x-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                                <input
-                                    type="date"
+                            <div key={index} className="grid grid-cols-2 gap-4 mb-4">
+                                <DatePickerComponent
+                                    id={`holiday-date-${index}`}
+                                    name={`holiday-date-${index}`}
                                     value={holiday.date}
-                                    onChange={(e) => updateHoliday(index, 'date', e.target.value)}
-                                    className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-600 dark:border-gray-500 dark:text-white"
+                                    onChange={e => updateHoliday(index, 'date', e.target.value)}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                    placeholder="Select date"
                                 />
                                 <input
                                     type="text"
-                                    placeholder="Holiday Name"
                                     value={holiday.name}
-                                    onChange={(e) => updateHoliday(index, 'name', e.target.value)}
-                                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-600 dark:border-gray-500 dark:text-white"
+                                    onChange={e => updateHoliday(index, 'name', e.target.value)}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                    placeholder="Holiday name"
                                 />
                                 <button
                                     onClick={() => removeHoliday(index)}

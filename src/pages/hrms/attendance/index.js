@@ -1,4 +1,5 @@
 import { HRMSService, UserService } from '@/services';
+import { DatePickerComponent } from '@/shared/components';
 import { useLoader, useToaster } from '@/shared/contexts';
 import { useEffect, useState } from 'react';
 
@@ -132,11 +133,13 @@ export default function EmployeeAttendanceComponent() {
                             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                                 Date:
                             </label>
-                            <input
-                                type="date"
+                            <DatePickerComponent
+                                id="attendance-date"
+                                name="attendance-date"
                                 value={selectedDate}
-                                onChange={(e) => setSelectedDate(e.target.value)}
+                                onChange={e => setSelectedDate(e.target.value)}
                                 className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                placeholder="Select date"
                             />
                         </div>
                         <button
