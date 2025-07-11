@@ -8,10 +8,12 @@ import { FlowbiteScript } from "@/lib";
 import { LoaderProvider, RoleGuardProvider, ToasterProvider } from "@/shared/contexts";
 import Script from "next/script";
 import { UserType } from "@/shared/models";
+import { BreadcrumbComponent, generateBreadcrumbs } from "@/shared/components";
 
 export default function App({ Component, pageProps }) {
 
     const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const router = useRouter();
 
     return (
         <>
@@ -24,6 +26,10 @@ export default function App({ Component, pageProps }) {
                             <Auth setIsLoggedIn={setIsLoggedIn}>
                                 {isLoggedIn ? (
                                     <LayoutComponent>
+                                        {/* Breadcrumb Navigation */}
+                                        {/*<div className="mt-4 ml-4">*/}
+                                        {/*    <BreadcrumbComponent items={generateBreadcrumbs(router.pathname)} />*/}
+                                        {/*</div>*/}
                                         <Component {...pageProps} />
                                     </LayoutComponent>
                                 ) : (
@@ -63,7 +69,7 @@ function Auth({ children, setIsLoggedIn }) {
                         router.push("/dashboard");
                     }
                 }
-                
+
             }
         }
     }, [status, setIsLoggedIn]);

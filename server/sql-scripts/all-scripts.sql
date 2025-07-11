@@ -8,10 +8,10 @@ CREATE TABLE IF NOT EXISTS Org (
     contactNumber VARCHAR(50) NOT NULL,
     fullAddress VARCHAR(200) NOT NULL,
     logoUrl VARCHAR(500) NULL,
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS OAuthUser (
@@ -42,13 +42,13 @@ CREATE TABLE IF NOT EXISTS User (
     locationId INT NULL,
     educationDetails VARCHAR(2000) NULL,
     experienceDetails VARCHAR(2000) NULL,
-    invitationStatus SMALLINT NOT NULL DEFAULT(0),
-    accountStatus SMALLINT NOT NULL DEFAULT(0),
+    invitationStatus SMALLINT NOT NULL DEFAULT 0,
+    accountStatus SMALLINT NOT NULL DEFAULT 0,
     imageUrl VARCHAR(500) NULL,
     createdBy INT NOT NULL,
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL,
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS UserRole (
@@ -58,9 +58,9 @@ CREATE TABLE IF NOT EXISTS UserRole (
     description VARCHAR(500) NULL,
     permissions VARCHAR(500) NOT NULL,
     createdBy INT NOT NULL,
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL,
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS UserRoleMapping (
@@ -69,9 +69,9 @@ CREATE TABLE IF NOT EXISTS UserRoleMapping (
     userId INT NOT NULL,
     userRoleId INT NOT NULL,
     createdBy INT NOT NULL,
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL,
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS AcademicDetails (
@@ -84,10 +84,10 @@ CREATE TABLE IF NOT EXISTS AcademicDetails (
     endDate DATE NULL,
     attendance VARCHAR(50) NOT NULL,
     weekends VARCHAR(100) NULL,
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS AttendanceLogs (
@@ -102,10 +102,10 @@ CREATE TABLE IF NOT EXISTS AttendanceLogs (
     periodId INT(11) NOT NULL,
     subjectId INT(11) NULL,
     status VARCHAR(2) NOT NULL,
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS Billing (
@@ -116,16 +116,16 @@ CREATE TABLE IF NOT EXISTS Billing (
     studentId INT NOT NULL,
     feeComponents VARCHAR(1024) NOT NULL,
     subTotal INT NOT NULL,
-    discountAmount INT NOT NULL DEFAULT(0),
-    previousBillDues INT NOT NULL DEFAULT(0),
+    discountAmount INT NOT NULL DEFAULT 0,
+    previousBillDues INT NOT NULL DEFAULT 0,
     totalAmount INT NOT NULL,
     note VARCHAR(1000) NULL,
-    amountReceived INT NOT NULL DEFAULT(0),
+    amountReceived INT NOT NULL DEFAULT 0,
     status VARCHAR(10) NOT NULL,
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS Class (
@@ -135,9 +135,9 @@ CREATE TABLE IF NOT EXISTS Class (
     name VARCHAR(100) NOT NULL,
     noOfPeriods INT NOT NULL,
     createdBy INT NOT NULL,
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL,
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS Section (
@@ -146,9 +146,9 @@ CREATE TABLE IF NOT EXISTS Section (
     classId INT NOT NULL,
     name VARCHAR(100) NOT NULL,
     createdBy INT NOT NULL,
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL,
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS Subject (
@@ -159,9 +159,9 @@ CREATE TABLE IF NOT EXISTS Subject (
     bookName VARCHAR(100) NULL,
     bookPublication VARCHAR(100) NULL,
     createdBy INT NOT NULL,
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL,
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS FeeEstimate (
@@ -173,10 +173,10 @@ CREATE TABLE IF NOT EXISTS FeeEstimate (
     totalAmount INT NOT NULL,
     feeComponents VARCHAR(1024) NOT NULL,
     billId INT NULL,
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS FeeComponent (
@@ -185,11 +185,11 @@ CREATE TABLE IF NOT EXISTS FeeComponent (
     name VARCHAR(100) NOT NULL,
     payFrequency VARCHAR(50) NOT NULL,
     amount VARCHAR(50) NULL,
-    occurances VARCHAR(200) NULL DEFAULT('[]'),
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    occurances VARCHAR(200) NULL DEFAULT '[]',
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS FeeStructure (
@@ -200,10 +200,10 @@ CREATE TABLE IF NOT EXISTS FeeStructure (
     name VARCHAR(100) NOT NULL,
     payFrequency VARCHAR(50) NOT NULL,
     amount VARCHAR(50) NOT NULL,
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS ExcelImportRequest (
@@ -215,9 +215,9 @@ CREATE TABLE IF NOT EXISTS ExcelImportRequest (
     records TEXT NOT NULL,
     status ENUM('PROCESSING', 'COMPLETED') DEFAULT 'PROCESSING',
     createdBy INT NOT NULL,
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL,
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS Guardian (
@@ -229,12 +229,12 @@ CREATE TABLE IF NOT EXISTS Guardian (
     phoneNumber VARCHAR(20) NULL,
     currentAddress VARCHAR(100) NULL,
     permanentAddress VARCHAR(100) NULL,
-    invitationStatus SMALLINT NOT NULL DEFAULT(0),
-    accountStatus SMALLINT NOT NULL DEFAULT(0),
+    invitationStatus SMALLINT NOT NULL DEFAULT 0,
+    accountStatus SMALLINT NOT NULL DEFAULT 0,
     createdBy INT NOT NULL,
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL,
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS ErrorLogs (
@@ -243,8 +243,8 @@ CREATE TABLE IF NOT EXISTS ErrorLogs (
     method VARCHAR(10) NOT NULL,
     url VARCHAR(1000) NOT NULL,
     exception VARCHAR(2048) NOT NULL,
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW())
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS RollNumberConfiguration (
@@ -256,9 +256,9 @@ CREATE TABLE IF NOT EXISTS RollNumberConfiguration (
     startingNumber INT NOT NULL,
     lastUsedNumber INT NULL,
     createdBy INT NOT NULL,
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL,
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS BillNumberConfiguration (
@@ -270,9 +270,9 @@ CREATE TABLE IF NOT EXISTS BillNumberConfiguration (
     lastUsedNumber INT NULL,
     resetsOn DATETIME NULL,
     createdBy INT NOT NULL,
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL,
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS ReceiptNumberConfiguration (
@@ -284,9 +284,9 @@ CREATE TABLE IF NOT EXISTS ReceiptNumberConfiguration (
     lastUsedNumber INT NULL,
     resetsOn DATETIME NULL,
     createdBy INT NOT NULL,
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL,
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS FiscalYearDetail (
@@ -296,10 +296,10 @@ CREATE TABLE IF NOT EXISTS FiscalYearDetail (
     startDate DATE NOT NULL,
     endDate DATE NOT NULL,
     status VARCHAR(20) NOT NULL,
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS Designation (
@@ -307,10 +307,10 @@ CREATE TABLE IF NOT EXISTS Designation (
     tenantId VARCHAR(64) NOT NULL,
     name VARCHAR(100) NOT NULL,
     description VARCHAR(500) NOT NULL,
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS Location (
@@ -323,10 +323,10 @@ CREATE TABLE IF NOT EXISTS Location (
     state VARCHAR(500) NOT NULL,
     postalCode VARCHAR(500) NOT NULL,
     country VARCHAR(500) NOT NULL,
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS Department (
@@ -334,10 +334,10 @@ CREATE TABLE IF NOT EXISTS Department (
     tenantId VARCHAR(64) NOT NULL,
     name VARCHAR(100) NOT NULL,
     description VARCHAR(500) NOT NULL,
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS Payment (
@@ -348,14 +348,14 @@ CREATE TABLE IF NOT EXISTS Payment (
     billId INT NOT NULL,
     amount INT NOT NULL,
     paidBy VARCHAR(200) NOT NULL,
-    paidOn DATETIME NOT NULL DEFAULT(NOW()),
+    paidOn DATETIME NOT NULL DEFAULT NOW(),
     paymentMethod VARCHAR(100) NOT NULL,
     transactionId VARCHAR(200) NULL,
     recievedBy VARCHAR(200) NOT NULL,
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS Student (
@@ -371,13 +371,13 @@ CREATE TABLE IF NOT EXISTS Student (
     permanentAddress VARCHAR(100) NULL,
     parentId INT NULL,
     importBatchId INT NULL,
-    dueAmount INT NOT NULL DEFAULT(0),
-    billingStartDate DATETIME NOT NULL DEFAULT(DATE_ADD(LAST_DAY(CURDATE()), INTERVAL 1 DAY)),
+    dueAmount INT NOT NULL DEFAULT 0,
+    billingStartDate DATETIME NOT NULL DEFAULT DATE_ADD(LAST_DAY(CURDATE()), INTERVAL 1 DAY),
     imageUrl VARCHAR(500) NULL,
     createdBy INT NOT NULL,
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL,
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS StudentClassMapping (
@@ -387,9 +387,9 @@ CREATE TABLE IF NOT EXISTS StudentClassMapping (
     classId INT NOT NULL,
     sectionId INT NULL,
     createdBy INT NOT NULL,
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL,
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS TimeTable (
@@ -402,9 +402,9 @@ CREATE TABLE IF NOT EXISTS TimeTable (
     subjectId INT NOT NULL,
     facultyId INT NOT NULL,
     createdBy INT NOT NULL,
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL,
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS AccountVerificationRequest (
@@ -416,7 +416,7 @@ CREATE TABLE IF NOT EXISTS AccountVerificationRequest (
     actionType SMALLINT NOT NULL,
     expiresIn VARCHAR(20) NULL DEFAULT(24),
     createdBy INT NULL,
-    createdOn DATETIME NOT NULL DEFAULT(NOW())
+    createdOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS SalaryComponent (
@@ -426,22 +426,22 @@ CREATE TABLE IF NOT EXISTS SalaryComponent (
     componentType VARCHAR(50) NOT NULL,
     calculationType VARCHAR(50) NOT NULL,
     value VARCHAR(200) NOT NULL,
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS EmployeeSalary (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     userId INT NOT NULL,
-    basicSalary DECIMAL(10,2) NOT NULL DEFAULT(0),
+    basicSalary DECIMAL(10,2) NOT NULL DEFAULT 0,
     salaryStructure JSON NULL,
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 -- Salary Sheet Tables
@@ -556,20 +556,20 @@ CREATE TABLE IF NOT EXISTS IdCardConfig (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     config JSON NOT NULL,
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS PaymentReceiptConfig (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     config JSON NOT NULL,
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS AcademicYear (
@@ -579,11 +579,10 @@ CREATE TABLE IF NOT EXISTS AcademicYear (
     startDate DATE NOT NULL,
     endDate DATE NOT NULL,
     status ENUM('current', 'completed') NOT NULL DEFAULT 'completed',
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW()),
-    UNIQUE KEY uk_tenant_name (tenantId, name)
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW(),
 );
 
 CREATE TABLE IF NOT EXISTS Examination (
@@ -596,10 +595,10 @@ CREATE TABLE IF NOT EXISTS Examination (
     isFinal BOOLEAN DEFAULT FALSE,
     isUsedInFinalGrade BOOLEAN DEFAULT FALSE,
     weightage DECIMAL(5,2) DEFAULT 0.00,
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS StudentExamMark (
@@ -613,10 +612,10 @@ CREATE TABLE IF NOT EXISTS StudentExamMark (
     maxMarks DECIMAL(5,2) NOT NULL,
     percentage DECIMAL(5,2) GENERATED ALWAYS AS ((marksObtained / maxMarks) * 100) STORED,
     remarks TEXT NULL,
-    createdBy INT NOT NULL DEFAULT(0),
-    createdOn DATETIME NOT NULL DEFAULT(NOW()),
-    updatedBy INT NOT NULL DEFAULT(0),
-    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE VIEW IF NOT EXISTS GuardianBasicDetailsView

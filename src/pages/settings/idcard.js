@@ -45,6 +45,9 @@ export default function IdCardSettings() {
     // Add state for ruler guides
     const [rulerGuides, setRulerGuides] = useState({ horizontal: null, vertical: null });
     const [isDragging, setIsDragging] = useState(false);
+    // 1. Add a constant for card padding
+    const CARD_PADDING = 16;
+    const [resizingWidthIdx, setResizingWidthIdx] = useState(null);
 
     useEffect(() => {
         IdCardConfigService.getConfigAsync().then(data => {
@@ -113,8 +116,17 @@ export default function IdCardSettings() {
 
     const handleMouseMove = (e) => {
         if (dragRef.current !== null) {
-            const newX = e.clientX - dragOffset.current.x;
-            const newY = e.clientY - dragOffset.current.y;
+            const cardWidth = config.orientation === 'landscape' ? 336 : 212;
+            const cardHeight = config.orientation === 'landscape' ? 212 : 336;
+            const currentElements = activeSide === 'front' ? config.front : config.back;
+            const el = currentElements[dragRef.current];
+            const elWidth = el.width || 120;
+            const elHeight = el.height || 24;
+            let newX = e.clientX - dragOffset.current.x;
+            let newY = e.clientY - dragOffset.current.y;
+            // Clamp to padding
+            newX = Math.max(CARD_PADDING, Math.min(newX, cardWidth - CARD_PADDING - elWidth));
+            newY = Math.max(CARD_PADDING, Math.min(newY, cardHeight - CARD_PADDING - elHeight));
             
             // Calculate ruler guides
             const guides = calculateRulerGuides(newX, newY, dragRef.current);
@@ -434,31 +446,50 @@ export default function IdCardSettings() {
                                 key={el.key}
                                 style={{
                                     position: 'absolute',
-                                    left: el.x,
-                                    top: el.y,
-                                    fontSize: `${el.fontSize}px !important`,
+                                    left: (el.x), // x/y are already relative to the card, so padding is handled by container
+                                    top: (el.y),
+                                    fontSize: (typeof el.fontSize === 'number' ? el.fontSize : parseInt(el.fontSize, 10)),
                                     color: el.color,
                                     fontFamily: el.font,
-                                    textAlign: el.align,
+                                    // For text elements, apply width and textAlign
+                                    width: (el.key !== 'photo' && el.key !== 'logo' && !el.key.startsWith('customText')) ? (el.width || 120) : (el.key === 'photo' || el.key === 'logo' || el.key.startsWith('customText') ? el.width : 'auto'),
+                                    height: (el.key === 'photo' || el.key === 'logo' || el.key.startsWith('customText')) ? el.height : 'auto',
+                                    textAlign: (el.key !== 'photo' && el.key !== 'logo' && !el.key.startsWith('customText')) ? el.align : undefined,
                                     transform: `rotate(${el.rotation || 0}deg)`,
-                                    width: el.key === 'photo' || el.key === 'logo' || el.key.startsWith('customText') ? el.width : 'auto',
-                                    height: el.key === 'photo' || el.key === 'logo' || el.key.startsWith('customText') ? el.height : 'auto',
-                                    zIndex: 1,
-                                    background: 'none',
-                                    padding: 0,
+                                    cursor: 'move',
+                                    zIndex: selectedElement === idx ? 2 : 1,
+                                    background: (resizingWidthIdx === idx && el.key !== 'photo' && el.key !== 'logo' && !el.key.startsWith('customText')) ? '#dbeafe' : (el.key !== 'photo' && el.key !== 'logo' && !el.key.startsWith('customText') ? 'rgba(255,255,255,0.9)' : 'none'),
+                                    userSelect: 'none',
                                     display: 'flex',
                                     alignItems: 'center',
-                                    justifyContent: 'center',
+                                    justifyContent: (el.key !== 'photo' && el.key !== 'logo' && !el.key.startsWith('customText')) ? (el.align === 'center' ? 'center' : el.align === 'right' ? 'flex-end' : 'flex-start') : 'center',
+                                    borderRadius: (el.key !== 'photo' && el.key !== 'logo' && !el.key.startsWith('customText')) ? 2 : (selectedElement === idx ? '4px' : '0'),
+                                    border: (el.key !== 'photo' && el.key !== 'logo' && !el.key.startsWith('customText')) ? '1px dashed #d1d5db' : (selectedElement === idx ? '2px dashed #8b5cf6' : 'none'),
                                 }}
                             >
+
                                 {el.key === 'photo' ? (
-                                    <div style={{ width: el.width, height: el.height, background: '#f3f4f6', borderRadius: 4, border: '1px solid #d1d5db', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <div style={{ width: el.width, height: el.height, background: '#f3f4f6', borderRadius: 4, border: '1px solid #d1d5db', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
                                         <svg className="w-8 h-8 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
                                             <path fillRule="evenodd" d="M12 20a7.966 7.966 0 0 1-5.002-1.756l.002.001v-.683c0-1.794 1.492-3.25 3.333-3.25h3.334c1.84 0 3.333 1.456 3.333 3.25v.683A7.966 7.966 0 0 1 12 20ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10c0 5.5-4.44 9.963-9.932 10h-.138C6.438 21.962 2 17.5 2 12Zm10-5c-1.84 0-3.333 1.455-3.333 3.25S10.159 13.5 12 13.5c1.84 0 3.333-1.455 3.333-3.25S13.841 7 12 7Z" clipRule="evenodd" />
                                         </svg>
+                                        <div
+                                            style={{
+                                                position: 'absolute',
+                                                right: -8,
+                                                bottom: -8,
+                                                width: 16,
+                                                height: 16,
+                                                background: '#3b82f6',
+                                                border: '2px solid #fff',
+                                                borderRadius: 8,
+                                                cursor: 'nwse-resize',
+                                                zIndex: 3
+                                            }}
+                                        />
                                     </div>
                                 ) : el.key === 'logo' ? (
-                                    <div style={{ width: el.width, height: el.height, background: '#f9fafb', borderRadius: 4, border: '1px solid #d1d5db', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <div style={{ width: el.width, height: el.height, background: '#f9fafb', borderRadius: 4, border: '1px solid #d1d5db', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
                                         {orgDetails?.logoUrl ? (
                                             <img src={orgDetails.logoUrl} alt="Org Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                                         ) : (
@@ -466,13 +497,41 @@ export default function IdCardSettings() {
                                                 <path fillRule="evenodd" d="M1.5 6a2.25 2.25 0 0 1 2.25-2.25h16.5A2.25 2.25 0 0 1 22.5 6v12a2.25 2.25 0 0 1-2.25 2.25H3.75A2.25 2.25 0 0 1 1.5 18V6ZM3 16.06V18c0 .414.336.75.75.75h16.5A.75.75 0 0 0 21 18v-1.94l-2.69-2.689a1.5 1.5 0 0 0-2.12 0l-.88.879.28.282a.75.75 0 1 1-1.06-1.06l.282-.282-1.94-1.939a1.5 1.5 0 0 0-2.12 0L3 16.061Zm10.125-7.81a1.125 1.125 0 1 1 2.25 0 1.125 1.125 0 0 1-2.25 0Z" clipRule="evenodd" />
                                             </svg>
                                         )}
+                                        <div
+                                            style={{
+                                                position: 'absolute',
+                                                right: -8,
+                                                bottom: -8,
+                                                width: 16,
+                                                height: 16,
+                                                background: '#3b82f6',
+                                                border: '2px solid #fff',
+                                                borderRadius: 8,
+                                                cursor: 'nwse-resize',
+                                                zIndex: 3
+                                            }}
+                                        />
                                     </div>
                                 ) : el.key.startsWith('customText') ? (
-                                    <div style={{ width: el.width, height: el.height, background: 'rgba(59, 130, 246, 0.1)', borderRadius: 4, padding: '4px 8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <div style={{ width: el.width, height: el.height, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(59, 130, 246, 0.1)', borderRadius: 4, padding: '4px 8px' }}>
                                         {el.label}
+                                        <div
+                                            style={{
+                                                position: 'absolute',
+                                                right: -8,
+                                                bottom: -8,
+                                                width: 16,
+                                                height: 16,
+                                                background: '#3b82f6',
+                                                border: '2px solid #fff',
+                                                borderRadius: 8,
+                                                cursor: 'nwse-resize',
+                                                zIndex: 3
+                                            }}
+                                        />
                                     </div>
                                 ) : (
-                                    <span className="px-2 py-1 bg-primary-50 dark:bg-primary-900/20 rounded text-xs">{el.label}</span>
+                                    <span className="px-2 py-1">{el.label}</span>
                                 )}
                             </div>
                         ))}
@@ -536,9 +595,9 @@ export default function IdCardSettings() {
                             </div>
                         </div>
 
-                        <div className="grid gap-8">
+                        <div className="grid gap-8 md:grid-cols-5">
                             {/* ID Card Preview */}
-                            <div className="">
+                            <div className="order-1 md:col-span-3">
                                 <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
                                     <div className="mb-4">
                                         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Card Preview</h3>
@@ -558,7 +617,7 @@ export default function IdCardSettings() {
                                     <div className="flex justify-center">
                                         <div
                                             className="relative border-2 border-gray-300 dark:border-gray-600 bg-white rounded-lg shadow-lg overflow-hidden"
-                                            style={config.orientation === 'landscape' ? { width: 336, height: 212 } : { width: 212, height: 336 }}
+                                            style={config.orientation === 'landscape' ? { width: 336, height: 212, padding: CARD_PADDING, boxSizing: 'border-box' } : { width: 212, height: 336, padding: CARD_PADDING, boxSizing: 'border-box' }}
                                         >
                                             {/* Ruler Guides - Only show when dragging */}
                                             {isDragging && (
@@ -595,25 +654,25 @@ export default function IdCardSettings() {
                                                     key={el.key}
                                                     style={{
                                                         position: 'absolute',
-                                                        left: el.x,
-                                                        top: el.y,
-                                                        fontSize: el.fontSize,
+                                                        left: (el.x), // x/y are already relative to the card, so padding is handled by container
+                                                        top: (el.y),
+                                                        fontSize: (typeof el.fontSize === 'number' ? el.fontSize : parseInt(el.fontSize, 10)),
                                                         color: el.color,
                                                         fontFamily: el.font,
-                                                        textAlign: el.align,
+                                                        // For text elements, apply width and textAlign
+                                                        width: (el.key !== 'photo' && el.key !== 'logo' && !el.key.startsWith('customText')) ? (el.width || 120) : (el.key === 'photo' || el.key === 'logo' || el.key.startsWith('customText') ? el.width : 'auto'),
+                                                        height: (el.key === 'photo' || el.key === 'logo' || el.key.startsWith('customText')) ? el.height : 'auto',
+                                                        textAlign: (el.key !== 'photo' && el.key !== 'logo' && !el.key.startsWith('customText')) ? el.align : undefined,
                                                         transform: `rotate(${el.rotation || 0}deg)`,
-                                                        width: el.key === 'photo' || el.key === 'logo' || el.key.startsWith('customText') ? el.width : 'auto',
-                                                        height: el.key === 'photo' || el.key === 'logo' || el.key.startsWith('customText') ? el.height : 'auto',
                                                         cursor: 'move',
                                                         zIndex: selectedElement === idx ? 2 : 1,
-                                                        background: selectedElement === idx ? 'rgba(139, 92, 246, 0.1)' : 'none',
-                                                        padding: 2,
+                                                        background: (resizingWidthIdx === idx && el.key !== 'photo' && el.key !== 'logo' && !el.key.startsWith('customText')) ? '#dbeafe' : (el.key !== 'photo' && el.key !== 'logo' && !el.key.startsWith('customText') ? 'rgba(255,255,255,0.9)' : 'none'),
                                                         userSelect: 'none',
                                                         display: 'flex',
                                                         alignItems: 'center',
-                                                        justifyContent: 'center',
-                                                        borderRadius: selectedElement === idx ? '4px' : '0',
-                                                        border: selectedElement === idx ? '2px solid #8b5cf6' : 'none',
+                                                        justifyContent: (el.key !== 'photo' && el.key !== 'logo' && !el.key.startsWith('customText')) ? (el.align === 'center' ? 'center' : el.align === 'right' ? 'flex-end' : 'flex-start') : 'center',
+                                                        borderRadius: (el.key !== 'photo' && el.key !== 'logo' && !el.key.startsWith('customText')) ? 2 : (selectedElement === idx ? '4px' : '0'),
+                                                        border: (el.key !== 'photo' && el.key !== 'logo' && !el.key.startsWith('customText')) ? '1px dashed #d1d5db' : (selectedElement === idx ? '2px dashed #8b5cf6' : 'none'),
                                                     }}
                                                     onMouseDown={e => handleMouseDown(idx, e)}
                                                     onClick={() => setSelectedElement(idx)}
@@ -696,7 +755,7 @@ export default function IdCardSettings() {
                                                             />
                                                         </div>
                                                     ) : (
-                                                        <span className="px-2 py-1 bg-primary-50 dark:bg-primary-900/20 rounded">{el.label}</span>
+                                                        <span className="px-2 py-1">{el.label}</span>
                                                     )}
                                                 </div>
                                             ))}
@@ -753,14 +812,13 @@ export default function IdCardSettings() {
                             </div>
 
                             {/* All Element Controls in One Panel */}
-                            <div className="">
+                            <div className="order-2 md:col-span-2">
                                 <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
                                     <div className="mb-6">
                                         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Element Controls</h3>
                                         <p className="text-sm text-gray-600 dark:text-gray-400">Configure visibility, styling, and positioning of all elements</p>
                                     </div>
-                                    
-                                    <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+                                    <div className="flex flex-col gap-4 overflow-y-auto" style={{ maxHeight: '70vh' }}>
                                         {(activeSide === 'front' ? config.front : config.back).map((el, idx) => (
                                             <div key={el.key} className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 border border-gray-200 dark:border-gray-600">
                                                 <div className="flex items-center justify-between mb-3">
@@ -858,23 +916,36 @@ export default function IdCardSettings() {
                                                         </div>
                                                         
                                                         <div>
-                                                            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Rotation: {el.rotation || 0}°</label>
-                                                            <div className="relative">
-                                                                <input 
-                                                                    type="range" 
-                                                                    min={-180} 
-                                                                    max={180} 
-                                                                    value={el.rotation || 0} 
-                                                                    onChange={e => handleRotationChange(idx, parseInt(e.target.value), activeSide)} 
-                                                                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-primary-600 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:cursor-pointer [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:bg-primary-600 [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:cursor-pointer"
-                                                                    style={{
-                                                                        background: `linear-gradient(to right, #8b5cf6 0%, #8b5cf6 ${((el.rotation || 0) + 180) / 360 * 100}%, #e5e7eb ${((el.rotation || 0) + 180) / 360 * 100}%, #e5e7eb 100%)`
-                                                                    }}
-                                                                />
-                                                                <div className="absolute -top-6 left-0 right-0 text-center">
-                                                                    <span className="text-xs text-primary-600 font-medium">{el.rotation || 0}°</span>
-                                                                </div>
-                                                            </div>
+                                                            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Width: {el.width || 120}px</label>
+                                                            <input
+                                                                type="range"
+                                                                min={20}
+                                                                max={600}
+                                                                value={el.width || 120}
+                                                                onMouseDown={() => setResizingWidthIdx(idx)}
+                                                                onMouseUp={() => setResizingWidthIdx(null)}
+                                                                onMouseLeave={() => setResizingWidthIdx(null)}
+                                                                onChange={e => {
+                                                                    const value = parseInt(e.target.value);
+                                                                    if (activeSide === 'front') {
+                                                                        setConfig(prev => {
+                                                                            const newFront = [...prev.front];
+                                                                            newFront[idx] = { ...newFront[idx], width: value };
+                                                                            return { ...prev, front: newFront };
+                                                                        });
+                                                                    } else {
+                                                                        setConfig(prev => {
+                                                                            const newBack = [...(prev.back || [])];
+                                                                            newBack[idx] = { ...newBack[idx], width: value };
+                                                                            return { ...prev, back: newBack };
+                                                                        });
+                                                                    }
+                                                                }}
+                                                                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-primary-600 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:cursor-pointer [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:bg-primary-600 [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:cursor-pointer"
+                                                                style={{
+                                                                    background: `linear-gradient(to right, #8b5cf6 0%, #8b5cf6 ${(((el.width || 120) - 20) / (600 - 20)) * 100}%, #e5e7eb ${(((el.width || 120) - 20) / (600 - 20)) * 100}%, #e5e7eb 100%)`
+                                                                }}
+                                                            />
                                                         </div>
                                                     </div>
                                                 )}

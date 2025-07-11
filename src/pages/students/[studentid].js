@@ -188,7 +188,7 @@ export default function StudentDetails() {
                             {activeTab === 'idcard' && (
                                 idCardConfig && Object.keys(idCardConfig).length > 0 ? (
                                     <div className="flex flex-col items-center mt-6">
-                                        <div className="mb-8 flex justify-center">
+                                        <div className="mb-8">
                                             <div className="flex space-x-1 bg-gray-100 dark:bg-gray-700 rounded-xl p-1">
                                                 <button
                                                     onClick={() => setIdCardSide('front')}
@@ -220,35 +220,36 @@ export default function StudentDetails() {
                                                 </button>
                                             </div>
 
-                                            <div
-                                                id="id-card-print"
-                                                className="bg-white border rounded-lg shadow-lg p-0"
-                                                style={idCardConfig.orientation === 'landscape'
-                                                    ? { width: 336, height: 212, minWidth: 336, minHeight: 212, maxWidth: 336, maxHeight: 212, position: 'relative', overflow: 'hidden', fontFamily: 'sans-serif' }
-                                                    : { width: 212, height: 336, minWidth: 212, minHeight: 336, maxWidth: 212, maxHeight: 336, position: 'relative', overflow: 'hidden', fontFamily: 'sans-serif' }
-                                                }
-                                            >
-                                                {idCardSide === 'front' ? (
-                                                    idCardConfig.front.map((el, idx) => el.show && (
+                                            <div className="w-full flex justify-center">
+                                                <div
+                                                    id="id-card-print"
+                                                    className="bg-white border rounded-lg shadow-lg p-0 my-8"
+                                                    style={idCardConfig.orientation === 'landscape'
+                                                        ? { width: 336, height: 212, minWidth: 336, minHeight: 212, maxWidth: 336, maxHeight: 212, position: 'relative', overflow: 'hidden', fontFamily: 'sans-serif' }
+                                                        : { width: 212, height: 336, minWidth: 212, minHeight: 336, maxWidth: 212, maxHeight: 336, position: 'relative', overflow: 'hidden', fontFamily: 'sans-serif' }
+                                                    }
+                                                >
+                                                    {(idCardSide === 'front' ? idCardConfig.front : idCardConfig.back)?.map((el, idx) => el.show && (
                                                         <div
                                                             key={el.key}
                                                             style={{
                                                                 position: 'absolute',
                                                                 left: el.x,
                                                                 top: el.y,
-                                                                fontSize: el.fontSize,
+                                                                fontSize: (typeof el.fontSize === 'number' ? el.fontSize : parseInt(el.fontSize, 10)),
                                                                 color: el.color,
                                                                 fontFamily: el.font,
-                                                                textAlign: el.align,
+                                                                width: (el.key !== 'photo' && el.key !== 'logo' && !el.key.startsWith('customText')) ? (el.width || 120) : (el.key === 'photo' || el.key === 'logo' || el.key.startsWith('customText') ? el.width : 'auto'),
+                                                                height: (el.key === 'photo' || el.key === 'logo' || el.key.startsWith('customText')) ? el.height : 'auto',
+                                                                textAlign: (el.key !== 'photo' && el.key !== 'logo' && !el.key.startsWith('customText')) ? el.align : undefined,
                                                                 transform: `rotate(${el.rotation || 0}deg)`,
-                                                                width: el.key === 'photo' || el.key.startsWith('custom') ? el.width : 'auto',
-                                                                height: el.key === 'photo' || el.key.startsWith('custom') ? el.height : 'auto',
                                                                 zIndex: 1,
-                                                                background: 'none',
-                                                                padding: 0,
+                                                                background: (el.key !== 'photo' && el.key !== 'logo' && !el.key.startsWith('customText')) ? 'rgba(255,255,255,0.9)' : 'none',
+                                                                padding: (el.key !== 'photo' && el.key !== 'logo' && !el.key.startsWith('customText')) ? '2px 4px' : 2,
+                                                                userSelect: 'none',
                                                                 display: 'flex',
                                                                 alignItems: 'center',
-                                                                justifyContent: 'center',
+                                                                justifyContent: (el.key !== 'photo' && el.key !== 'logo' && !el.key.startsWith('customText')) ? (el.align === 'center' ? 'center' : el.align === 'right' ? 'flex-end' : 'flex-start') : 'center',
                                                             }}
                                                         >
                                                             {el.key === 'orgName' && orgDetails?.fullName}
@@ -266,7 +267,7 @@ export default function StudentDetails() {
                                                                 </div>
                                                             )}
                                                             {el.key === 'logo' && (
-                                                                <div style={{ width: el.width, height: el.height, background: '#f0f0f0', borderRadius: 4, border: '1px solid #ccc', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                                <div style={{ width: el.width, height: el.height, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                                                     {orgDetails?.logoUrl ? (
                                                                         <img src={orgDetails.logoUrl} alt="Organization Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                                                                     ) : (
@@ -276,63 +277,13 @@ export default function StudentDetails() {
                                                                     )}
                                                                 </div>
                                                             )}
-                                                            {el.key.startsWith('custom') && el.label}
+                                                            {el.key.startsWith('customText') && el.label}
                                                         </div>
-                                                    ))
-                                                ) : (
-                                                    idCardConfig.back && idCardConfig.back.map((el, idx) => el.show && (
-                                                        <div
-                                                            key={el.key}
-                                                            style={{
-                                                                position: 'absolute',
-                                                                left: el.x,
-                                                                top: el.y,
-                                                                fontSize: el.fontSize,
-                                                                color: el.color,
-                                                                fontFamily: el.font,
-                                                                textAlign: el.align,
-                                                                transform: `rotate(${el.rotation || 0}deg)`,
-                                                                width: el.key === 'photo' || el.key === 'logo' || el.key.startsWith('custom') ? el.width : 'auto',
-                                                                height: el.key === 'photo' || el.key === 'logo' || el.key.startsWith('custom') ? el.height : 'auto',
-                                                                zIndex: 1,
-                                                                background: 'none',
-                                                                padding: 0,
-                                                                display: 'flex',
-                                                                alignItems: 'center',
-                                                                justifyContent: 'center',
-                                                            }}
-                                                        >
-                                                            {el.key === 'orgName' && orgDetails?.fullName}
-                                                            {el.key === 'orgAddress' && orgDetails?.fullAddress}
-                                                            {el.key === 'studentName' && `${currentStudent?.firstName} ${currentStudent?.lastName}`}
-                                                            {el.key === 'class' && currentStudent?.className}
-                                                            {el.key === 'rollNo' && currentStudent?.regNo}
-                                                            {el.key === 'photo' && (
-                                                                <div style={{ width: el.width, height: el.height, background: '#eee', borderRadius: 4, border: '1px solid #ccc', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                                                    {currentStudent?.imageUrl ? (
-                                                                        <img src={currentStudent.imageUrl} alt={currentStudent.firstName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                                                                    ) : (
-                                                                        <svg className="w-8 h-8 text-gray-400" fill="currentColor" viewBox="0 0 24 24"><path fillRule="evenodd" d="M12 20a7.966 7.966 0 0 1-5.002-1.756l.002.001v-.683c0-1.794 1.492-3.25 3.333-3.25h3.334c1.84 0 3.333 1.456 3.333 3.25v.683A7.966 7.966 0 0 1 12 20ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10c0 5.5-4.44 9.963-9.932 10h-.138C6.438 21.962 2 17.5 2 12Zm10-5c-1.84 0-3.333 1.455-3.333 3.25S10.159 13.5 12 13.5c1.84 0 3.333-1.455 3.333-3.25S13.841 7 12 7Z" clipRule="evenodd" /></svg>
-                                                                    )}
-                                                                </div>
-                                                            )}
-                                                            {el.key === 'logo' && (
-                                                                <div style={{ width: el.width, height: el.height, background: '#f0f0f0', borderRadius: 4, border: '1px solid #ccc', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                                                    {orgDetails?.logoUrl ? (
-                                                                        <img src={orgDetails.logoUrl} alt="Organization Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-                                                                    ) : (
-                                                                        <svg className="w-6 h-6 text-gray-500" fill="currentColor" viewBox="0 0 24 24">
-                                                                            <path fillRule="evenodd" d="M1.5 6a2.25 2.25 0 0 1 2.25-2.25h16.5A2.25 2.25 0 0 1 22.5 6v12a2.25 2.25 0 0 1-2.25 2.25H3.75A2.25 2.25 0 0 1 1.5 18V6ZM3 16.06V18c0 .414.336.75.75.75h16.5A.75.75 0 0 0 21 18v-1.94l-2.69-2.689a1.5 1.5 0 0 0-2.12 0l-.88.879.28.282a.75.75 0 1 1-1.06-1.06l.282-.282-1.94-1.939a1.5 1.5 0 0 0-2.12 0L3 16.061Zm10.125-7.81a1.125 1.125 0 1 1 2.25 0 1.125 1.125 0 0 1-2.25 0Z" clipRule="evenodd" />
-                                                                        </svg>
-                                                                    )}
-                                                                </div>
-                                                            )}
-                                                            {el.key.startsWith('custom') && el.label}
-                                                        </div>
-                                                    ))
-                                                )}
+                                                    ))}
+                                                </div>
                                             </div>
-                                            <div className="flex space-x-4 mt-8">
+
+                                            <div className="w-full flex justify-center space-x-4">
                                                 <button onClick={() => printIdCard(idCardConfig.orientation)} className="px-4 py-2 bg-blue-600 text-white rounded shadow hover:bg-blue-700">Print</button>
                                                 <button onClick={() => downloadIdCard(idCardConfig.orientation)} className="px-4 py-2 bg-green-600 text-white rounded shadow hover:bg-green-700">Download</button>
                                             </div>
