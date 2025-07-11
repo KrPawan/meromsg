@@ -211,8 +211,9 @@ CREATE TABLE IF NOT EXISTS ExcelImportRequest (
     tenantId VARCHAR(64) NOT NULL,
     fileName VARCHAR(500) NOT NULL,
     importType VARCHAR(100) NOT NULL,
-    headers VARCHAR(1000) NOT NULL,
-    records VARCHAR(2048) NOT NULL,
+    headers TEXT NOT NULL,
+    records TEXT NOT NULL,
+    status ENUM('PROCESSING', 'COMPLETED') DEFAULT 'PROCESSING',
     createdBy INT NOT NULL,
     createdOn DATETIME NOT NULL DEFAULT(NOW()),
     updatedBy INT NOT NULL,
@@ -561,6 +562,16 @@ CREATE TABLE IF NOT EXISTS IdCardConfig (
     updatedOn DATETIME NOT NULL DEFAULT(NOW())
 );
 
+CREATE TABLE IF NOT EXISTS PaymentReceiptConfig (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    config JSON NOT NULL,
+    createdBy INT NOT NULL DEFAULT(0),
+    createdOn DATETIME NOT NULL DEFAULT(NOW()),
+    updatedBy INT NOT NULL DEFAULT(0),
+    updatedOn DATETIME NOT NULL DEFAULT(NOW())
+);
+
 CREATE TABLE IF NOT EXISTS AcademicYear (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
@@ -673,3 +684,32 @@ LEFT JOIN UserRoleMapping URM ON URM.userId = u.id AND URM.tenantId = U.tenantId
 LEFT JOIN UserRole UR ON UR.id = URM.userRoleId AND URM.tenantId = U.tenantId
 LEFT JOIN AcademicDetails AD ON AD.tenantId = U.tenantId
 );
+
+CREATE VIEW StudentExamMarkView AS
+SELECT 
+    sem.id,
+    sem.tenantId,
+    sem.studentId,
+    s.firstName,
+    s.lastName,
+    s.regNo,
+    s.admissionNumber,
+    sem.examId,
+    sem.examType,
+    CASE 
+        WHEN sem.examType = 'examination' THEN e.name
+    END as examName,
+    sem.subjectId,
+    sub.name as subjectName,
+    sem.marksObtained,
+    sem.maxMarks,
+    sem.percentage,
+    sem.remarks,
+    sem.createdBy,
+    sem.createdOn,
+    sem.updatedBy,
+    sem.updatedOn
+FROM StudentExamMark sem
+INNER JOIN Student s ON s.id = sem.studentId AND s.tenantId = sem.tenantId
+INNER JOIN Subject sub ON sub.id = sem.subjectId AND sub.tenantId = sem.tenantId
+LEFT JOIN Examination e ON e.id = sem.examId AND sem.examType = 'examination'

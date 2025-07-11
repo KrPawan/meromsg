@@ -105,9 +105,11 @@ export default function TimeTableItemComponent({ selectedClass, openModal }) {
                         <div className="text-center flex items-center justify-center h-48">
                             <div>
                                 <p className="mb-4 text-3xl font-light text-gray-500 dark:text-gray-400">Time table not configured yet</p>
-                                <button onClick={() => { openModal("configureTimeTableModal", selectedClass) }} type="button" className="text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
-                                    Configure
-                                </button>
+                                {hasPrivilege(Permissions.MANAGESCHEDULE) &&
+                                    <button onClick={() => { openModal("configureTimeTableModal", selectedClass) }} type="button" className="text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
+                                        Configure
+                                    </button>
+                                }
                             </div>
                         </div>
                     }

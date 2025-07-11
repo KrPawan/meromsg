@@ -89,6 +89,10 @@ export default function ClassDetailsComponent() {
         }
     }
 
+    const setClassSubjects = (subjects) => {
+        setCurrentClass((prev) => ({ ...prev, subjects: subjects }));
+    }
+
     return (
         <>
             <section className="bg-gray-50 dark:bg-gray-900 p-3 sm:p-5">
@@ -164,7 +168,7 @@ export default function ClassDetailsComponent() {
             {currentClass && <ConfigureTimeTableModal ref={modalRef} selectedClass={selectedClass} fetchData={getClassTimeTables} closeModal={closeModal} />}
             {currentClass && <AddOrUpdateClassModal ref={modalRef} selectedClass={currentClass} fetchData={getClassTimeTables} closeModal={closeModal} isModalOpen={isModalOpen} />}
             {(currentClass && feeComponents && feeComponents.length > 0) && <AddOrUpdateFeeStructureModal ref={modalRef} selectedClass={currentClass} feeComponents={feeComponents} fetchData={getClassTimeTables} closeModal={closeModal} isVisible={isModalOpen} />}
-            {currentClass && <AddOrUpdateSubjectsModal ref={modalRef} classId={classid} closeModal={closeModal} />}
+            {currentClass && <AddOrUpdateSubjectsModal ref={modalRef} classId={classid} closeModal={closeModal} setClassSubjects={setClassSubjects} />}
         </>
     )
 }
@@ -277,7 +281,7 @@ function RollNumberConfigurationComponent({ classId, selectedTab }) {
     );
 }
 
-function AddOrUpdateSubjectsModal({ classId, closeModal }) {
+function AddOrUpdateSubjectsModal({ classId, closeModal, setClassSubjects }) {
 
     const { showToaster } = useToaster();
     const { showLoader, hideLoader } = useLoader();
@@ -318,6 +322,7 @@ function AddOrUpdateSubjectsModal({ classId, closeModal }) {
             hideLoader();
             closeModal();
             showToaster("success", "Subjects added successfully");
+            setClassSubjects(subjects)
         }).catch(error => { })
     }
 

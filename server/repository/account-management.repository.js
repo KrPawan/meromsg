@@ -29,7 +29,7 @@ export default class AccountManagementRepository {
             }
 
             if (user) {
-                let oauthUser = await this.oauthUserRepository.getOAuthUserByUserIdAsync(accountVerificationRequestModel.userId);
+                let oauthUser = await this.oauthUserRepository.getOAuthUserByUserIdAsync(accountVerificationRequestModel.userId, accountVerificationRequestModel.userType);
                 if (oauthUser) {
                     throw new Error("Account already activated");
                 } else {
@@ -107,7 +107,7 @@ export default class AccountManagementRepository {
             }
 
             if (user) {
-                let oauthUser = await this.oauthUserRepository.getOAuthUserByUserIdAsync(accountVerificationRequestModel.userId);
+                let oauthUser = await this.oauthUserRepository.getOAuthUserByUserIdAsync(accountVerificationRequestModel.userId, accountVerificationRequestModel.userType);
                 if (oauthUser) {
                     oauthUser.hashedPassword = accountVerificationRequest.password;
                     await this.oauthUserRepository.updateOAuthUserAsync(oauthUser.id, oauthUser);

@@ -86,8 +86,13 @@ export default class StudentRepository {
     }
 
     async updateStudentAsync(id, student) {
-        if (student.parentId && student.parent) {
-            await this.guardianTable.updateAsync(student.parentId, student.parent);
+        if (student.parent && Object.keys(student.parent).length > 0) {
+            if (student.parentId) {
+                await this.guardianTable.updateAsync(student.parentId, student.parent);
+            } else {
+                student.parentId = await this.guardianTable.insertAsync(student.parent);
+            }
+
             if (student.parent.email && (!student.parent.accountStatus || student.parent.accountStatus != AccountStatus.ACTIVE) && student.parent.invitationStatus == InvitationStatus.INVITED) {
                 const identifier = await this.accountVerificationRepository.saveAccountVerificationRequestAsync(student.parentId, UserType.GUARDIAN, 24, AccountVerificationActionType.INVITATION);
                 const replacableTokens = {
@@ -97,7 +102,7 @@ export default class StudentRepository {
                 await this.emailSenderService.sendEmailAsync(student.parent.email, "Invitation", Templates.INVITATION, replacableTokens);
             }
         }
-
+        
         return await this.studentTable.updateAsync(id, student);
     }
 
@@ -143,8 +148,7 @@ export default class StudentRepository {
         await this.studentTable.insertBulkAsync(students);
         const studentData = await this.studentTable.fetchAsync({ "importBatchId": { [Database.Operators.EQUALS]: batchId } }, ["id"]);
         await this.saveStudentClassMapping(studentData, classId, sectionId);
-        excelImportRequest.status = 'completed';
-        await this.excelImportRequestTable.updateAsync(batchId, excelImportRequest);
+        await this.excelImportRequestTable.updateAsync(batchId, { status: 'completed'});
         return true;
     }
 

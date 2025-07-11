@@ -11,8 +11,8 @@ export default class OAuthUserRepository {
         return await this.oAuthUserTable.singleOrDefault({ "email": { [Database.Operators.EQUALS]: email } }, ["tenantId", "userId", "email", "hashedPassword", "phoneNumber", "userType", "status"]);
     }
 
-    async getOAuthUserByUserIdAsync(userId) {
-        return await this.oAuthUserTable.singleOrDefault({ "userId": { [Database.Operators.EQUALS]: userId } });
+    async getOAuthUserByUserIdAsync(userId, userType) {
+        return await this.oAuthUserTable.singleOrDefault({ [Database.Operators.AND]: [{ "userId": { [Database.Operators.EQUALS]: userId } }, { "userType": { [Database.Operators.EQUALS]: userType } }] });
     }
 
     async getOAuthUserAsync(id) {
