@@ -1,8 +1,8 @@
 /* styles/globals.css */
 
 /* Import Flowbite default theme and plugin */
-@import "flowbite";
-@plugin "flowbite/plugin";
+/*@import "flowbite";
+@plugin "flowbite/plugin";*/
 
 /* Import Tailwind's base, components, and utilities */
 @tailwind base;
