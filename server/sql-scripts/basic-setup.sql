@@ -4,10 +4,10 @@ SET @email = 'admin@gmail.com';
 SET @password = 'admin';
 
 INSERT INTO Org (
-    tenantId, fullName, shortName, establishedOn, registrationNumber, contactNumber, fullAddress, createdBy, createdOn, updatedBy, updatedOn
+    tenantId, fullName, shortName, establishedOn, registrationNumber, contactNumber, fullAddress, currency, createdBy, createdOn, updatedBy, updatedOn
    )
    VALUES (
-    @newTenantId, 'Nidhi Tech Labs', 'N.T.L', '01-01-1990', '98765678', '0987654321', 'Birgunj, Nepal', '0', NOW(), '0', NOW()
+    @newTenantId, 'Nidhi Tech Labs', 'N.T.L', '01-01-1990', '98765678', '0987654321', 'Birgunj, Nepal', 'INR', '0', NOW(), '0', NOW()
    );
 
 -- Insert into UserRole

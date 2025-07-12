@@ -583,7 +583,7 @@ CREATE TABLE IF NOT EXISTS AcademicYear (
     createdBy INT NOT NULL DEFAULT 0,
     createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL DEFAULT 0,
-    updatedOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS Examination (
@@ -682,7 +682,7 @@ AS
   COALESCE(AD.weekends, '[]') AS weekends
 FROM User U
 INNER JOIN Org O ON O.tenantId = U.tenantId
-LEFT JOIN UserRoleMapping URM ON URM.userId = u.id AND URM.tenantId = U.tenantId
+LEFT JOIN UserRoleMapping URM ON URM.userId = U.id AND URM.tenantId = U.tenantId
 LEFT JOIN UserRole UR ON UR.id = URM.userRoleId AND URM.tenantId = U.tenantId
 LEFT JOIN AcademicDetails AD ON AD.tenantId = U.tenantId
 );
