@@ -1,6 +1,7 @@
 import { FileUploadService, HRMSService, PayrollService, UserService } from '@/services';
 import { DatePickerComponent } from '@/shared/components';
 import { useLoader, useToaster } from '@/shared/contexts';
+import { useFormatHelper } from '@/shared/extensions';
 import { useEffect, useState } from 'react';
 
 export default function ProfilePage() {
@@ -24,6 +25,7 @@ export default function ProfilePage() {
     const [leaveForm, setLeaveForm] = useState({ leaveTypeId: '', startDate: '', endDate: '', reason: '' });
     const [leaveFormLoading, setLeaveFormLoading] = useState(false);
     const [attendanceSubTab, setAttendanceSubTab] = useState('attendance');
+    const { formatCurrency } = useFormatHelper();
 
     useEffect(() => {
         fetchUserProfile();
@@ -44,15 +46,6 @@ export default function ProfilePage() {
                 hideLoader();
                 setIsLoading(false);
             })
-    };
-
-    const formatCurrency = (amount) => {
-        return new Intl.NumberFormat('en-IN', {
-            style: 'currency',
-            currency: 'INR',
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0
-        }).format(amount || 0);
     };
 
     const getSalaryBreakdown = () => {

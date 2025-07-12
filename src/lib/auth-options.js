@@ -57,6 +57,7 @@ export const authOptions = {
                     orgFullAddress: user.orgFullAddress,
                     userType: oAuthUser.userType,
                     weekends: JSON.parse(user.weekends),
+                    currency: user.currency,
                 };
 
                 if (oAuthUser.userType == UserType.FACULTY)
@@ -100,7 +101,8 @@ export const authOptions = {
                     fullName: token.orgFullName,
                     shortName: token.orgShortName,
                     fullAddress: token.orgFullAddress,
-                    weekends: token.weekends
+                    weekends: token.weekends,
+                    currency: token.currency, 
                 }
 
                 if (token.userType == UserType.FACULTY) {
@@ -130,6 +132,7 @@ export const authOptions = {
                 token.orgFullAddress = user.orgFullAddress;
                 token.userType = user.userType;
                 token.weekends = user.weekends;
+                token.currency = user.currency;
 
                 if (user.userType == UserType.FACULTY) {
                     token.permissions = user.permissions;

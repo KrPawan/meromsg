@@ -121,4 +121,10 @@ export default class Constants {
         { id: 'fixed', name: 'Fixed' },
         { id: 'percentage', name: 'Percentage' },
     ];
+
+    static Currency = [
+        { id: 'INR', name: 'INR - Indian Rupee' },
+        { id: 'NRP', name: 'NRP - Nepali Rupee' },
+        { id: 'USD', name: 'USD - US Dollar' },
+    ]
 }

@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS Org (
     contactNumber VARCHAR(50) NOT NULL,
     fullAddress VARCHAR(200) NOT NULL,
     logoUrl VARCHAR(500) NULL,
+    currency VARCHAR(10) NOT NULL DEFAULT 'INR',
     createdBy INT NOT NULL DEFAULT 0,
     createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL DEFAULT 0,
@@ -629,6 +630,7 @@ AS
   O.fullName AS orgFullName,
   O.shortName AS orgShortName,
   O.fullAddress AS orgFullAddress,
+  O.currency,
   COALESCE(AD.weekends, '[]') AS weekends
 FROM Guardian G
 INNER JOIN Org O ON O.tenantId = G.tenantId
@@ -675,6 +677,7 @@ AS
   O.fullName AS orgFullName,
   O.shortName AS orgShortName,
   O.fullAddress AS orgFullAddress,
+  O.currency,
   AD.noOfPeriods,
   COALESCE(AD.weekends, '[]') AS weekends
 FROM User U

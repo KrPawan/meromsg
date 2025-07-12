@@ -8,7 +8,6 @@ export default function HeaderComponent({ user, org, sidebarOpen, setSidebarOpen
             <div className="flex flex-wrap justify-between items-center">
                 <div className="flex justify-start items-center gap-4">
                     <button
-                        aria-controls="drawer-navigation"
                         className="p-2 text-gray-600 rounded-lg cursor-pointer md:hidden hover:text-primary-700 hover:bg-primary-50 focus:bg-primary-100 focus:ring-2 focus:ring-primary-200 dark:focus:bg-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
                         onClick={() => setSidebarOpen(!sidebarOpen)}
                     >
@@ -43,8 +42,6 @@ export default function HeaderComponent({ user, org, sidebarOpen, setSidebarOpen
                 <div className="flex items-center lg:order-2 gap-3">
                     <button
                         type="button"
-                        data-drawer-toggle="drawer-navigation"
-                        aria-controls="drawer-navigation"
                         className="p-2 text-gray-500 rounded-lg md:hidden hover:text-primary-700 hover:bg-primary-50 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700 focus:ring-2 focus:ring-primary-200"
                     >
                         <span className="sr-only">Toggle search</span>

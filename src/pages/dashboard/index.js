@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
 import { DashboardService } from '@/services';
 import { useLoader } from '@/shared/contexts';
+import { useFormatHelper } from '@/shared/extensions';
+import { useEffect, useState } from 'react';
 
 export default function DashboardComponent() {
     const { showLoader, hideLoader } = useLoader();
@@ -32,6 +33,7 @@ export default function DashboardComponent() {
         },
         recentActivities: []
     });
+    const { formatCurrency } = useFormatHelper();
 
     const fetchDashboardData = () => {
         setIsLoading(true);
@@ -58,15 +60,6 @@ export default function DashboardComponent() {
     useEffect(() => {
         fetchDashboardData();
     }, []);
-
-    const formatCurrency = (amount) => {
-        return new Intl.NumberFormat('en-IN', {
-            style: 'currency',
-            currency: 'INR',
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0
-        }).format(amount);
-    };
 
     const formatPercentage = (value) => {
         return `${value}%`;

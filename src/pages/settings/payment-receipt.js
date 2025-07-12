@@ -1,6 +1,5 @@
+import { OrgService, PaymentReceiptConfigService } from '@/services';
 import { useEffect, useRef, useState } from 'react';
-import PaymentReceiptConfigService from '@/services/payment-receipt-config.service';
-import OrgService from '@/services/org.service';
 
 const CARD_WIDTH = 600; // Fixed width for the card
 const CARD_MARGIN = 20; // Uniform margin for all sides
@@ -50,11 +49,11 @@ export default function PaymentReceiptSettings() {
         OrgService.getOrgAsync().then(setOrgDetails).catch(() => setOrgDetails(null));
     }, []);
 
-    useEffect(() => {
-        if (!loading) {
-            PaymentReceiptConfigService.saveConfigAsync(config);
-        }
-    }, [config, loading]);
+    //useEffect(() => {
+    //    if (!loading) {
+    //        PaymentReceiptConfigService.saveConfigAsync(config);
+    //    }
+    //}, [config, loading]);
 
     // Drag logic
     const handleMouseDown = (idx, e) => {

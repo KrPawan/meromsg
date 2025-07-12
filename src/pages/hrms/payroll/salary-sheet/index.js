@@ -1,5 +1,6 @@
 import { PayrollService, UserService } from '@/services';
 import { useToaster } from '@/shared/contexts';
+import { useFormatHelper } from '@/shared/extensions';
 import { Constants } from '@/shared/models';
 import { Modal } from 'flowbite';
 import Link from 'next/link';
@@ -13,6 +14,7 @@ export default function SalarySheetPage() {
     const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
     const [employees, setEmployees] = useState([]);
     const [creating, setCreating] = useState(false);
+    const { formatCurrency } = useFormatHelper();
 
     const years = Array.from({ length: 10 }, (_, i) => new Date().getFullYear() - 2 + i);
 
@@ -119,13 +121,6 @@ export default function SalarySheetPage() {
 
         const config = statusConfig[status] || { color: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300', text: status };
         return <span className={`text-xs font-medium px-2.5 py-0.5 rounded-full ${config.color}`}>{config.text}</span>;
-    };
-
-    const formatCurrency = (amount) => {
-        return new Intl.NumberFormat('en-US', {
-            style: 'currency',
-            currency: 'INR'
-        }).format(amount || 0);
     };
 
     const formatDate = (dateString) => {

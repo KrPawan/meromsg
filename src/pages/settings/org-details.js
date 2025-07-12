@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
-import { OrgService, FileUploadService } from "@/services";
-import { useLoader, useToaster } from "@/shared/contexts";
+import { FileUploadService, OrgService } from "@/services";
 import { DatePickerComponent } from "@/shared/components";
+import { useLoader, useToaster } from "@/shared/contexts";
+import { Constants } from "@/shared/models";
+import { useEffect, useState } from "react";
 
 export default function OrgDetailsComponent() {
 
     const [errors, setErrors] = useState({});
-    const [orgDetails, setOrgDetails] = useState({ fullName: "", shortName: "", establishedOn: "", registrationNumber: "", contactNumber: "", fullAddress: "", logoUrl: "" });
+    const [orgDetails, setOrgDetails] = useState({ fullName: "", shortName: "", establishedOn: "", registrationNumber: "", contactNumber: "", fullAddress: "", logoUrl: "", currency: "INR" });
     const { showLoader, hideLoader } = useLoader();
     const { showToaster } = useToaster();
 
@@ -96,6 +97,14 @@ export default function OrgDetailsComponent() {
                                     className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                     placeholder="000-000-0000" required=""
                                     onChange={handleInputChange} />
+                            </div>
+                            <div>
+                                <label htmlFor="currency" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Currency</label>
+                                <select name="currency" id="currency" value={orgDetails.currency}
+                                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                    onChange={handleInputChange}>
+                                    {Constants.Currency.map(cur => <option key={cur.id} value={cur.id}>{cur.name}</option>)}
+                                </select>
                             </div>
                             <div className="sm:col-span-2">
                                 <label htmlFor="fullAddress" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Full address</label>

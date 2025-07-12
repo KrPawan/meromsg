@@ -1,6 +1,6 @@
+import { IdCardConfigService, OrgService } from '@/services';
+import { useToaster } from '@/shared/contexts';
 import { useEffect, useRef, useState } from 'react';
-import IdCardConfigService from '@/services/idcard-config.service';
-import OrgService from '@/services/org.service';
 
 const defaultConfig = {
     orientation: 'landscape',
@@ -48,6 +48,7 @@ export default function IdCardSettings() {
     // 1. Add a constant for card padding
     const CARD_PADDING = 16;
     const [resizingWidthIdx, setResizingWidthIdx] = useState(null);
+    const { showToaster } = useToaster();
 
     useEffect(() => {
         IdCardConfigService.getConfigAsync().then(data => {
@@ -62,11 +63,11 @@ export default function IdCardSettings() {
         OrgService.getOrgAsync().then(setOrgDetails).catch(() => setOrgDetails(null));
     }, []);
 
-    useEffect(() => {
-        if (!loading) {
-            IdCardConfigService.saveConfigAsync(config);
-        }
-    }, [config, loading]);
+    //useEffect(() => {
+    //    if (!loading) {
+    //        IdCardConfigService.saveConfigAsync(config);
+    //    }
+    //}, [config, loading]);
 
     // Mouse-based drag for smoother movement
     const handleMouseDown = (idx, e) => {
@@ -127,7 +128,7 @@ export default function IdCardSettings() {
             // Clamp to padding
             newX = Math.max(CARD_PADDING, Math.min(newX, cardWidth - CARD_PADDING - elWidth));
             newY = Math.max(CARD_PADDING, Math.min(newY, cardHeight - CARD_PADDING - elHeight));
-            
+
             // Calculate ruler guides
             const guides = calculateRulerGuides(newX, newY, dragRef.current);
             setRulerGuides(guides);
@@ -340,7 +341,7 @@ export default function IdCardSettings() {
     };
     const handleSave = async () => {
         await IdCardConfigService.saveConfigAsync(config);
-        alert('ID Card configuration saved!');
+        showToaster('success', 'ID Card configuration saved!');
     };
 
     // Add handlers for back view elements
@@ -424,8 +425,8 @@ export default function IdCardSettings() {
     const PreviewModal = () => (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm">
             <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 w-full max-w-2xl mx-4 relative border border-gray-200 dark:border-gray-700">
-                <button 
-                    className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors duration-200" 
+                <button
+                    className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors duration-200"
                     onClick={() => setPreviewOpen(false)}
                 >
                     <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -538,8 +539,8 @@ export default function IdCardSettings() {
                     </div>
                 </div>
                 <div className="flex justify-center space-x-4">
-                    <button 
-                        onClick={() => setPreviewOpen(false)} 
+                    <button
+                        onClick={() => setPreviewOpen(false)}
                         className="px-6 py-2 bg-gray-600 text-white rounded-lg shadow-md hover:bg-gray-700 focus:ring-4 focus:ring-gray-300 transition-all duration-200 font-medium"
                     >
                         Close Preview
@@ -558,17 +559,16 @@ export default function IdCardSettings() {
                             <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">ID Card Layout Configuration</h1>
                             <p className="text-gray-600 dark:text-gray-400">Customize the layout and design of student ID cards for your organization</p>
                         </div>
-                        
+
                         {/* View Toggle - Moved to top */}
                         <div className="mb-8 flex justify-center">
                             <div className="flex space-x-1 bg-gray-100 dark:bg-gray-700 rounded-xl p-1">
                                 <button
                                     onClick={() => setActiveSide('front')}
-                                    className={`px-8 py-3 rounded-lg font-medium text-sm transition-all duration-200 ${
-                                        activeSide === 'front'
+                                    className={`px-8 py-3 rounded-lg font-medium text-sm transition-all duration-200 ${activeSide === 'front'
                                             ? 'bg-white dark:bg-gray-600 text-primary-600 dark:text-primary-400 shadow-md'
                                             : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
-                                    }`}
+                                        }`}
                                 >
                                     <div className="flex items-center space-x-2">
                                         <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -579,11 +579,10 @@ export default function IdCardSettings() {
                                 </button>
                                 <button
                                     onClick={() => setActiveSide('back')}
-                                    className={`px-8 py-3 rounded-lg font-medium text-sm transition-all duration-200 ${
-                                        activeSide === 'back'
+                                    className={`px-8 py-3 rounded-lg font-medium text-sm transition-all duration-200 ${activeSide === 'back'
                                             ? 'bg-white dark:bg-gray-600 text-primary-600 dark:text-primary-400 shadow-md'
                                             : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
-                                    }`}
+                                        }`}
                                 >
                                     <div className="flex items-center space-x-2">
                                         <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -613,7 +612,7 @@ export default function IdCardSettings() {
                                             )}
                                         </p>
                                     </div>
-                                    
+
                                     <div className="flex justify-center">
                                         <div
                                             className="relative border-2 border-gray-300 dark:border-gray-600 bg-white rounded-lg shadow-lg overflow-hidden"
@@ -648,7 +647,7 @@ export default function IdCardSettings() {
                                                     )}
                                                 </>
                                             )}
-                                            
+
                                             {(activeSide === 'front' ? config.front : config.back).map((el, idx) => el.show && (
                                                 <div
                                                     key={el.key}
@@ -688,7 +687,7 @@ export default function IdCardSettings() {
                                                             {Math.round(el.x)}, {Math.round(el.y)}
                                                         </div>
                                                     )}
-                                                    
+
                                                     {el.key === 'photo' ? (
                                                         <div style={{ width: el.width, height: el.height, background: '#f3f4f6', borderRadius: 4, border: '1px solid #d1d5db', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
                                                             <svg className="w-8 h-8 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
@@ -764,8 +763,8 @@ export default function IdCardSettings() {
 
                                     {/* Action Buttons */}
                                     <div className="mt-6 flex flex-wrap gap-3">
-                                        <button 
-                                            onClick={() => handleAddCustomText(activeSide)} 
+                                        <button
+                                            onClick={() => handleAddCustomText(activeSide)}
                                             className="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg shadow-md hover:bg-primary-700 focus:ring-4 focus:ring-primary-300 transition-all duration-200 text-sm font-medium"
                                         >
                                             <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
@@ -773,8 +772,8 @@ export default function IdCardSettings() {
                                             </svg>
                                             Add Custom Text
                                         </button>
-                                        <button 
-                                            onClick={() => setPreviewOpen(true)} 
+                                        <button
+                                            onClick={() => setPreviewOpen(true)}
                                             className="inline-flex items-center px-4 py-2 bg-gray-600 text-white rounded-lg shadow-md hover:bg-gray-700 focus:ring-4 focus:ring-gray-300 transition-all duration-200 text-sm font-medium"
                                         >
                                             <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
@@ -783,8 +782,8 @@ export default function IdCardSettings() {
                                             </svg>
                                             Preview
                                         </button>
-                                        <button 
-                                            onClick={handleSave} 
+                                        <button
+                                            onClick={handleSave}
                                             className="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg shadow-md hover:bg-green-700 focus:ring-4 focus:ring-green-300 transition-all duration-200 text-sm font-medium"
                                         >
                                             <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
@@ -823,17 +822,17 @@ export default function IdCardSettings() {
                                             <div key={el.key} className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 border border-gray-200 dark:border-gray-600">
                                                 <div className="flex items-center justify-between mb-3">
                                                     <div className="flex items-center space-x-2">
-                                                        <input 
-                                                            type="checkbox" 
-                                                            checked={el.show} 
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={el.show}
                                                             onChange={() => handleShowToggle(idx, activeSide)}
                                                             className="w-4 h-4 text-primary-600 bg-gray-100 border-gray-300 rounded focus:ring-primary-500 dark:focus:ring-primary-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                                                         />
                                                         <span className="text-sm font-medium text-gray-900 dark:text-white">{el.label}</span>
                                                     </div>
                                                     {el.key.startsWith('customText') && (
-                                                        <button 
-                                                            onClick={() => handleCustomTextRemove(idx, activeSide)} 
+                                                        <button
+                                                            onClick={() => handleCustomTextRemove(idx, activeSide)}
                                                             className="text-red-500 hover:text-red-700 text-sm"
                                                         >
                                                             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
@@ -842,29 +841,29 @@ export default function IdCardSettings() {
                                                         </button>
                                                     )}
                                                 </div>
-                                                
+
                                                 {el.key.startsWith('customText') && (
                                                     <div className="mb-3">
-                                                        <input 
-                                                            type="text" 
-                                                            value={el.label} 
-                                                            onChange={e => handleCustomTextLabelChange(idx, e.target.value, activeSide)} 
+                                                        <input
+                                                            type="text"
+                                                            value={el.label}
+                                                            onChange={e => handleCustomTextLabelChange(idx, e.target.value, activeSide)}
                                                             className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-600 dark:border-gray-500 dark:text-white"
                                                             placeholder="Custom text label"
                                                         />
                                                     </div>
                                                 )}
-                                                
+
                                                 {el.key !== 'logo' && el.key !== 'photo' && (
                                                     <div className="space-y-3">
                                                         <div>
                                                             <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Font Size: {el.fontSize}px</label>
                                                             <div className="relative">
-                                                                <input 
-                                                                    type="range" 
-                                                                    min={8} 
-                                                                    max={32} 
-                                                                    value={el.fontSize} 
+                                                                <input
+                                                                    type="range"
+                                                                    min={8}
+                                                                    max={32}
+                                                                    value={el.fontSize}
                                                                     onChange={e => handleFontSizeChange(idx, parseInt(e.target.value), activeSide)}
                                                                     className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-primary-600 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:cursor-pointer [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:bg-primary-600 [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:cursor-pointer"
                                                                     style={{
@@ -873,23 +872,23 @@ export default function IdCardSettings() {
                                                                 />
                                                             </div>
                                                         </div>
-                                                        
+
                                                         <div className="flex items-center space-x-2">
                                                             <label className="text-xs font-medium text-gray-700 dark:text-gray-300">Color:</label>
-                                                            <input 
-                                                                type="color" 
-                                                                value={el.color} 
-                                                                onChange={e => handleColorChange(idx, e.target.value, activeSide)} 
+                                                            <input
+                                                                type="color"
+                                                                value={el.color}
+                                                                onChange={e => handleColorChange(idx, e.target.value, activeSide)}
                                                                 className="w-8 h-6 rounded border border-gray-300 cursor-pointer"
                                                                 title="Color"
                                                             />
                                                         </div>
-                                                        
+
                                                         <div className="grid grid-cols-2 gap-2">
                                                             <div>
                                                                 <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Font</label>
-                                                                <select 
-                                                                    value={el.font} 
+                                                                <select
+                                                                    value={el.font}
                                                                     onChange={e => handleFontChange(idx, e.target.value, activeSide)}
                                                                     className="w-full px-2 py-1 text-xs border border-gray-300 rounded focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-600 dark:border-gray-500 dark:text-white"
                                                                 >
@@ -903,8 +902,8 @@ export default function IdCardSettings() {
                                                             </div>
                                                             <div>
                                                                 <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Align</label>
-                                                                <select 
-                                                                    value={el.align} 
+                                                                <select
+                                                                    value={el.align}
                                                                     onChange={e => handleAlignChange(idx, e.target.value, activeSide)}
                                                                     className="w-full px-2 py-1 text-xs border border-gray-300 rounded focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-600 dark:border-gray-500 dark:text-white"
                                                                 >
@@ -914,7 +913,7 @@ export default function IdCardSettings() {
                                                                 </select>
                                                             </div>
                                                         </div>
-                                                        
+
                                                         <div>
                                                             <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Width: {el.width || 120}px</label>
                                                             <input
@@ -949,17 +948,17 @@ export default function IdCardSettings() {
                                                         </div>
                                                     </div>
                                                 )}
-                                                
+
                                                 {(el.key === 'logo' || el.key === 'photo') && (
                                                     <div>
                                                         <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Rotation: {el.rotation || 0}°</label>
                                                         <div className="relative">
-                                                            <input 
-                                                                type="range" 
-                                                                min={-180} 
-                                                                max={180} 
-                                                                value={el.rotation || 0} 
-                                                                onChange={e => handleRotationChange(idx, parseInt(e.target.value), activeSide)} 
+                                                            <input
+                                                                type="range"
+                                                                min={-180}
+                                                                max={180}
+                                                                value={el.rotation || 0}
+                                                                onChange={e => handleRotationChange(idx, parseInt(e.target.value), activeSide)}
                                                                 className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-primary-600 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:cursor-pointer [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:bg-primary-600 [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:cursor-pointer"
                                                                 title="Rotation"
                                                                 style={{
