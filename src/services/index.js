@@ -13,6 +13,7 @@ export { default as HRMSService } from "./hrms.service";
 export { default as IdCardConfigService } from "./idcard-config.service";
 export { default as NumberConfigurationService } from "./number-configuration.service";
 export { default as OrgService } from "./org.service";
+export { default as PaymentReceiptConfigService } from "./payment-receipt-config.service";
 export { default as PaymentService } from "./payment.service";
 export { default as PayrollService } from "./payroll.service";
 export { default as StudentService } from "./student.service";

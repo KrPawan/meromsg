@@ -13,6 +13,7 @@ import { BreadcrumbComponent, generateBreadcrumbs } from "@/shared/components";
 export default function App({ Component, pageProps }) {
 
     const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [sessionData, setSessionData] = useState({});
     const router = useRouter();
 
     return (
@@ -23,9 +24,9 @@ export default function App({ Component, pageProps }) {
                 <SessionProvider>
                     <ToasterProvider>
                         <RoleGuardProvider>
-                            <Auth setIsLoggedIn={setIsLoggedIn}>
+                            <Auth setIsLoggedIn={setIsLoggedIn} setSessionData={setSessionData}>
                                 {isLoggedIn ? (
-                                    <LayoutComponent>
+                                    <LayoutComponent sessionData={sessionData}>
                                         {/* Breadcrumb Navigation */}
                                         {/*<div className="mt-4 ml-4">*/}
                                         {/*    <BreadcrumbComponent items={generateBreadcrumbs(router.pathname)} />*/}
@@ -45,7 +46,7 @@ export default function App({ Component, pageProps }) {
 }
 
 
-function Auth({ children, setIsLoggedIn }) {
+function Auth({ children, setIsLoggedIn, setSessionData }) {
     // if `{ required: true }` is supplied, `status` can only be "loading" or "authenticated"
     const { status, data } = useSession();
     const router = useRouter();
@@ -60,6 +61,7 @@ function Auth({ children, setIsLoggedIn }) {
                 router.push("/sign-in");
             } else if (status === "authenticated") {
                 setIsLoggedIn(true);
+                setSessionData(data);
                 if (data.user.userType == UserType.GUARDIAN) {
                     if (!guardianAccessableUrls.includes(router.pathname)) {
                         router.push("/my-children");

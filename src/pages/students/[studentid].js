@@ -1,8 +1,8 @@
-import { FileUploadService, StudentService, ExaminationService, IdCardConfigService } from '@/services';
-import { AddOrUpdateStudentModal, StudentFeePaymentModal } from '@/shared/modals';
+import { ClassService, ExaminationService, FeesService, FileUploadService, IdCardConfigService, OrgService, StudentService } from '@/services';
+import { AddOrUpdateStudentModal, FeeComponentSelectorModal, StudentFeePaymentModal } from '@/shared/modals';
+import { Constants } from '@/shared/models';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
-import OrgService from '@/services/org.service';
 
 export default function StudentDetails() {
 
@@ -21,6 +21,9 @@ export default function StudentDetails() {
     const [orgDetails, setOrgDetails] = useState(null);
     const [idCardConfig, setIdCardConfig] = useState(null);
     const [idCardSide, setIdCardSide] = useState('front'); // 'front' or 'back'
+    const [feeTabData, setFeeTabData] = useState({ classComponents: [], studentComponents: [] });
+    const [showFeeModal, setShowFeeModal] = useState(false);
+    const [allFeeComponents, setAllFeeComponents] = useState([]);
 
     const fetchStudent = async () => {
         StudentService.getStudentsAsync(studentid).then(data => {
@@ -35,15 +38,24 @@ export default function StudentDetails() {
         }
         // Fetch all classes for promotion modal
         StudentService.getAllStudentsAsync().then(() => { }).catch(() => { }); // dummy to keep consistent
-        import('@/services/class.service').then(mod => {
-            mod.default.getAllClasses().then(setAllClasses).catch(() => setAllClasses([]));
-        });
+        ClassService.getAllClasses().then(setAllClasses).catch(() => setAllClasses([]))
         // Fetch org details for ID card
         OrgService.getOrgAsync().then(setOrgDetails).catch(() => setOrgDetails(null));
         IdCardConfigService.getConfigAsync().then(response => {
             setIdCardConfig(response && response.config ? JSON.parse(response.config) : {});
         });
     }, [studentid]);
+
+    useEffect(() => {
+        if (!showFeeModal && studentid && activeTab === 'feecomponents') {
+            // Fetch class-level fee components
+            Promise.all([FeesService.getClassFeeStructuresAsync(currentStudent.classId), StudentService.getStudentFeeComponents(studentid)])
+                .then(([classComponentsData, studentComponentsData]) => {
+                    setAllFeeComponents(classComponentsData.feeComponents);
+                    setFeeTabData(prev => ({ classComponents: classComponentsData.feeStructures || [], studentComponents: studentComponentsData || [] }));
+                });
+        }
+    }, [studentid, activeTab, showFeeModal]);
 
     const showModal = (id) => {
         const modalElement = document.querySelector(`#${id}`);
@@ -133,6 +145,15 @@ export default function StudentDetails() {
                                         }`}
                                 >
                                     Identity Card
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('feecomponents')}
+                                    className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'feecomponents'
+                                        ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+                                        }`}
+                                >
+                                    Fee Components
                                 </button>
                             </nav>
                         </div>
@@ -300,6 +321,67 @@ export default function StudentDetails() {
                                         </div>
                                     </div>
                                 )
+                            )}
+                            {activeTab === 'feecomponents' && (
+                                <div>
+                                    <h2 className="text-lg font-bold mb-4 text-gray-900 dark:text-white">Class-level Fee Components</h2>
+                                    <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400 mb-6">
+                                        <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                            <tr>
+                                                <th className="px-4 py-2">Component</th>
+                                                <th className="px-4 py-2">Frequency</th>
+                                                <th className="px-4 py-2">Amount</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {feeTabData.classComponents && feeTabData.classComponents.map((fc, idx) => (
+                                                <tr key={fc.id || idx}>
+                                                    <td className="px-4 py-2">{fc.name}</td>
+                                                    <td className="px-4 py-2">{Constants.PayFequency.find(pf => pf.id == fc.payFrequency).name}</td>
+                                                    <td className="px-4 py-2">{fc.amount}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                    <h2 className="text-lg font-bold mb-4 text-gray-900 dark:text-white">Additional Fee Components Assigned to Student</h2>
+                                    <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400 mb-6">
+                                        <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                            <tr>
+                                                <th className="px-4 py-2">Component</th>
+                                                <th className="px-4 py-2">Frequency</th>
+                                                <th className="px-4 py-2">Amount</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {feeTabData.studentComponents.map((fc, idx) => {
+                                                const comp = allFeeComponents.find(c => c.id === fc.feeComponentId);
+                                                return comp ? (
+                                                    <tr key={fc.id || idx}>
+                                                        <td className="px-4 py-2">{comp.name}</td>
+                                                        <td className="px-4 py-2">{Constants.PayFequency.find(pf => pf.id == comp.payFrequency).name}</td>
+                                                        <td className="px-4 py-2">{fc.amount}</td>
+                                                    </tr>
+                                                ) : null;
+                                            })}
+                                        </tbody>
+                                    </table>
+                                    <div className="flex justify-end">
+                                        <button
+                                            className="px-4 py-2 rounded bg-blue-600 text-white font-semibold shadow hover:bg-blue-700"
+                                            onClick={() => setShowFeeModal(true)}
+                                        >
+                                            Assign Additional Fee Components
+                                        </button>
+                                    </div>
+                                    <FeeComponentSelectorModal
+                                        studentId={studentid}
+                                        feeComponents={allFeeComponents}
+                                        studentFeeComponents={feeTabData.studentComponents}
+                                        isOpen={showFeeModal}
+                                        onClose={() => { setShowFeeModal(false); setActiveTab('feecomponents'); }}
+                                        excludedComponentIds={feeTabData.classComponents.map(fc => fc.feeComponentId || fc.id)}
+                                    />
+                                </div>
                             )}
                         </div>
                     </div>

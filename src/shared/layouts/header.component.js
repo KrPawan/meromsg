@@ -2,21 +2,22 @@ import { signOut } from "next-auth/react";
 import { ThemeToggleComponent } from "../components";
 import Link from "next/link";
 
-export default function HeaderComponent({ user, org, sidebarOpen, setSidebarOpen }) {
+export default function HeaderComponent({ user, org }) {
     return (
         <nav className="bg-white border-b border-gray-200 px-4 py-2.5 dark:bg-gray-800 dark:border-gray-700 fixed left-0 right-0 top-0 z-50 shadow-md">
             <div className="flex flex-wrap justify-between items-center">
                 <div className="flex justify-start items-center gap-4">
-                    <button
+                    {/* Sidebar toggle for mobile */}
+                    <label
+                        htmlFor="sidebar-toggle"
                         className="p-2 text-gray-600 rounded-lg cursor-pointer md:hidden hover:text-primary-700 hover:bg-primary-50 focus:bg-primary-100 focus:ring-2 focus:ring-primary-200 dark:focus:bg-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
-                        onClick={() => setSidebarOpen(!sidebarOpen)}
                     >
                         {/* Hamburger icon */}
                         <svg aria-hidden="true" className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
                             <path fillRule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h6a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd"></path>
                         </svg>
                         <span className="sr-only">Toggle sidebar</span>
-                    </button>
+                    </label>
                     <a href="/" className="flex items-center gap-3 mr-4">
                         <img src="/images/logo.png" className="h-9 w-9 rounded shadow-sm" alt="Logo" />
                         <span className="self-center text-2xl font-bold whitespace-nowrap dark:text-white text-primary-900 tracking-tight">{org.fullName}</span>

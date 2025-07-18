@@ -4,8 +4,8 @@ export { default as AccountVerificationRepository } from "./account-verification
 export { default as AttendanceRepository } from "./attendance.repository";
 export { default as BillingRepository } from "./billing.repository";
 export { default as ClassRepository } from "./class.repository";
+export { default as ExaminationRepository } from "./examination.repository";
 export { default as ExcelImportExtension } from "./extensions/excel.extension";
-export { default as FeeEstimateRepository } from "./fee-estimate.repository";
 export { default as FeesRepository } from "./fees.repository";
 export { default as GuardianRepository } from "./guardian.repository";
 export { default as HRMSRepository } from "./hrms.repository";
@@ -15,7 +15,7 @@ export { default as OAuthUserRepository } from "./oauth-user.repository";
 export { default as OrgRepository } from "./org.repository";
 export { default as PaymentRepository } from "./payment.repository";
 export { default as PayrollRepository } from "./payroll.repository";
+export { default as StudentFeeRepository } from "./student-fee.repository";
 export { default as StudentRepository } from "./student.repository";
 export { default as TimeTableRepository } from "./time-table.repository";
 export { default as UserRepository } from "./user.repository";
-export { default as ExaminationRepository } from "./examination.repository";

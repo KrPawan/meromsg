@@ -1,45 +1,26 @@
 import Link from "next/link";
 import { UserType } from "../models";
-import { useEffect } from "react";
 
-export default function SidebarComponent({ user, sidebarOpen, setSidebarOpen }) {
-    // Prevent body scroll when sidebar is open on mobile
-    useEffect(() => {
-        if (sidebarOpen) {
-            document.body.style.overflow = "hidden";
-        } else {
-            document.body.style.overflow = "";
-        }
-        return () => { document.body.style.overflow = ""; };
-    }, [sidebarOpen]);
-
-    // Helper to close sidebar on mobile
-    const handleNavClick = () => {
-        if (window.innerWidth < 768) setSidebarOpen(false);
-    };
-
+export default function SidebarComponent({ user }) {
     return (
         <>
+            {/* Hidden checkbox to toggle sidebar on mobile */}
+            <input id="sidebar-toggle" type="checkbox" className="peer hidden" />
             {/* Overlay for mobile */}
-            <div
-                className={`fixed inset-0 bg-black bg-opacity-40 z-30 md:hidden transition-opacity duration-300 ${sidebarOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
-                onClick={() => setSidebarOpen(false)}
-                aria-hidden="true"
-            />
+            <label htmlFor="sidebar-toggle" className="fixed inset-0 bg-black bg-opacity-40 z-30 md:hidden transition-opacity duration-300 opacity-0 pointer-events-none peer-checked:opacity-100 peer-checked:pointer-events-auto" aria-hidden="true"></label>
             <aside
-                className={`fixed top-0 left-0 z-40 w-64 h-screen pt-14 transition-transform bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700 shadow-lg
-                    ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
+                className="fixed top-0 left-0 z-40 w-64 h-screen pt-14 transition-transform bg-white border-r border-gray-200 dark:bg-gray-800 dark:border-gray-700 shadow-lg -translate-x-full peer-checked:translate-x-0 md:translate-x-0 md:peer-checked:translate-x-0"
             >
                 {/* Close button for mobile */}
-                <button
-                    className="absolute top-4 right-4 p-2 rounded-md md:hidden text-gray-500 hover:bg-gray-200 dark:text-gray-400 dark:hover:bg-gray-700"
-                    onClick={() => setSidebarOpen(false)}
+                <label
+                    htmlFor="sidebar-toggle"
+                    className="absolute top-4 right-4 p-2 rounded-md md:hidden text-gray-500 hover:bg-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 cursor-pointer"
                     aria-label="Close sidebar"
                 >
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
-                </button>
+                </label>
                 <div className="overflow-y-auto py-6 px-4 h-full bg-white dark:bg-gray-800 custom-scrollbar">
                     <form action="#" method="GET" className="md:hidden mb-4">
                         <label htmlFor="sidebar-search" className="sr-only">Search</label>
@@ -60,7 +41,7 @@ export default function SidebarComponent({ user, sidebarOpen, setSidebarOpen }) 
                     <ul className="space-y-2 mt-2">
                         {user.userType == UserType.GUARDIAN &&
                             <li>
-                                <Link href="/my-children" className="flex items-center gap-3 p-3 text-base font-semibold text-gray-800 rounded-xl hover:bg-primary-50 hover:text-primary-700 dark:text-white dark:hover:bg-primary-700 dark:hover:text-white transition-all duration-150 group" onClick={handleNavClick}>
+                                <Link href="/my-children" className="flex items-center gap-3 p-3 text-base font-semibold text-gray-800 rounded-xl hover:bg-primary-50 hover:text-primary-700 dark:text-white dark:hover:bg-primary-700 dark:hover:text-white transition-all duration-150 group">
                                     <svg
                                         aria-hidden="true"
                                         className="w-7 h-7 text-gray-400 group-hover:text-primary-700 dark:text-gray-400 dark:group-hover:text-white transition-all duration-150"
@@ -76,7 +57,7 @@ export default function SidebarComponent({ user, sidebarOpen, setSidebarOpen }) 
                         {user.userType != UserType.GUARDIAN &&
                             <>
                                 <li>
-                                    <Link href="/dashboard" className="flex items-center gap-3 p-3 text-base font-semibold text-gray-800 rounded-xl hover:bg-primary-50 hover:text-primary-700 dark:text-white dark:hover:bg-primary-700 dark:hover:text-white transition-all duration-150 group" onClick={handleNavClick}>
+                                    <Link href="/dashboard" className="flex items-center gap-3 p-3 text-base font-semibold text-gray-800 rounded-xl hover:bg-primary-50 hover:text-primary-700 dark:text-white dark:hover:bg-primary-700 dark:hover:text-white transition-all duration-150 group">
                                         <svg
                                             aria-hidden="true"
                                             className="w-7 h-7 text-gray-400 group-hover:text-primary-700 dark:text-gray-400 dark:group-hover:text-white transition-all duration-150"
@@ -90,7 +71,7 @@ export default function SidebarComponent({ user, sidebarOpen, setSidebarOpen }) 
                                     </Link>
                                 </li>
                                 <li>
-                                    <Link href="/students" className="flex items-center gap-3 p-3 text-base font-semibold text-gray-800 rounded-xl hover:bg-primary-50 hover:text-primary-700 dark:text-white dark:hover:bg-primary-700 dark:hover:text-white transition-all duration-150 group" onClick={handleNavClick}>
+                                    <Link href="/students" className="flex items-center gap-3 p-3 text-base font-semibold text-gray-800 rounded-xl hover:bg-primary-50 hover:text-primary-700 dark:text-white dark:hover:bg-primary-700 dark:hover:text-white transition-all duration-150 group">
                                         <svg
                                             className="w-7 h-7 text-gray-400 group-hover:text-primary-700 dark:text-gray-400 dark:group-hover:text-white transition-all duration-150"
                                             aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
@@ -104,7 +85,7 @@ export default function SidebarComponent({ user, sidebarOpen, setSidebarOpen }) 
                                     </Link>
                                 </li>
                                 <li>
-                                    <Link href="/attendance" className="flex items-center gap-3 p-3 text-base font-semibold text-gray-800 rounded-xl hover:bg-primary-50 hover:text-primary-700 dark:text-white dark:hover:bg-primary-700 dark:hover:text-white transition-all duration-150 group" onClick={handleNavClick}>
+                                    <Link href="/attendance" className="flex items-center gap-3 p-3 text-base font-semibold text-gray-800 rounded-xl hover:bg-primary-50 hover:text-primary-700 dark:text-white dark:hover:bg-primary-700 dark:hover:text-white transition-all duration-150 group">
                                         <svg
                                             className="w-7 h-7 text-gray-400 group-hover:text-primary-700 dark:text-gray-400 dark:group-hover:text-white transition-all duration-150"
                                             aria-hidden="true"
@@ -124,7 +105,7 @@ export default function SidebarComponent({ user, sidebarOpen, setSidebarOpen }) 
                                     </Link>
                                 </li>
                                 <li>
-                                    <Link href="/time-table" className="flex items-center gap-3 p-3 text-base font-semibold text-gray-800 rounded-xl hover:bg-primary-50 hover:text-primary-700 dark:text-white dark:hover:bg-primary-700 dark:hover:text-white transition-all duration-150 group" onClick={handleNavClick}>
+                                    <Link href="/time-table" className="flex items-center gap-3 p-3 text-base font-semibold text-gray-800 rounded-xl hover:bg-primary-50 hover:text-primary-700 dark:text-white dark:hover:bg-primary-700 dark:hover:text-white transition-all duration-150 group">
                                         <svg
                                             className="w-7 h-7 text-gray-400 group-hover:text-primary-700 dark:text-gray-400 dark:group-hover:text-white transition-all duration-150"
                                             aria-hidden="true"
@@ -144,7 +125,7 @@ export default function SidebarComponent({ user, sidebarOpen, setSidebarOpen }) 
                                     </Link>
                                 </li>
                                 <li>
-                                    <Link href="/examination/marks" className="flex items-center gap-3 p-3 text-base font-semibold text-gray-800 rounded-xl hover:bg-primary-50 hover:text-primary-700 dark:text-white dark:hover:bg-primary-700 dark:hover:text-white transition-all duration-150 group" onClick={handleNavClick}>
+                                    <Link href="/examination/marks" className="flex items-center gap-3 p-3 text-base font-semibold text-gray-800 rounded-xl hover:bg-primary-50 hover:text-primary-700 dark:text-white dark:hover:bg-primary-700 dark:hover:text-white transition-all duration-150 group">
                                         <svg
                                             className="w-7 h-7 text-gray-400 group-hover:text-primary-700 dark:text-gray-400 dark:group-hover:text-white transition-all duration-150"
                                             aria-hidden="true"
@@ -159,7 +140,7 @@ export default function SidebarComponent({ user, sidebarOpen, setSidebarOpen }) 
                                     </Link>
                                 </li>
                                 <li>
-                                    <Link href="/hrms" className="flex items-center gap-3 p-3 text-base font-semibold text-gray-800 rounded-xl hover:bg-primary-50 hover:text-primary-700 dark:text-white dark:hover:bg-primary-700 dark:hover:text-white transition-all duration-150 group" onClick={handleNavClick}>
+                                    <Link href="/hrms" className="flex items-center gap-3 p-3 text-base font-semibold text-gray-800 rounded-xl hover:bg-primary-50 hover:text-primary-700 dark:text-white dark:hover:bg-primary-700 dark:hover:text-white transition-all duration-150 group">
                                         <svg
                                             className="flex-shrink-0 w-7 h-7 text-gray-400 group-hover:text-primary-700 dark:text-gray-400 dark:group-hover:text-white transition-all duration-150"
                                             aria-hidden="true"
@@ -178,7 +159,7 @@ export default function SidebarComponent({ user, sidebarOpen, setSidebarOpen }) 
                                     </Link>
                                 </li>
                                 <li>
-                                    <Link href="/settings" className="flex items-center gap-3 p-3 text-base font-semibold text-gray-800 rounded-xl hover:bg-primary-50 hover:text-primary-700 dark:text-white dark:hover:bg-primary-700 dark:hover:text-white transition-all duration-150 group" onClick={handleNavClick}>
+                                    <Link href="/settings" className="flex items-center gap-3 p-3 text-base font-semibold text-gray-800 rounded-xl hover:bg-primary-50 hover:text-primary-700 dark:text-white dark:hover:bg-primary-700 dark:hover:text-white transition-all duration-150 group">
                                         <svg
                                             aria-hidden="true"
                                             className="flex-shrink-0 w-7 h-7 text-gray-400 group-hover:text-primary-700 dark:text-gray-400 dark:group-hover:text-white transition-all duration-150"

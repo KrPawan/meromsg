@@ -39,6 +39,18 @@ class StudentService extends BaseService {
         if (studentIds) body.studentIds = studentIds;
         return await this.postAsync(this.baseUrl + '?action=promote', body);
     }
+
+    async assignFeeComponent(studentId, feeComponentId, amount) {
+        return await this.postAsync('/api/student-fee', { studentId: studentId, feeComponentId: feeComponentId, amount: amount });
+    }
+
+    async unassignFeeComponent(studentId, feeComponentId) {
+        return await this.deleteAsync(`/api/student-fee?studentId=${studentId}&feeComponentId=${feeComponentId}`);
+    }
+
+    async getStudentFeeComponents(studentId) {
+        return await this.getAsync(`/api/student-fee?studentId=${studentId}`);
+    }
 }
 
 export default StudentService = new StudentService();
