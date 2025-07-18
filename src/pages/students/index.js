@@ -1,7 +1,7 @@
 ﻿import { ClassService, StudentService } from "@/services";
 import { NoResultFoundComponent } from "@/shared/components";
 import { useRoleGuard, useToaster } from "@/shared/contexts";
-import { AddOrUpdateStudentModal, StudentImportModal } from "@/shared/modals";
+import { AddOrUpdateStudentModal, StudentFeePaymentModal, StudentImportModal } from "@/shared/modals";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -21,6 +21,7 @@ export default function StudentsComponent() {
     const [promoteTargetSectionId, setPromoteTargetSectionId] = useState("");
     const [promoteLoading, setPromoteLoading] = useState(false);
     const [selectedStudentIds, setSelectedStudentIds] = useState([]);
+    const [feeModalStudent, setFeeModalStudent] = useState(null);
 
     const fetchAllClasses = async () => {
         setIsDataLoading(true);
@@ -34,8 +35,8 @@ export default function StudentsComponent() {
         fetchAllClasses();
     }, []);
 
-    const showModal = () => {
-        const modalElement = document.querySelector('#addOrUpdateStudentModal');
+    const showModal = (id) => {
+        const modalElement = document.querySelector(`#${id}`);
         const modalOptions = {
             // placement: 'bottom-right',
             // backdrop: 'dynamic',
@@ -194,7 +195,7 @@ export default function StudentsComponent() {
                                     </form>
                                 </div>
                                 <div className="w-full md:w-auto flex flex-col md:flex-row space-y-2 md:space-y-0 items-stretch md:items-center justify-end md:space-x-3 flex-shrink-0">
-                                    <button type="button" onClick={showModal} className="flex items-center justify-center text-white bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 focus:ring-4 focus:ring-indigo-300 font-semibold rounded-xl text-sm px-5 py-2.5 shadow-lg transition-all duration-300">
+                                    <button type="button" onClick={() => showModal('addOrUpdateStudentModal')} className="flex items-center justify-center text-white bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 focus:ring-4 focus:ring-indigo-300 font-semibold rounded-xl text-sm px-5 py-2.5 shadow-lg transition-all duration-300">
                                         <svg className="h-4 w-4 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                                             <path clipRule="evenodd" fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" />
                                         </svg>
@@ -245,12 +246,13 @@ export default function StudentsComponent() {
                                                 <input type="checkbox" checked={selectedStudentIds.includes(student.id)} onChange={() => handleStudentCheckbox(student.id)} />
                                             </td>
                                             <td className="px-4 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white cursor-pointer">
-                                                <Link href={`/students/${student.id}`}>{`${student.firstName} ${student.lastName}`}</Link>
+                                                {`${student.firstName} ${student.lastName}`}
                                             </td>
                                             <td className="px-4 py-3">{student.classname + (student.sectionname && ` - ${student.sectionname}`)}</td>
                                             <td className="px-4 py-3">{student.regNo}</td>
                                             <td className="px-4 py-3">{student.emergencyContact}</td>
-                                            <td className="px-2 py-3">
+                                            <td className="px-2 py-3 flex flex-col space-y-1 min-w-[110px]">
+                                                <button onClick={() => { setFeeModalStudent(student); showModal('addOrUpdateFeeStructureModal'); }} className="text-indigo-600 hover:underline">Pay Fee</button>
                                                 <button onClick={() => handlePromoteSingle(student.id)} className="text-green-600 hover:underline">Promote</button>
                                             </td>
                                         </tr>
@@ -296,6 +298,14 @@ export default function StudentsComponent() {
                             </div>
                         </div>
                     </div>
+                )}
+                {selectedClassId && (
+                    <StudentFeePaymentModal
+                        classId={feeModalStudent?.classId}
+                        studentId={feeModalStudent?.id}
+                        closeModal={closeModal}
+                        isOpen={isModalOpen}
+                    />
                 )}
             </section>
         </>
