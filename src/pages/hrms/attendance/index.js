@@ -178,64 +178,64 @@ export default function EmployeeAttendanceComponent() {
                                         <th className="px-6 py-3">Check In</th>
                                         <th className="px-6 py-3">Check Out</th>
                                         <th className="px-6 py-3">Total Hours</th>
+                                        <th className="px-6 py-3">Late Entry (min)</th>
+                                        <th className="px-6 py-3">Early Exit (min)</th>
+                                        <th className="px-6 py-3">Total Delay (min)</th>
                                         <th className="px-6 py-3">Remarks</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {employees.map((employee) => (
-                                        <tr key={employee.id} className="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                                            <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">
-                                                {employee.firstName} {employee.lastName}
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <select
-                                                    value={getAttendanceStatus(employee.id)}
-                                                    onChange={(e) => handleAttendanceChange(employee.id, 'status', e.target.value)}
-                                                    className="px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm"
-                                                >
-                                                    <option value="present">Present</option>
-                                                    <option value="absent">Absent</option>
-                                                    <option value="late">Late</option>
-                                                    <option value="half-day">Half Day</option>
-                                                </select>
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <input
-                                                    type="time"
-                                                    value={getCheckInTime(employee.id)}
-                                                    onChange={(e) => handleAttendanceChange(employee.id, 'checkIn', e.target.value)}
-                                                    className="px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm"
-                                                />
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <input
-                                                    type="time"
-                                                    value={getCheckOutTime(employee.id)}
-                                                    onChange={(e) => handleAttendanceChange(employee.id, 'checkOut', e.target.value)}
-                                                    className="px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm"
-                                                />
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <input
-                                                    type="number"
-                                                    value={getTotalHours(employee.id)}
-                                                    onChange={(e) => handleAttendanceChange(employee.id, 'totalHours', parseFloat(e.target.value))}
-                                                    className="px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm w-20"
-                                                    step="0.5"
-                                                    min="0"
-                                                    max="24"
-                                                />
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <input
-                                                    type="text"
-                                                    placeholder="Remarks"
-                                                    onChange={(e) => handleAttendanceChange(employee.id, 'remarks', e.target.value)}
-                                                    className="px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm"
-                                                />
-                                            </td>
-                                        </tr>
-                                    ))}
+                                    {employees.map((employee) => {
+                                        const attendance = attendanceData.find(item => item.userId === employee.id) || {};
+                                        return (
+                                            <tr key={employee.id} className="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                                                <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                                                    {employee.firstName} {employee.lastName}
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <select
+                                                        value={getAttendanceStatus(employee.id)}
+                                                        onChange={(e) => handleAttendanceChange(employee.id, 'status', e.target.value)}
+                                                        className="px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm"
+                                                    >
+                                                        <option value="present">Present</option>
+                                                        <option value="absent">Absent</option>
+                                                        <option value="late">Late</option>
+                                                        <option value="half-day">Half Day</option>
+                                                    </select>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <input
+                                                        type="time"
+                                                        value={getCheckInTime(employee.id)}
+                                                        onChange={(e) => handleAttendanceChange(employee.id, 'checkIn', e.target.value)}
+                                                        className="px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm"
+                                                    />
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <input
+                                                        type="time"
+                                                        value={getCheckOutTime(employee.id)}
+                                                        onChange={(e) => handleAttendanceChange(employee.id, 'checkOut', e.target.value)}
+                                                        className="px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm"
+                                                    />
+                                                </td>
+                                                <td className="px-6 py-4">{attendance.totalHours !== undefined ? attendance.totalHours : ''}</td>
+                                                <td className="px-6 py-4">{attendance.lateEntry !== undefined ? attendance.lateEntry : ''}</td>
+                                                <td className="px-6 py-4">{attendance.earlyExit !== undefined ? attendance.earlyExit : ''}</td>
+                                                <td className="px-6 py-4">{attendance.totalDelay !== undefined ? attendance.totalDelay : ''}</td>
+                                                <td className="px-6 py-4">
+                                                    <input
+                                                        type="text"
+                                                        placeholder="Remarks"
+                                                        value={attendance.remarks || ''}
+                                                        onChange={(e) => handleAttendanceChange(employee.id, 'remarks', e.target.value)}
+                                                        className="px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm"
+                                                    />
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         </div>

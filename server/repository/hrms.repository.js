@@ -1,5 +1,5 @@
 import Database from "../db-config/database";
-import { EmployeeAttendance, LeaveType, LeaveApplication, AttendanceConfiguration } from "../models";
+import { EmployeeAttendance, LeaveType, LeaveApplication, AttendanceConfiguration, EmployeeShift } from "../models";
 
 export default class HRMSRepository {
 
@@ -9,6 +9,7 @@ export default class HRMSRepository {
         this.leaveTypeTable = new Database(LeaveType, user);
         this.leaveApplicationTable = new Database(LeaveApplication, user);
         this.attendanceConfigurationTable = new Database(AttendanceConfiguration, user);
+        this.employeeShiftTable = new Database(EmployeeShift, user);
     }
 
     // Attendance Management
@@ -30,7 +31,42 @@ export default class HRMSRepository {
     }
 
     async saveEmployeeAttendanceAsync(attendanceData) {
-        return await this.employeeAttendanceTable.insertAsync(attendanceData);
+        // Support both single and bulk insert
+        const records = Array.isArray(attendanceData) ? attendanceData : [attendanceData];
+        for (const record of records) {
+            // Fetch shift for this user and date
+            let shift = await this.getCurrentEmployeeShiftAsync(record.userId, record.date);
+            let shiftStart = shift?.shiftStart;
+            let shiftEnd = shift?.shiftEnd;
+            // Calculate times in minutes
+            function timeToMinutes(t) {
+                if (!t) return null;
+                const [h, m] = t.split(":").map(Number);
+                return h * 60 + m;
+            }
+            const checkInMin = timeToMinutes(record.checkIn);
+            const checkOutMin = timeToMinutes(record.checkOut);
+            const shiftStartMin = timeToMinutes(shiftStart);
+            const shiftEndMin = timeToMinutes(shiftEnd);
+            // Calculate delays
+            let lateEntry = 0, earlyExit = 0, totalHours = 0, totalDelay = 0;
+            if (checkInMin != null && shiftStartMin != null) {
+                lateEntry = Math.max(0, checkInMin - shiftStartMin);
+            }
+            if (checkOutMin != null && shiftEndMin != null) {
+                earlyExit = Math.max(0, shiftEndMin - checkOutMin);
+            }
+            if (checkInMin != null && checkOutMin != null) {
+                totalHours = (checkOutMin - checkInMin) / 60;
+            }
+            totalDelay = lateEntry + earlyExit;
+            record.lateEntry = lateEntry;
+            record.earlyExit = earlyExit;
+            record.totalHours = totalHours;
+            record.totalDelay = totalDelay;
+        }
+
+        return await this.employeeAttendanceTable.insertBulkAsync(records);
     }
 
     async updateEmployeeAttendanceAsync(id, attendanceData) {
@@ -195,5 +231,27 @@ export default class HRMSRepository {
             absentDays: attendance.filter(a => a.status === 'absent').length,
             lateDays: attendance.filter(a => a.status === 'late').length
         };
+    }
+
+    // Employee Shift Management
+    async assignEmployeeShiftAsync(userId, shiftStart, shiftEnd, effectiveFrom) {
+        // Insert a new shift record for the employee
+        return await this.employeeShiftTable.insertAsync({ userId, shiftStart, shiftEnd, effectiveFrom });
+    }
+
+    async getCurrentEmployeeShiftAsync(userId, date) {
+        // Get the most recent shift effective on or before the given date
+        const filters = {
+            userId: { [Database.Operators.EQUALS]: userId },
+            effectiveFrom: { [Database.Operators.LESS_THAN_EQUAL_TO]: date }
+        };
+        const shifts = await this.employeeShiftTable.fetchAsync(filters, { orderBy: 'effectiveFrom', order: 'DESC', limit: 1 });
+        return shifts && shifts.length > 0 ? shifts[0] : null;
+    }
+
+    async getEmployeeShiftHistoryAsync(userId) {
+        // Get all shift records for the employee, ordered by effectiveFrom desc
+        const filters = { userId: { [Database.Operators.EQUALS]: userId } };
+        return await this.employeeShiftTable.fetchAsync(filters, { orderBy: 'effectiveFrom', order: 'DESC' });
     }
 } 

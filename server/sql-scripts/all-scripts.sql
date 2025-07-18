@@ -507,6 +507,9 @@ CREATE TABLE IF NOT EXISTS EmployeeAttendance (
     checkOut TIME NULL,
     totalHours DECIMAL(5,2) DEFAULT 0.00,
     status ENUM('present', 'absent', 'late', 'half-day') DEFAULT 'present',
+    lateEntry INT DEFAULT 0,
+    earlyExit INT DEFAULT 0,
+    totalDelay INT DEFAULT 0,
     remarks TEXT NULL,
     createdBy INT NOT NULL,
     createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -630,6 +633,19 @@ CREATE TABLE IF NOT EXISTS StudentExamMark (
     updatedBy INT NOT NULL DEFAULT 0,
     updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS EmployeeShift (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    tenantId VARCHAR(64) NOT NULL,
+    userId INT NOT NULL,
+    shiftStart TIME NOT NULL,
+    shiftEnd TIME NOT NULL,
+    effectiveFrom DATE NOT NULL,
+    createdBy INT NOT NULL DEFAULT 0,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL DEFAULT 0,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
+); 
 
 CREATE VIEW IF NOT EXISTS GuardianBasicDetailsView
 AS

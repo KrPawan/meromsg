@@ -104,6 +104,17 @@ class HRMSService extends BaseService {
     async calculateSalaryWithAttendanceAsync(userId, month, year) {
         return await this.getAsync(`${this.baseUrl}/salary-attendance?userId=${userId}&month=${month}&year=${year}`);
     }
+
+    // Employee Shift Management
+    async assignEmployeeShiftAsync(userId, shiftStart, shiftEnd, effectiveFrom) {
+        return await this.postAsync(`${this.baseUrl}/shift`, { userId, shiftStart, shiftEnd, effectiveFrom });
+    }
+    async getCurrentEmployeeShiftAsync(userId, date) {
+        return await this.getAsync(`${this.baseUrl}/shift?userId=${userId}&date=${date}`);
+    }
+    async getEmployeeShiftHistoryAsync(userId) {
+        return await this.getAsync(`${this.baseUrl}/shift?userId=${userId}&history=true`);
+    }
 }
 
 export default new HRMSService(); 

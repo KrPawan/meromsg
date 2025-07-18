@@ -128,6 +128,58 @@ function UserProfile({ currentUser, openModal, setCurrentUser, activeTab, setAct
         window.initFlowbite && window.initFlowbite();
     }, [])
 
+    const [shiftHistory, setShiftHistory] = useState([]);
+    const [currentShift, setCurrentShift] = useState(null);
+    const [shiftForm, setShiftForm] = useState({ shiftStart: '', shiftEnd: '', effectiveFrom: '' });
+    const [shiftLoading, setShiftLoading] = useState(false);
+    const [shiftError, setShiftError] = useState(null);
+    const [shiftSuccess, setShiftSuccess] = useState(null);
+
+    useEffect(() => {
+        if (currentUser?.id && activeTab === 'shift') {
+            loadShiftData();
+        }
+    }, [currentUser?.id, activeTab]);
+
+    const loadShiftData = async () => {
+        setShiftLoading(true);
+        setShiftError(null);
+        setShiftSuccess(null);
+        try {
+            const today = new Date().toISOString().split('T')[0];
+            const shift = await HRMSService.getCurrentEmployeeShiftAsync(currentUser.id, today);
+            setCurrentShift(shift);
+            const history = await HRMSService.getEmployeeShiftHistoryAsync(currentUser.id);
+            setShiftHistory(history);
+        } catch (err) {
+            setShiftError('Failed to load shift data');
+        } finally {
+            setShiftLoading(false);
+        }
+    };
+
+    const handleShiftFormChange = (e) => {
+        const { name, value } = e.target;
+        setShiftForm(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleAssignShift = async (e) => {
+        e.preventDefault();
+        setShiftLoading(true);
+        setShiftError(null);
+        setShiftSuccess(null);
+        try {
+            await HRMSService.assignEmployeeShiftAsync(currentUser.id, shiftForm.shiftStart, shiftForm.shiftEnd, shiftForm.effectiveFrom);
+            setShiftSuccess('Shift assigned successfully');
+            setShiftForm({ shiftStart: '', shiftEnd: '', effectiveFrom: '' });
+            loadShiftData();
+        } catch (err) {
+            setShiftError('Failed to assign shift');
+        } finally {
+            setShiftLoading(false);
+        }
+    };
+
     return (<>
         <div className="shrink-0 max-w-md lg:max-w-lg mx-auto">
             <div className="text-center text-gray-500 dark:text-gray-400">
@@ -199,6 +251,9 @@ function UserProfile({ currentUser, openModal, setCurrentUser, activeTab, setAct
                     </li>
                     <li className="me-2" role="presentation">
                         <button className={`inline-block p-4 border-b-2 rounded-t-lg ${activeTab === 'attendance' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300'}`} onClick={() => setActiveTab('attendance')} id="attendance-tab" type="button" role="tab" aria-controls="attendance" aria-selected={activeTab === 'attendance'}>Attendance</button>
+                    </li>
+                    <li className="me-2" role="presentation">
+                        <button className={`inline-block p-4 border-b-2 rounded-t-lg ${activeTab === 'shift' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300'}`} onClick={() => setActiveTab('shift')} id="shift-tab" type="button" role="tab" aria-controls="shift" aria-selected={activeTab === 'shift'}>Shift</button>
                     </li>
                 </ul>
             </div>
@@ -307,6 +362,70 @@ function UserProfile({ currentUser, openModal, setCurrentUser, activeTab, setAct
                                     </tbody>
                                 </table>
                             </div>
+                        )}
+                    </div>
+                </div>
+                <div className={activeTab === 'shift' ? '' : 'hidden'} id="shift" role="tabpanel" aria-labelledby="shift-tab">
+                    <div className="bg-white shadow-lg w-full p-6 font-medium text-gray-500 border border-gray-200 rounded-xl dark:border-gray-700 dark:text-gray-400 dark:bg-gray-800">
+                        <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Shift Management</h4>
+                        {shiftLoading ? (
+                            <div className="text-center py-6 text-gray-400">Loading shift data...</div>
+                        ) : shiftError ? (
+                            <div className="text-center py-6 text-red-500">{shiftError}</div>
+                        ) : (
+                            <>
+                                <div className="mb-6">
+                                    <h5 className="font-semibold text-gray-800 dark:text-white mb-2">Current Shift</h5>
+                                    {currentShift ? (
+                                        <div className="mb-2 text-gray-700 dark:text-gray-200">
+                                            <span className="mr-4">Clock-in: <span className="font-bold">{currentShift.shiftStart}</span></span>
+                                            <span>Clock-out: <span className="font-bold">{currentShift.shiftEnd}</span></span>
+                                            <span className="ml-4 text-xs text-gray-500">(Effective from: {currentShift.effectiveFrom})</span>
+                                        </div>
+                                    ) : (
+                                        <div className="text-gray-400">No shift assigned yet.</div>
+                                    )}
+                                </div>
+                                <form className="mb-8 flex flex-col md:flex-row md:items-end md:space-x-4 space-y-2 md:space-y-0" onSubmit={handleAssignShift}>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Clock-in Time</label>
+                                        <input type="time" name="shiftStart" value={shiftForm.shiftStart} onChange={handleShiftFormChange} className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white" required />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Clock-out Time</label>
+                                        <input type="time" name="shiftEnd" value={shiftForm.shiftEnd} onChange={handleShiftFormChange} className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white" required />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Effective From</label>
+                                        <input type="date" name="effectiveFrom" value={shiftForm.effectiveFrom} onChange={handleShiftFormChange} className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white" required />
+                                    </div>
+                                    <button type="submit" className="px-6 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-300 font-semibold shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">Assign Shift</button>
+                                </form>
+                                {shiftSuccess && <div className="text-green-600 mb-4">{shiftSuccess}</div>}
+                                <h5 className="font-semibold text-gray-800 dark:text-white mb-2">Shift History</h5>
+                                <div className="overflow-x-auto">
+                                    <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                        <thead>
+                                            <tr>
+                                                <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Clock-in</th>
+                                                <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Clock-out</th>
+                                                <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Effective From</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                            {shiftHistory.length === 0 ? (
+                                                <tr><td colSpan={3} className="text-center py-4 text-gray-400">No shift history found.</td></tr>
+                                            ) : shiftHistory.map((shift, idx) => (
+                                                <tr key={idx}>
+                                                    <td className="px-4 py-2 whitespace-nowrap text-gray-900 dark:text-white">{shift.shiftStart}</td>
+                                                    <td className="px-4 py-2 whitespace-nowrap text-gray-900 dark:text-white">{shift.shiftEnd}</td>
+                                                    <td className="px-4 py-2 whitespace-nowrap text-gray-500 dark:text-gray-300">{shift.effectiveFrom}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </>
                         )}
                     </div>
                 </div>

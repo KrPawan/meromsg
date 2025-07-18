@@ -1,6 +1,6 @@
 export class EmployeeAttendance {
     static TableName = "EmployeeAttendance";
-    static Columns = ["id", "tenantId", "userId", "date", "checkIn", "checkOut", "totalHours", "status", "remarks", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static Columns = ["id", "tenantId", "userId", "date", "checkIn", "checkOut", "totalHours", "lateEntry", "earlyExit", "totalDelay", "status", "remarks", "createdBy", "createdOn", "updatedBy", "updatedOn"];
     static PrimaryKey = "id";
 }
 
@@ -19,5 +19,13 @@ export class LeaveApplication {
 export class AttendanceConfiguration {
     static TableName = "AttendanceConfiguration";
     static Columns = ["id", "tenantId", "workingHours", "lateThreshold", "earlyDepartureThreshold", "overtimeThreshold", "weekendDays", "holidays", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static PrimaryKey = "id";
+}
+
+export class EmployeeShift {
+    static TableName = "EmployeeShift";
+    static Columns = [
+        "id", "tenantId", "userId", "shiftStart", "shiftEnd", "effectiveFrom", "createdBy", "createdOn", "updatedBy", "updatedOn"
+    ];
     static PrimaryKey = "id";
 } 
