@@ -166,6 +166,21 @@ export default function SettingsComponent({ children }) {
                             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 text-center">Exam setup & grading</p>
                         </div>
                     </Link>
+
+                    <Link href="/settings/student-shifts" className="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white/80 backdrop-blur-sm px-6 py-8 hover:bg-white hover:shadow-2xl hover:scale-105 transition-all duration-300 dark:border-gray-700 dark:bg-gray-800/80 dark:hover:bg-gray-800 shadow-lg h-40">
+                        <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 to-indigo-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <div className="relative z-10 flex flex-col items-center justify-center h-full">
+                            <div className="flex items-center justify-center mb-4">
+                                <div className="p-3 bg-gradient-to-br from-violet-500 to-indigo-600 rounded-xl shadow-lg group-hover:shadow-xl transition-shadow duration-300">
+                                    <svg className="w-8 h-8 text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                        <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <span className="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors duration-300">Student Shifts</span>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 text-center">Shift configuration</p>
+                        </div>
+                    </Link>
                 </div>
 
                 {/* Footer Section */}

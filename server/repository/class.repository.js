@@ -1,5 +1,5 @@
 import Database from "../db-config/database";
-import { Class, Section, Subject } from "../models";
+import { Class, Section, Subject, StudentShiftConfig, ClassShiftOverride } from "../models";
 
 export default class ClassRepository {
 
@@ -7,6 +7,8 @@ export default class ClassRepository {
         this.classTable = new Database(Class, user);
         this.sectionTable = new Database(Section, user);
         this.subjectTable = new Database(Subject, user);
+        this.studentShiftConfigTable = new Database(StudentShiftConfig, user);
+        this.classShiftOverrideTable = new Database(ClassShiftOverride, user);
     }
 
     async getClassAsync(classId) {
@@ -135,5 +137,42 @@ export default class ClassRepository {
     async deleteSubjectAsync(classId) {
         const subjects = await this.subjectTable.fetchAsync({ "classId": { [Database.Operators.EQUALS]: classId } });
         return await this.subjectTable.deleteBulkByIdsAsync(subjects.map(sub => sub.id));
+    }
+
+    // Student Shift Config (Global)
+    async getAllStudentShiftsAsync() {
+        return await this.studentShiftConfigTable.fetchAsync();
+    }
+    async createStudentShiftAsync(shift) {
+        return await this.studentShiftConfigTable.insertAsync(shift);
+    }
+    async updateStudentShiftAsync(id, shift) {
+        return await this.studentShiftConfigTable.updateAsync(id, shift);
+    }
+    async deleteStudentShiftAsync(id) {
+        return await this.studentShiftConfigTable.deleteAsync(id);
+    }
+
+    // Class Shift Override
+    async getClassShiftOverridesAsync(classId) {
+        return await this.classShiftOverrideTable.fetchAsync({ classId: { [Database.Operators.EQUALS]: classId } });
+    }
+    async assignClassShiftOverrideAsync(classId, shiftId, startTime, endTime, effectiveFrom) {
+        return await this.classShiftOverrideTable.insertAsync({ classId, shiftId, startTime, endTime, effectiveFrom });
+    }
+    async updateClassShiftOverrideAsync(id, data) {
+        return await this.classShiftOverrideTable.updateAsync(id, data);
+    }
+    async deleteClassShiftOverrideAsync(id) {
+        return await this.classShiftOverrideTable.deleteAsync(id);
+    }
+    async getCurrentClassShiftAsync(classId, date) {
+        // Get the most recent shift override effective on or before the given date
+        const filters = {
+            classId: { [Database.Operators.EQUALS]: classId },
+            effectiveFrom: { [Database.Operators.LESS_THAN_EQUAL_TO]: date }
+        };
+        const shifts = await this.classShiftOverrideTable.fetchAsync(filters, { orderBy: 'effectiveFrom', order: 'DESC', limit: 1 });
+        return shifts && shifts.length > 0 ? shifts[0] : null;
     }
 }

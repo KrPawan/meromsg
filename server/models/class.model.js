@@ -15,3 +15,15 @@ export class Subject {
     static Columns = ["id", "tenantId", "classId", "name", "bookName", "bookPublication", "createdBy", "createdOn", "updatedBy", "updatedOn"];
     static PrimaryKey = "id";
 }
+
+export class StudentShiftConfig {
+    static TableName = "StudentShiftConfig";
+    static Columns = ["id", "tenantId", "name", "startTime", "endTime", "effectiveFrom", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static PrimaryKey = "id";
+}
+
+export class ClassShiftOverride {
+    static TableName = "ClassShiftOverride";
+    static Columns = ["id", "tenantId", "classId", "shiftId", "startTime", "endTime", "effectiveFrom", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static PrimaryKey = "id";
+}

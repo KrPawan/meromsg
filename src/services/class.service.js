@@ -37,6 +37,37 @@ class ClassService extends BaseService {
     async updateSubjectsAsync(classId, subjects) {
         return await this.putAsync(this.baseUrl + `?classId=${classId}&action=subject`, subjects);
     }
+
+    // Student Shift Config (Global)
+    async getAllStudentShiftsAsync() {
+        return await this.getAsync('/api/student-shift');
+    }
+    async createStudentShiftAsync(shift) {
+        return await this.postAsync('/api/student-shift', shift);
+    }
+    async updateStudentShiftAsync(id, shift) {
+        return await this.putAsync('/api/student-shift', { id, ...shift });
+    }
+    async deleteStudentShiftAsync(id) {
+        return await this.deleteAsync(`/api/student-shift?id=${id}`);
+    }
+
+    // Class Shift Override
+    async getClassShiftOverridesAsync(classId) {
+        return await this.getAsync(`/api/class-shift?classId=${classId}`);
+    }
+    async assignClassShiftOverrideAsync(data) {
+        return await this.postAsync('/api/class-shift', data);
+    }
+    async updateClassShiftOverrideAsync(id, data) {
+        return await this.putAsync('/api/class-shift', { id, ...data });
+    }
+    async deleteClassShiftOverrideAsync(id) {
+        return await this.deleteAsync(`/api/class-shift?id=${id}`);
+    }
+    async getCurrentClassShiftAsync(classId, date) {
+        return await this.getAsync(`/api/class-shift?classId=${classId}&date=${date}`);
+    }
 }
 
 export default ClassService = new ClassService();

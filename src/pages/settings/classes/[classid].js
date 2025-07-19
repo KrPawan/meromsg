@@ -22,6 +22,12 @@ export default function ClassDetailsComponent() {
     const [feeComponents, setFeeComponents] = useState([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedTab, setSelectedTab] = useState('');
+    const [shiftOverrides, setShiftOverrides] = useState([]);
+    const [globalShifts, setGlobalShifts] = useState([]);
+    const [shiftForm, setShiftForm] = useState({ shiftId: '', startTime: '', endTime: '', effectiveFrom: '', id: null });
+    const [isShiftEditing, setIsShiftEditing] = useState(false);
+    const [shiftLoading, setShiftLoading] = useState(false);
+    const [shiftError, setShiftError] = useState(null);
 
     const getClassTimeTables = () => {
         setIsDataLoading(true);
@@ -52,12 +58,91 @@ export default function ClassDetailsComponent() {
         }).catch(error => { })
     }
 
+    const loadShiftOverrides = () => {
+        if (!classid) return;
+        setShiftLoading(true);
+        Promise.all([
+            ClassService.getClassShiftOverridesAsync(classid),
+            ClassService.getAllStudentShiftsAsync()
+        ]).then(([overrides, shifts]) => {
+            setShiftOverrides(overrides);
+            setGlobalShifts(shifts);
+        }).finally(() => setShiftLoading(false));
+    };
+
     useEffect(() => {
         if (classid) {
             getClassTimeTables();
             window.initFlowbite();
         }
     }, [classid])
+
+    useEffect(() => {
+        if (selectedTab === 'shift-override') {
+            loadShiftOverrides();
+        }
+    }, [selectedTab, classid]);
+
+    const handleShiftFormChange = (e) => {
+        const { name, value } = e.target;
+        setShiftForm(prev => ({ ...prev, [name]: value }));
+        
+        // Auto-fill start and end time when shift is selected
+        if (name === 'shiftId' && value) {
+            const selectedShift = globalShifts.find(shift => shift.id == value);
+            if (selectedShift) {
+                setShiftForm(prev => ({
+                    ...prev,
+                    [name]: value,
+                    startTime: selectedShift.startTime,
+                    endTime: selectedShift.endTime
+                }));
+            }
+        }
+    };
+
+    const handleShiftSubmit = async (e) => {
+        e.preventDefault();
+        setShiftLoading(true);
+        setShiftError(null);
+        try {
+            if (isShiftEditing && shiftForm.id) {
+                await ClassService.updateClassShiftOverrideAsync(shiftForm.id, { ...shiftForm });
+            } else {
+                await ClassService.assignClassShiftOverrideAsync({ classId: classid, ...shiftForm });
+            }
+            setShiftForm({ shiftId: '', startTime: '', endTime: '', effectiveFrom: '', id: null });
+            setIsShiftEditing(false);
+            loadShiftOverrides();
+        } catch (err) {
+            setShiftError('Failed to save shift override');
+        } finally {
+            setShiftLoading(false);
+        }
+    };
+
+    const handleShiftEdit = (override) => {
+        setShiftForm({ ...override });
+        setIsShiftEditing(true);
+    };
+
+    const handleShiftDelete = async (id) => {
+        setShiftLoading(true);
+        setShiftError(null);
+        try {
+            await ClassService.deleteClassShiftOverrideAsync(id);
+            loadShiftOverrides();
+        } catch (err) {
+            setShiftError('Failed to delete shift override');
+        } finally {
+            setShiftLoading(false);
+        }
+    };
+
+    const handleShiftCancel = () => {
+        setShiftForm({ shiftId: '', startTime: '', endTime: '', effectiveFrom: '', id: null });
+        setIsShiftEditing(false);
+    };
 
     const openModal = (id, cls) => {
         if (id == 'configureTimeTableModal')
@@ -140,6 +225,9 @@ export default function ClassDetailsComponent() {
                                 <li className="me-2" role="presentation" onClick={() => setSelectedTab('roll-number-configuration')}>
                                     <button className="inline-block p-4 border-b-2 rounded-t-lg hover:text-gray-600" id="roll-number-configuration-tab" data-tabs-target="#roll-number-configuration" type="button" role="tab" aria-controls="roll-number-configuration" aria-selected="false">Roll No. Configuration</button>
                                 </li>
+                                <li className="me-2" role="presentation" onClick={() => setSelectedTab('shift-override')}>
+                                    <button className="inline-block p-4 border-b-2 rounded-t-lg hover:text-gray-600" id="shift-override-tab" data-tabs-target="#shift-override" type="button" role="tab" aria-controls="shift-override" aria-selected="false">Class Shift Override</button>
+                                </li>
                             </ul>
                         </div>
                         <div id="default-tab-content">
@@ -159,6 +247,87 @@ export default function ClassDetailsComponent() {
                             </div>
                             <div className="hidden p-4 rounded-lg bg-gray-50 dark:bg-gray-800" id="roll-number-configuration" role="tabpanel" aria-labelledby="roll-number-configuration-tab">
                                 <RollNumberConfigurationComponent classId={classid} selectedTab={selectedTab} />
+                            </div>
+                            <div className="hidden p-4 rounded-lg bg-gray-50 dark:bg-gray-800" id="shift-override" role="tabpanel" aria-labelledby="shift-override-tab">
+                                <h2 className="font-bold text-xl text-gray-600 dark:text-white text-center mb-4">Class Shift Override</h2>
+                                
+                                {/* Current Shift Information */}
+                                {shiftOverrides.length === 0 && globalShifts.length > 0 && (
+                                    <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg">
+                                        <div className="flex items-center">
+                                            <svg className="w-5 h-5 text-blue-600 dark:text-blue-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                            </svg>
+                                            <span className="text-blue-800 dark:text-blue-200 font-medium">Currently using Global Student Shift</span>
+                                        </div>
+                                        <div className="mt-2 text-sm text-blue-700 dark:text-blue-300">
+                                            {globalShifts.map((shift, index) => (
+                                                <div key={shift.id} className="mt-1">
+                                                    <span className="font-medium">{shift.name}:</span> {shift.startTime} - {shift.endTime}
+                                                    {shift.effectiveFrom && <span className="ml-2 text-xs">(Effective from {shift.effectiveFrom})</span>}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                                <form onSubmit={handleShiftSubmit} className="mb-8 flex flex-col md:flex-row md:items-end md:space-x-4 space-y-2 md:space-y-0">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Shift</label>
+                                        <select name="shiftId" value={shiftForm.shiftId} onChange={handleShiftFormChange} className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                                            <option value="">Select shift</option>
+                                            {globalShifts.map(shift => <option key={shift.id} value={shift.id}>{shift.name} ({shift.startTime} - {shift.endTime})</option>)}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Start Time</label>
+                                        <input type="time" name="startTime" value={shiftForm.startTime} onChange={handleShiftFormChange} className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white" required />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">End Time</label>
+                                        <input type="time" name="endTime" value={shiftForm.endTime} onChange={handleShiftFormChange} className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white" required />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Effective From</label>
+                                        <input type="date" name="effectiveFrom" value={shiftForm.effectiveFrom} onChange={handleShiftFormChange} className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white" required />
+                                    </div>
+                                    <button type="submit" className="px-6 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-300 font-semibold shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">{isShiftEditing ? 'Update' : 'Assign'} Shift</button>
+                                    {isShiftEditing && <button type="button" onClick={handleShiftCancel} className="ml-2 px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg">Cancel</button>}
+                                </form>
+                                {shiftError && <div className="text-red-600 mb-4">{shiftError}</div>}
+                                <div className="overflow-x-auto rounded-xl shadow-md bg-white dark:bg-gray-800">
+                                    <table className="w-full text-sm text-left text-gray-700 dark:text-gray-200">
+                                        <thead className="text-xs text-blue-700 uppercase bg-gradient-to-r from-blue-100 to-purple-100 dark:from-gray-800 dark:to-gray-900 dark:text-blue-300">
+                                            <tr>
+                                                <th className="px-6 py-4">Shift</th>
+                                                <th className="px-6 py-4">Start Time</th>
+                                                <th className="px-6 py-4">End Time</th>
+                                                <th className="px-6 py-4">Effective From</th>
+                                                <th className="px-6 py-4">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {shiftLoading ? (
+                                                <tr><td colSpan={5} className="text-center py-8">Loading...</td></tr>
+                                            ) : shiftOverrides.length === 0 ? (
+                                                <tr><td colSpan={5} className="text-center py-8 text-gray-400">No shift overrides found.</td></tr>
+                                            ) : shiftOverrides.map((override) => {
+                                                const shift = globalShifts.find(s => s.id == override.shiftId);
+                                                return (
+                                                    <tr key={override.id} className="border-b dark:border-gray-700">
+                                                        <td className="px-6 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white">{shift ? shift.name : override.shiftId}</td>
+                                                        <td className="px-6 py-3">{override.startTime}</td>
+                                                        <td className="px-6 py-3">{override.endTime}</td>
+                                                        <td className="px-6 py-3">{override.effectiveFrom}</td>
+                                                        <td className="px-6 py-3">
+                                                            <button onClick={() => handleShiftEdit(override)} className="text-indigo-600 hover:underline mr-4">Edit</button>
+                                                            <button onClick={() => handleShiftDelete(override.id)} className="text-red-600 hover:underline">Delete</button>
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
 
