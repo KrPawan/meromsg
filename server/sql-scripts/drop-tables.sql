@@ -2,6 +2,7 @@ Drop Table AcademicDetails;
 Drop Table AccountVerificationRequest;
 Drop Table AttendanceLogs;
 Drop Table Class;
+Drop Table DutySheet;
 Drop Table ErrorLogs;
 Drop Table FeeComponent;
 Drop Table Payment;

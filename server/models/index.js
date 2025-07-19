@@ -3,6 +3,7 @@ export { AttendanceLogs } from "./attendance.model";
 export { Billing } from "./billing.model";
 export { Class, Section, Subject, StudentShiftConfig, ClassShiftOverride } from "./class.model";
 export { AccountStatus, AccountVerificationActionType, InvitationStatus, OAuthUserStatus, UserType } from "./constants.model";
+export { DutySheet } from "./duty-sheet.model";
 export { Examination, StudentExamMark, StudentExamMarkView } from "./examination.model";
 export { FeeComponent, FeeStructure } from "./fees.model";
 export { ExcelImportRequest } from "./file-import-request";

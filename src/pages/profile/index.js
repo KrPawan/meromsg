@@ -1,4 +1,4 @@
-import { FileUploadService, HRMSService, PayrollService, UserService } from '@/services';
+import { FileUploadService, HRMSService, PayrollService, UserService, DutySheetService } from '@/services';
 import { DatePickerComponent } from '@/shared/components';
 import { useLoader, useToaster } from '@/shared/contexts';
 import { useFormatHelper } from '@/shared/extensions';
@@ -25,6 +25,9 @@ export default function ProfilePage() {
     const [leaveForm, setLeaveForm] = useState({ leaveTypeId: '', startDate: '', endDate: '', reason: '' });
     const [leaveFormLoading, setLeaveFormLoading] = useState(false);
     const [attendanceSubTab, setAttendanceSubTab] = useState('attendance');
+    const [dutySheets, setDutySheets] = useState([]);
+    const [dutySheetLoading, setDutySheetLoading] = useState(false);
+    const [dutySheetError, setDutySheetError] = useState(null);
     const { formatCurrency } = useFormatHelper();
 
     useEffect(() => {
@@ -104,6 +107,20 @@ export default function ProfilePage() {
     }, [activeTab, userDetails?.id]);
 
     useEffect(() => {
+        if (userDetails?.id) {
+            // Fetch duty sheets for preview
+            setDutySheetLoading(true);
+            setDutySheetError(null);
+            DutySheetService.getDutySheetsByUserId(userDetails.id)
+                .then(data => setDutySheets(data || []))
+                .catch(() => setDutySheetError('Failed to load duty sheets'))
+                .finally(() => setDutySheetLoading(false));
+        }
+    }, [userDetails?.id]);
+
+
+
+    useEffect(() => {
         if (activeTab === 'attendance' && isLeaveModalOpen) {
             HRMSService.getAllLeaveTypesAsync().then(setLeaveTypes).catch(() => setLeaveTypes([]));
         }
@@ -140,6 +157,25 @@ export default function ProfilePage() {
             setLeaveFormLoading(false);
         }
     }
+
+    const getDayName = (day) => {
+        const days = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        return days[day] || 'Unknown';
+    };
+
+    const getDutyTypeDisplay = (dutyType) => {
+        const types = {
+            'classroom': 'Classroom Duty',
+            'examination': 'Examination Duty',
+            'library': 'Library Duty',
+            'laboratory': 'Laboratory Duty',
+            'sports': 'Sports Duty',
+            'canteen': 'Canteen Duty',
+            'gate': 'Gate Duty',
+            'other': 'Other'
+        };
+        return types[dutyType] || dutyType;
+    };
 
     if (isLoading) {
         return (
@@ -288,6 +324,16 @@ export default function ProfilePage() {
                             >
                                 Attendance & Leave
                             </button>
+                            <button
+                                onClick={() => setActiveTab('duty-sheet')}
+                                className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'duty-sheet'
+                                        ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+                                    }`}
+                            >
+                                Duty Sheet
+                            </button>
+
                         </nav>
                     </div>
 
@@ -677,6 +723,79 @@ export default function ProfilePage() {
                                                 </div>
                                             </form>
                                         </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Duty Sheet Tab */}
+                        {activeTab === 'duty-sheet' && (
+                            <div className="space-y-6">
+                                <div className="flex justify-between items-center">
+                                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                                        My Duty Assignments
+                                    </h3>
+                                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                                        {dutySheets.length} duty{ dutySheets.length !== 1 ? 's' : '' } assigned
+                                    </span>
+                                </div>
+
+                                {dutySheetLoading ? (
+                                    <div className="text-center py-8">
+                                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                                        <p className="mt-2 text-gray-500 dark:text-gray-400">Loading duty assignments...</p>
+                                    </div>
+                                ) : dutySheetError ? (
+                                    <div className="text-center py-8">
+                                        <p className="text-red-500">{dutySheetError}</p>
+                                    </div>
+                                ) : dutySheets.length === 0 ? (
+                                    <div className="text-center py-8">
+                                        <div className="text-gray-400 dark:text-gray-500 mb-4">
+                                            <svg className="mx-auto h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                            </svg>
+                                        </div>
+                                        <p className="text-gray-500 dark:text-gray-400">No duty assignments found.</p>
+                                        <p className="text-sm text-gray-400 dark:text-gray-500 mt-2">Your duty assignments will appear here.</p>
+                                    </div>
+                                ) : (
+                                    <div className="grid gap-4">
+                                        {dutySheets.map((dutySheet) => (
+                                            <div
+                                                key={dutySheet.id}
+                                                className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 hover:shadow-md transition-shadow"
+                                            >
+                                                <div className="flex justify-between items-start">
+                                                    <div className="flex-1">
+                                                        <div className="flex items-center gap-3 mb-2">
+                                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400">
+                                                                {getDayName(dutySheet.day)}
+                                                            </span>
+                                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
+                                                                Period {dutySheet.periodId}
+                                                            </span>
+                                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400">
+                                                                {getDutyTypeDisplay(dutySheet.dutyType)}
+                                                            </span>
+                                                        </div>
+                                                        <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                                                            {getDutyTypeDisplay(dutySheet.dutyType)}
+                                                        </h4>
+                                                        {dutySheet.location && (
+                                                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                                                📍 {dutySheet.location}
+                                                            </p>
+                                                        )}
+                                                        {dutySheet.description && (
+                                                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                                                                {dutySheet.description}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
                                     </div>
                                 )}
                             </div>

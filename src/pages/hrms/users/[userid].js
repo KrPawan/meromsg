@@ -1,8 +1,8 @@
-import { FileUploadService, UserService, PayrollService, HRMSService } from '@/services';
+import { FileUploadService, UserService, PayrollService, HRMSService, DutySheetService } from '@/services';
 import { useToaster } from '@/shared/contexts';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
-import { AddOrUpdateUserModal } from '@/shared/modals';
+import { AddOrUpdateUserModal, AddUpdateDutySheetModal, DeleteConfirmationModal } from '@/shared/modals';
 import { Constants } from '@/shared/models';
 
 export default function UserDetails() {
@@ -22,6 +22,13 @@ export default function UserDetails() {
     const [leaveLoading, setLeaveLoading] = useState(false);
     const [leaveError, setLeaveError] = useState(null);
     const [activeTab, setActiveTab] = useState('profile');
+    const [dutySheets, setDutySheets] = useState([]);
+    const [dutySheetLoading, setDutySheetLoading] = useState(false);
+    const [dutySheetError, setDutySheetError] = useState(null);
+    const [isDutySheetModalOpen, setIsDutySheetModalOpen] = useState(false);
+    const [selectedDutySheet, setSelectedDutySheet] = useState(null);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [dutySheetToDelete, setDutySheetToDelete] = useState(null);
 
     const fetchUserDetails = async () => {
         UserService.getUserAsync(userid).then(data => {
@@ -56,6 +63,13 @@ export default function UserDetails() {
                 .then(data => setLeaveRequests(data || []))
                 .catch(err => setLeaveError('Failed to load leave requests'))
                 .finally(() => setLeaveLoading(false));
+            // Fetch duty sheets
+            setDutySheetLoading(true);
+            setDutySheetError(null);
+            DutySheetService.getDutySheetsByUserId(currentUser.id)
+                .then(data => setDutySheets(data || []))
+                .catch(err => setDutySheetError('Failed to load duty sheets'))
+                .finally(() => setDutySheetLoading(false));
         }
     }, [currentUser?.id]);
 
@@ -91,24 +105,52 @@ export default function UserDetails() {
         }
     }
 
+    const getDayName = (day) => {
+        const days = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        return days[day] || 'Unknown';
+    };
+
     return (
         <div>
             <section className="bg-gray-50 dark:bg-gray-900 p-3 sm:p-5">
                 <div className="mx-auto max-w-screen-xl px-4 lg:px-4">
                     <div className="bg-white dark:bg-gray-800 relative shadow-lg sm:rounded-lg overflow-hidden">
                         <div className="lg:grid lg:gap-8 xl:gap-16 py-8">
-                            {currentUser && <UserProfile currentUser={currentUser} openModal={openModal} setCurrentUser={setCurrentUser} activeTab={activeTab} setActiveTab={setActiveTab} attendanceLoading={attendanceLoading} attendanceError={attendanceError} attendanceLogs={attendanceLogs} leaveRequests={leaveRequests} leaveLoading={leaveLoading} leaveError={leaveError} />}
+                            {currentUser && <UserProfile currentUser={currentUser} openModal={openModal} setCurrentUser={setCurrentUser} activeTab={activeTab} setActiveTab={setActiveTab} attendanceLoading={attendanceLoading} attendanceError={attendanceError} attendanceLogs={attendanceLogs} leaveRequests={leaveRequests} leaveLoading={leaveLoading} leaveError={leaveError} dutySheets={dutySheets} dutySheetLoading={dutySheetLoading} dutySheetError={dutySheetError} setIsDutySheetModalOpen={setIsDutySheetModalOpen} setSelectedDutySheet={setSelectedDutySheet} setIsDeleteModalOpen={setIsDeleteModalOpen} setDutySheetToDelete={setDutySheetToDelete} />}
                             {!currentUser && <UserProfileShimmer />}
                         </div>
                     </div>
                 </div>
             </section>
             {currentUser && <AddOrUpdateUserModal closeModal={closeModal} selectedUser={currentUser} fetchData={fetchUserDetails} isModalOpen={isModalOpen} />}
+            {currentUser && <AddUpdateDutySheetModal isOpen={isDutySheetModalOpen} onClose={() => setIsDutySheetModalOpen(false)} dutySheet={selectedDutySheet} userId={currentUser.id} onSuccess={() => {
+                setDutySheetLoading(true);
+                DutySheetService.getDutySheetsByUserId(currentUser.id)
+                    .then(data => setDutySheets(data || []))
+                    .catch(err => setDutySheetError('Failed to load duty sheets'))
+                    .finally(() => setDutySheetLoading(false));
+            }} />}
+            {currentUser && <DeleteConfirmationModal isOpen={isDeleteModalOpen} onClose={() => setIsDeleteModalOpen(false)} onConfirm={async () => {
+                try {
+                    await DutySheetService.deleteDutySheet(dutySheetToDelete.id);
+                    showToaster('success', 'Duty sheet deleted successfully');
+                    setDutySheetLoading(true);
+                    DutySheetService.getDutySheetsByUserId(currentUser.id)
+                        .then(data => setDutySheets(data || []))
+                        .catch(err => setDutySheetError('Failed to load duty sheets'))
+                        .finally(() => setDutySheetLoading(false));
+                } catch (error) {
+                    showToaster('error', 'Failed to delete duty sheet');
+                } finally {
+                    setIsDeleteModalOpen(false);
+                    setDutySheetToDelete(null);
+                }
+            }} title="Delete Duty Sheet" message={`Are you sure you want to delete this duty sheet for ${dutySheetToDelete ? getDayName(dutySheetToDelete.day) : ''} Period ${dutySheetToDelete?.periodId}?`} />}
         </div>
     )
 }
 
-function UserProfile({ currentUser, openModal, setCurrentUser, activeTab, setActiveTab, attendanceLoading, attendanceError, attendanceLogs, leaveRequests, leaveLoading, leaveError }) {
+function UserProfile({ currentUser, openModal, setCurrentUser, activeTab, setActiveTab, attendanceLoading, attendanceError, attendanceLogs, leaveRequests, leaveLoading, leaveError, dutySheets, dutySheetLoading, dutySheetError, setIsDutySheetModalOpen, setSelectedDutySheet, setIsDeleteModalOpen, setDutySheetToDelete }) {
 
     const handleUpload = async (e) => {
         e.preventDefault();
@@ -178,6 +220,25 @@ function UserProfile({ currentUser, openModal, setCurrentUser, activeTab, setAct
         } finally {
             setShiftLoading(false);
         }
+    };
+
+    const getDutyTypeDisplay = (dutyType) => {
+        const types = {
+            'classroom': 'Classroom Duty',
+            'examination': 'Examination Duty',
+            'library': 'Library Duty',
+            'laboratory': 'Laboratory Duty',
+            'sports': 'Sports Duty',
+            'canteen': 'Canteen Duty',
+            'gate': 'Gate Duty',
+            'other': 'Other'
+        };
+        return types[dutyType] || dutyType;
+    };
+
+    const getDayName = (day) => {
+        const days = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        return days[day] || 'Unknown';
     };
 
     return (<>
@@ -254,6 +315,9 @@ function UserProfile({ currentUser, openModal, setCurrentUser, activeTab, setAct
                     </li>
                     <li className="me-2" role="presentation">
                         <button className={`inline-block p-4 border-b-2 rounded-t-lg ${activeTab === 'shift' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300'}`} onClick={() => setActiveTab('shift')} id="shift-tab" type="button" role="tab" aria-controls="shift" aria-selected={activeTab === 'shift'}>Shift</button>
+                    </li>
+                    <li className="me-2" role="presentation">
+                        <button className={`inline-block p-4 border-b-2 rounded-t-lg ${activeTab === 'duty-sheet' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300'}`} onClick={() => setActiveTab('duty-sheet')} id="duty-sheet-tab" type="button" role="tab" aria-controls="duty-sheet" aria-selected={activeTab === 'duty-sheet'}>Duty Sheet</button>
                     </li>
                 </ul>
             </div>
@@ -426,6 +490,107 @@ function UserProfile({ currentUser, openModal, setCurrentUser, activeTab, setAct
                                     </table>
                                 </div>
                             </>
+                        )}
+                    </div>
+                </div>
+                <div className={activeTab === 'duty-sheet' ? '' : 'hidden'} id="duty-sheet" role="tabpanel" aria-labelledby="duty-sheet-tab">
+                    <div className="bg-white shadow-lg w-full p-6 font-medium text-gray-500 border border-gray-200 rounded-xl dark:border-gray-700 dark:text-gray-400 dark:bg-gray-800">
+                        <div className="flex justify-between items-center mb-6">
+                            <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Duty Sheet</h4>
+                            <button
+                                onClick={() => {
+                                    setSelectedDutySheet(null);
+                                    setIsDutySheetModalOpen(true);
+                                }}
+                                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                            >
+                                Add Duty
+                            </button>
+                        </div>
+
+                        {dutySheetLoading ? (
+                            <div className="text-center py-8">
+                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                                <p className="mt-2 text-gray-500 dark:text-gray-400">Loading duty sheets...</p>
+                            </div>
+                        ) : dutySheetError ? (
+                            <div className="text-center py-8">
+                                <p className="text-red-500">{dutySheetError}</p>
+                            </div>
+                        ) : dutySheets.length === 0 ? (
+                            <div className="text-center py-8">
+                                <div className="text-gray-400 dark:text-gray-500 mb-4">
+                                    <svg className="mx-auto h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                    </svg>
+                                </div>
+                                <p className="text-gray-500 dark:text-gray-400">No duty sheets found.</p>
+                                <p className="text-sm text-gray-400 dark:text-gray-500 mt-2">Click "Add Duty" to create the first duty assignment.</p>
+                            </div>
+                        ) : (
+                            <div className="grid gap-4">
+                                {dutySheets.map((dutySheet) => (
+                                    <div
+                                        key={dutySheet.id}
+                                        className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 hover:shadow-md transition-shadow"
+                                    >
+                                        <div className="flex justify-between items-start">
+                                            <div className="flex-1">
+                                                <div className="flex items-center gap-3 mb-2">
+                                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400">
+                                                        {getDayName(dutySheet.day)}
+                                                    </span>
+                                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
+                                                        Period {dutySheet.periodId}
+                                                    </span>
+                                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400">
+                                                        {getDutyTypeDisplay(dutySheet.dutyType)}
+                                                    </span>
+                                                </div>
+                                                <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                                                    {getDutyTypeDisplay(dutySheet.dutyType)}
+                                                </h4>
+                                                {dutySheet.location && (
+                                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                                        📍 {dutySheet.location}
+                                                    </p>
+                                                )}
+                                                {dutySheet.description && (
+                                                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                                                        {dutySheet.description}
+                                                    </p>
+                                                )}
+                                            </div>
+                                            <div className="flex gap-2">
+                                                <button
+                                                    onClick={() => {
+                                                        setSelectedDutySheet(dutySheet);
+                                                        setIsDutySheetModalOpen(true);
+                                                    }}
+                                                    className="p-2 text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                                                    title="Edit duty sheet"
+                                                >
+                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                    </svg>
+                                                </button>
+                                                <button
+                                                    onClick={() => {
+                                                        setDutySheetToDelete(dutySheet);
+                                                        setIsDeleteModalOpen(true);
+                                                    }}
+                                                    className="p-2 text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                                                    title="Delete duty sheet"
+                                                >
+                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
                         )}
                     </div>
                 </div>

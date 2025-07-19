@@ -5,6 +5,7 @@ export { default as BaseService } from "./base.service";
 export { default as BillingService } from "./billing.service";
 export { default as ClassService } from "./class.service";
 export { default as DashboardService } from "./dashboard.service";
+export { default as DutySheetService } from "./duty-sheet.service";
 export { default as ExaminationService } from "./examination.service";
 export { default as FeesService } from "./fees.service";
 export { default as FileUploadService } from "./file-upload.service";

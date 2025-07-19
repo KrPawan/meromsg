@@ -420,6 +420,22 @@ CREATE TABLE IF NOT EXISTS TimeTable (
     updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS DutySheet (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    userId INT NOT NULL,
+    day INT NOT NULL,
+    periodId INT NOT NULL,
+    dutyType VARCHAR(50) NOT NULL,
+    location VARCHAR(100) NULL,
+    description TEXT NULL,
+    isActive BOOLEAN NOT NULL DEFAULT TRUE,
+    createdBy INT NOT NULL,
+    createdOn DATETIME NOT NULL DEFAULT NOW(),
+    updatedBy INT NOT NULL,
+    updatedOn DATETIME NOT NULL DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS AccountVerificationRequest (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NULL,

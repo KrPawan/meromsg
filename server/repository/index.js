@@ -4,6 +4,7 @@ export { default as AccountVerificationRepository } from "./account-verification
 export { default as AttendanceRepository } from "./attendance.repository";
 export { default as BillingRepository } from "./billing.repository";
 export { default as ClassRepository } from "./class.repository";
+export { default as DutySheetRepository } from "./duty-sheet.repository";
 export { default as ExaminationRepository } from "./examination.repository";
 export { default as ExcelImportExtension } from "./extensions/excel.extension";
 export { default as FeesRepository } from "./fees.repository";
