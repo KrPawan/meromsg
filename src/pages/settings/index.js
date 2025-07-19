@@ -181,6 +181,8 @@ export default function SettingsComponent({ children }) {
                             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 text-center">Shift configuration</p>
                         </div>
                     </Link>
+
+
                 </div>
 
                 {/* Footer Section */}

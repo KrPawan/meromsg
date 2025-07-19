@@ -1,9 +1,10 @@
 export { default as AddOrUpdateClassModal } from "./add-update-class.modal";
+export { default as AddUpdateDutySheetModal } from "./add-update-duty-sheet.modal";
 export { default as AddOrUpdateExaminationModal } from "./add-update-examination.modal";
 export { default as AddOrUpdateFeeStructureModal } from "./add-update-fee-structure.modal";
+export { default as AddUpdateAssignmentModal } from "./add-update-assignment.modal";
 export { default as AddOrUpdateStudentModal } from "./add-update-student.modal";
 export { default as AddOrUpdateUserModal } from "./add-update-user.modal";
-export { default as AddUpdateDutySheetModal } from "./add-update-duty-sheet.modal";
 export { default as ConfigureTimeTableModal } from "./configure-time-table.modal";
 export { default as DeleteConfirmationModal } from "./delete-confirmation.modal";
 export { default as FeeComponentSelectorModal } from "./fee-component-selector.modal";

@@ -125,6 +125,26 @@ export default function SidebarComponent({ user }) {
                                     </Link>
                                 </li>
                                 <li>
+                                    <Link href="/assignment" className="flex items-center gap-3 p-3 text-base font-semibold text-gray-800 rounded-xl hover:bg-primary-50 hover:text-primary-700 dark:text-white dark:hover:bg-primary-700 dark:hover:text-white transition-all duration-150 group">
+                                        <svg
+                                            className="w-7 h-7 text-gray-400 group-hover:text-primary-700 dark:text-gray-400 dark:group-hover:text-white transition-all duration-150"
+                                            aria-hidden="true"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="24"
+                                            height="24"
+                                            fill="none"
+                                            viewBox="0 0 24 24">
+                                            <path
+                                                stroke="currentColor"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth="2"
+                                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z" />
+                                        </svg>
+                                        <span>Assignment</span>
+                                    </Link>
+                                </li>
+                                <li>
                                     <Link href="/examination/marks" className="flex items-center gap-3 p-3 text-base font-semibold text-gray-800 rounded-xl hover:bg-primary-50 hover:text-primary-700 dark:text-white dark:hover:bg-primary-700 dark:hover:text-white transition-all duration-150 group">
                                         <svg
                                             className="w-7 h-7 text-gray-400 group-hover:text-primary-700 dark:text-gray-400 dark:group-hover:text-white transition-all duration-150"

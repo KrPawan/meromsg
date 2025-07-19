@@ -12,6 +12,7 @@ Drop Table Org;
 Drop Table Section;
 Drop Table Student;
 Drop Table Subject;
+Drop Table Assignment;
 Drop Table TimeTable;
 Drop Table User;
 Drop View UserBasicDetailsView;

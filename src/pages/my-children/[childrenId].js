@@ -1,9 +1,9 @@
-import { ClassService, FeesService, StudentService, TimeTableService } from '@/services';
-import { useRouter } from 'next/router';
-import { useEffect, useRef, useState } from 'react';
+import { AssignmentService, ClassService, FeesService, StudentService, TimeTableService } from '@/services';
+import { FeeStructureItemComponent, SubjectsComponent, TimeTableItemComponent } from '@/shared/components';
 import { FeeStructureHelper, TimeTableHelper } from '@/shared/extensions';
 import { useSession } from 'next-auth/react';
-import { FeeStructureItemComponent, SubjectsComponent, TimeTableItemComponent } from '@/shared/components';
+import { useRouter } from 'next/router';
+import { useEffect, useRef, useState } from 'react';
 
 export default function MyChildrenDetails() {
 
@@ -16,11 +16,14 @@ export default function MyChildrenDetails() {
     const [currentClass, setCurrentClass] = useState({ sections: [], subjects: [], feeStructures: [], timeTables: [] });
     const [classTimeTables, setClassTimeTables] = useState([{ isTimeTableConfigured: false, sectionId: 0 }]);
     const [feeComponents, setFeeComponents] = useState([]);
+    const [assignments, setAssignments] = useState([]);
+    const [assignmentsLoading, setAssignmentsLoading] = useState(false);
 
     const fetchStudent = async () => {
         StudentService.getStudentsAsync(childrenId).then(data => {
             setCurrentStudent(data);
             getClassTimeTables(data.classId);
+            loadAssignments(data.classId, data.sectionId);
         }).catch(err => { });
     };
 
@@ -50,6 +53,18 @@ export default function MyChildrenDetails() {
             setCurrentClass(newClassData[0]);
         }).catch(error => { })
     }
+
+    const loadAssignments = async (classId, sectionId = null) => {
+        setAssignmentsLoading(true);
+        try {
+            const data = await AssignmentService.getAssignmentByClass(classId, sectionId);
+            setAssignments(data || []);
+        } catch (error) {
+            console.error('Failed to load assignments:', error);
+        } finally {
+            setAssignmentsLoading(false);
+        }
+    };
 
     useEffect(() => {
         if (childrenId)
@@ -91,7 +106,7 @@ export default function MyChildrenDetails() {
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="bg-white dark:bg-gray-800 relative shadow-2xl sm:rounded-3xl overflow-hidden border border-gray-200 dark:border-gray-700">
                         <div className="lg:grid lg:gap-8 xl:gap-16 py-8">
-                            {currentStudent && <StudentProfile currentStudent={currentStudent} showModal={showModal} classTimeTables={classTimeTables} currentClass={currentClass} />}
+                            {currentStudent && <StudentProfile currentStudent={currentStudent} showModal={showModal} classTimeTables={classTimeTables} currentClass={currentClass} assignments={assignments} assignmentsLoading={assignmentsLoading} />}
                             {!currentStudent && <StudentProfileShimmer />}
                         </div>
                     </div>
@@ -102,7 +117,7 @@ export default function MyChildrenDetails() {
     )
 }
 
-function StudentProfile({ currentStudent, showModal, classTimeTables, currentClass }) {
+function StudentProfile({ currentStudent, showModal, classTimeTables, currentClass, assignments, assignmentsLoading }) {
 
     useEffect(() => {
         window.initFlowbite();
@@ -135,6 +150,9 @@ function StudentProfile({ currentStudent, showModal, classTimeTables, currentCla
                     </li>
                     <li className="me-2" role="presentation">
                         <button className="inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300 transition-colors duration-200" id="subjects-tab" data-tabs-target="#subjects" type="button" role="tab" aria-controls="subjects" aria-selected="false">Subjects</button>
+                    </li>
+                    <li className="me-2" role="presentation">
+                        <button className="inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300 transition-colors duration-200" id="assignments-tab" data-tabs-target="#assignments" type="button" role="tab" aria-controls="assignments" aria-selected="false">Assignments</button>
                     </li>
                     <li role="presentation">
                         <button className="inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300 transition-colors duration-200" id="fee-structure-tab" data-tabs-target="#fee-structure" type="button" role="tab" aria-controls="fee-structure" aria-selected="false">Fee structure</button>
@@ -194,6 +212,9 @@ function StudentProfile({ currentStudent, showModal, classTimeTables, currentCla
                 <div className="hidden" id="subjects" role="tabpanel" aria-labelledby="subjects-tab">
                     <SubjectsComponent subjects={currentClass.subjects} />
                 </div>
+                <div className="hidden" id="assignments" role="tabpanel" aria-labelledby="assignments-tab">
+                    <AssignmentsComponent assignments={assignments} loading={assignmentsLoading} />
+                </div>
                 <div className="hidden" id="fee-structure" role="tabpanel" aria-labelledby="fee-structure">
                     <FeeStructureItemComponent selectedClass={currentClass} openModal={showModal} />
                 </div>
@@ -201,6 +222,133 @@ function StudentProfile({ currentStudent, showModal, classTimeTables, currentCla
         </div>
 
     </>)
+}
+
+function AssignmentsComponent({ assignments, loading }) {
+    const getStatusBadge = (status) => {
+        const statusConfig = {
+            active: { color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400', text: 'Active' },
+            completed: { color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400', text: 'Completed' },
+            cancelled: { color: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400', text: 'Cancelled' }
+        };
+        const config = statusConfig[status] || statusConfig.active;
+        return (
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${config.color}`}>
+                {config.text}
+            </span>
+        );
+    };
+
+    const getSubjectName = (subjectId) => {
+        // This would need to be passed from parent or fetched separately
+        return `Subject ${subjectId}`;
+    };
+
+    const getFacultyName = (facultyId) => {
+        // This would need to be passed from parent or fetched separately
+        return `Faculty ${facultyId}`;
+    };
+
+    if (loading) {
+        return (
+            <div className="text-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                <p className="mt-2 text-gray-500 dark:text-gray-400">Loading assignments...</p>
+            </div>
+        );
+    }
+
+    if (assignments.length === 0) {
+        return (
+            <div className="text-center py-8">
+                <div className="text-gray-400 dark:text-gray-500 mb-4">
+                    <svg className="mx-auto h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+                <p className="text-gray-500 dark:text-gray-400">No assignments found.</p>
+                <p className="text-sm text-gray-400 dark:text-gray-500 mt-2">Assignments for this class will appear here.</p>
+            </div>
+        );
+    }
+
+    return (
+        <div className="space-y-6">
+            <div className="flex justify-between items-center">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                    Class Assignments
+                </h3>
+                <span className="text-sm text-gray-500 dark:text-gray-400">
+                    {assignments.length} assignment{assignments.length !== 1 ? 's' : ''} found
+                </span>
+            </div>
+
+            <div className="grid gap-4">
+                {assignments.map((assignment) => (
+                    <div
+                        key={assignment.id}
+                        className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 hover:shadow-md transition-shadow"
+                    >
+                        <div className="flex justify-between items-start">
+                            <div className="flex-1">
+                                <div className="flex items-center gap-3 mb-2">
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400">
+                                        {getSubjectName(assignment.subjectId)}
+                                    </span>
+                                    {getStatusBadge(assignment.status)}
+                                </div>
+                                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                                    {assignment.title}
+                                </h3>
+                                {assignment.description && (
+                                    <p className="text-gray-600 dark:text-gray-400 mb-3">
+                                        {assignment.description}
+                                    </p>
+                                )}
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                                    <div>
+                                        <span className="font-medium text-gray-700 dark:text-gray-300">Due Date:</span>
+                                        <span className="ml-2 text-gray-600 dark:text-gray-400">
+                                            {new Date(assignment.dueDate).toLocaleDateString()}
+                                        </span>
+                                    </div>
+                                    {assignment.dueTime && (
+                                        <div>
+                                            <span className="font-medium text-gray-700 dark:text-gray-300">Due Time:</span>
+                                            <span className="ml-2 text-gray-600 dark:text-gray-400">
+                                                {assignment.dueTime}
+                                            </span>
+                                        </div>
+                                    )}
+                                    <div>
+                                        <span className="font-medium text-gray-700 dark:text-gray-300">Faculty:</span>
+                                        <span className="ml-2 text-gray-600 dark:text-gray-400">
+                                            {getFacultyName(assignment.facultyId)}
+                                        </span>
+                                    </div>
+                                </div>
+                                {assignment.attachmentUrl && (
+                                    <div className="mt-3">
+                                        <a
+                                            href={assignment.attachmentUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                                        >
+                                            <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                            </svg>
+                                            View Attachment
+                                        </a>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
 }
 
 function StudentProfileShimmer() {
