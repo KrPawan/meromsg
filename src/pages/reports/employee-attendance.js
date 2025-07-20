@@ -1,4 +1,5 @@
 import { HRMSService, UserService } from "@/services";
+import { DatePickerComponent } from "@/shared/components";
 import { useEffect, useState } from "react";
 
 export default function EmployeeAttendanceReport() {
@@ -72,11 +73,13 @@ export default function EmployeeAttendanceReport() {
         <div className="max-w-6xl mx-auto p-6">
             <h1 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white">Employee Attendance Report</h1>
             <div className="flex flex-col md:flex-row md:items-center md:space-x-4 mb-6 space-y-2 md:space-y-0">
-                <input
-                    type="date"
-                    className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-xl focus:ring-indigo-500 focus:border-indigo-500 block p-3 shadow-md transition-all duration-300 w-64"
+                <DatePickerComponent
+                    id="selectedDate"
+                    name="selectedDate"
                     value={selectedDate}
                     onChange={e => setSelectedDate(e.target.value)}
+                    className="w-64"
+                    placeholder="Select date"
                 />
                 <input
                     type="text"

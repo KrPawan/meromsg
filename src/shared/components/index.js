@@ -1,4 +1,5 @@
 export { default as BreadcrumbComponent, generateBreadcrumbs } from './breadcrumb.component.js';
+export { default as CustomDropdownComponent } from './custom-dropdown.component.js';
 export { default as DatePickerComponent } from "./date-picker.component";
 export { default as FeePaymentReceiptsComponent } from "./fee-payment-receipts.component";
 export { default as FeeStructureItemComponent, FeeStructureItemShimmer } from "./fee-structure-item.component";

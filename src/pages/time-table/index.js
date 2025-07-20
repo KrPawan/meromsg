@@ -1,4 +1,4 @@
-import { ClassService, TimeTableService } from "@/services";
+import { ClassService, TimeTableService, UserService } from "@/services";
 import { NoResultFoundComponent, TimeTableItemComponent, TimeTableItemShimmer } from "@/shared/components";
 import { TimeTableHelper } from "@/shared/extensions";
 import { ConfigureTimeTableModal } from "@/shared/modals";
@@ -17,14 +17,14 @@ export default function TimeTableComponent() {
 
     const getAllTimeTables = () => {
         setIsDataLoading(true);
-        Promise.all([ClassService.getAllClasses(), TimeTableService.getAllTimeTables()])
-            .then(([classData, timeTableData]) => {
+        Promise.all([ClassService.getAllClasses(), TimeTableService.getAllTimeTables(), UserService.getAllUsersAsync()])
+            .then(([classData, timeTableData, userData]) => {
                 let classTimeTables = classData.map(cls => {
                     if (cls.sections == 0) {
-                        return [TimeTableHelper.buildClassTimeTable(cls, null, timeTableData, [{ id: 1, name: "Pawan" }, { id: 2, name: "Purushotam" }, { id: 3, name: "Aarav" }], data.org.weekends)]
+                        return [TimeTableHelper.buildClassTimeTable(cls, null, timeTableData, userData.map(u => { return { id: u.id, name: u.firstName } }), data.org.weekends)]
                     } else {
                         return cls.sections.map(section => {
-                            return TimeTableHelper.buildClassTimeTable(cls, section, timeTableData, [{ id: 1, name: "Pawan" }, { id: 2, name: "Purushotam" }, { id: 3, name: "Aarav" }], data.org.weekends);
+                            return TimeTableHelper.buildClassTimeTable(cls, section, timeTableData, userData.map(u => { return { id: u.id, name: u.firstName } }), data.org.weekends);
                         })
                     }
                 });

@@ -1,9 +1,10 @@
-import { FileUploadService, UserService, PayrollService, HRMSService, DutySheetService } from '@/services';
+import { DutySheetService, FileUploadService, HRMSService, PayrollService, UserService } from '@/services';
+import { DatePickerComponent } from '@/shared/components';
 import { useToaster } from '@/shared/contexts';
-import { useRouter } from 'next/router';
-import { useEffect, useRef, useState } from 'react';
 import { AddOrUpdateUserModal, AddUpdateDutySheetModal, DeleteConfirmationModal } from '@/shared/modals';
 import { Constants } from '@/shared/models';
+import { useRouter } from 'next/router';
+import { useEffect, useRef, useState } from 'react';
 
 export default function UserDetails() {
 
@@ -461,7 +462,15 @@ function UserProfile({ currentUser, openModal, setCurrentUser, activeTab, setAct
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Effective From</label>
-                                        <input type="date" name="effectiveFrom" value={shiftForm.effectiveFrom} onChange={handleShiftFormChange} className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white" required />
+                                        <DatePickerComponent
+                                            id="effectiveFrom"
+                                            name="effectiveFrom"
+                                            value={shiftForm.effectiveFrom}
+                                            onChange={handleShiftFormChange}
+                                            className="w-full"
+                                            placeholder="Select effective date"
+                                            required
+                                        />
                                     </div>
                                     <button type="submit" className="px-6 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-300 font-semibold shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">Assign Shift</button>
                                 </form>
@@ -670,19 +679,19 @@ function EmployeePayroll({ userId }) {
         try {
             const components = await PayrollService.getAllSalaryComponentsAsync();
             setSalaryComponents(components);
-            
+
             // Initialize employee salary structure
             const allowances = components.filter(c => c.componentType === 'allowance');
             const deductions = components.filter(c => c.componentType === 'deduction');
             const bonuses = components.filter(c => c.componentType === 'bonus');
-            
+
             setEmployeeSalary(prev => ({
                 ...prev,
                 allowances: allowances.map(a => ({ ...a, amount: 0, isActive: false })),
                 deductions: deductions.map(d => ({ ...d, amount: 0, isActive: false })),
-                bonuses: bonuses.map(b => ({ 
-                    ...b, 
-                    amount: 0, 
+                bonuses: bonuses.map(b => ({
+                    ...b,
+                    amount: 0,
                     isActive: false,
                     bonusType: 'onetime', // 'onetime' or 'partial'
                     monthlyDistribution: []
@@ -752,21 +761,21 @@ function EmployeePayroll({ userId }) {
 
     const handleComponentChange = (componentId, type, field, value) => {
         setEmployeeSalary(prev => {
-            const components = type === 'allowance' ? prev.allowances : 
-                             type === 'deduction' ? prev.deductions : prev.bonuses;
+            const components = type === 'allowance' ? prev.allowances :
+                type === 'deduction' ? prev.deductions : prev.bonuses;
             const updatedComponents = components.map(c =>
                 c.id == componentId ? { ...c, [field]: (field === 'isActive' || field === 'bonusType') ? value : parseFloat(value) || 0 } : c
             );
-            
+
             return {
                 ...prev,
                 [type === 'allowance' ? 'allowances' : type === 'deduction' ? 'deductions' : 'bonuses']: updatedComponents,
-                totalSalary: calculateTotalSalary(prev.basicSalary, 
-                    type === 'allowance' ? updatedComponents : prev.allowances, 
+                totalSalary: calculateTotalSalary(prev.basicSalary,
+                    type === 'allowance' ? updatedComponents : prev.allowances,
                     type === 'deduction' ? updatedComponents : prev.deductions,
                     type === 'bonus' ? updatedComponents : prev.bonuses),
-                netSalary: calculateNetSalary(prev.basicSalary, 
-                    type === 'allowance' ? updatedComponents : prev.allowances, 
+                netSalary: calculateNetSalary(prev.basicSalary,
+                    type === 'allowance' ? updatedComponents : prev.allowances,
                     type === 'deduction' ? updatedComponents : prev.deductions,
                     type === 'bonus' ? updatedComponents : prev.bonuses)
             };
@@ -776,10 +785,10 @@ function EmployeePayroll({ userId }) {
     const handleBonusMonthAdd = (componentId, monthId, monthName) => {
         setEmployeeSalary(prev => {
             const bonus = prev.bonuses.find(b => b.id == componentId);
-            const updatedBonuses = prev.bonuses.map(b => 
-                b.id == componentId ? { 
-                    ...b, 
-                    monthlyDistribution: b.bonusType === 'onetime' ? 
+            const updatedBonuses = prev.bonuses.map(b =>
+                b.id == componentId ? {
+                    ...b,
+                    monthlyDistribution: b.bonusType === 'onetime' ?
                         // For one-time bonuses, replace the distribution with single month
                         [{
                             monthId: monthId,
@@ -794,7 +803,7 @@ function EmployeePayroll({ userId }) {
                         }]
                 } : b
             );
-            
+
             return {
                 ...prev,
                 bonuses: updatedBonuses,
@@ -806,13 +815,13 @@ function EmployeePayroll({ userId }) {
 
     const handleBonusMonthRemove = (componentId, monthIndex) => {
         setEmployeeSalary(prev => {
-            const updatedBonuses = prev.bonuses.map(b => 
-                b.id == componentId ? { 
-                    ...b, 
+            const updatedBonuses = prev.bonuses.map(b =>
+                b.id == componentId ? {
+                    ...b,
                     monthlyDistribution: b.monthlyDistribution.filter((_, index) => index !== monthIndex)
                 } : b
             );
-            
+
             return {
                 ...prev,
                 bonuses: updatedBonuses,
@@ -824,15 +833,15 @@ function EmployeePayroll({ userId }) {
 
     const handleBonusMonthAmountChange = (componentId, monthIndex, amount) => {
         setEmployeeSalary(prev => {
-            const updatedBonuses = prev.bonuses.map(b => 
-                b.id == componentId ? { 
-                    ...b, 
-                    monthlyDistribution: b.monthlyDistribution.map((month, index) => 
+            const updatedBonuses = prev.bonuses.map(b =>
+                b.id == componentId ? {
+                    ...b,
+                    monthlyDistribution: b.monthlyDistribution.map((month, index) =>
                         index == monthIndex ? { ...month, amount: amount } : month
                     )
                 } : b
             );
-            
+
             return {
                 ...prev,
                 bonuses: updatedBonuses,
@@ -848,16 +857,16 @@ function EmployeePayroll({ userId }) {
             if (!bonus || !bonus.monthlyDistribution || bonus.monthlyDistribution.length === 0) return prev;
 
             const equalAmount = bonus.amount / bonus.monthlyDistribution.length;
-            const updatedBonuses = prev.bonuses.map(b => 
-                b.id == componentId ? { 
-                    ...b, 
+            const updatedBonuses = prev.bonuses.map(b =>
+                b.id == componentId ? {
+                    ...b,
                     monthlyDistribution: b.monthlyDistribution.map(month => ({
                         ...month,
                         amount: equalAmount
                     }))
                 } : b
             );
-            
+
             return {
                 ...prev,
                 bonuses: updatedBonuses,
@@ -876,7 +885,7 @@ function EmployeePayroll({ userId }) {
                 }
                 return sum + a.amount;
             }, 0);
-        
+
         const bonusTotal = bonuses
             .filter(b => b.isActive && b.monthlyDistribution && b.monthlyDistribution.length > 0)
             .reduce((sum, b) => {
@@ -888,7 +897,7 @@ function EmployeePayroll({ userId }) {
                     return sum + b.monthlyDistribution.reduce((monthSum, month) => monthSum + month.amount, 0);
                 }
             }, 0);
-        
+
         return +basicSalary + allowanceTotal + bonusTotal;
     };
 
@@ -902,7 +911,7 @@ function EmployeePayroll({ userId }) {
                 }
                 return sum + d.amount;
             }, 0);
-        
+
         return totalSalary - deductionTotal;
     };
 
@@ -937,7 +946,7 @@ function EmployeePayroll({ userId }) {
 
     const saveEmployeeSalary = async () => {
         // Validate bonus distributions
-        const invalidBonuses = employeeSalary.bonuses.filter(b => 
+        const invalidBonuses = employeeSalary.bonuses.filter(b =>
             b.isActive && b.monthlyDistribution && b.monthlyDistribution.length > 0
         ).filter(b => {
             if (b.bonusType === 'onetime') {
@@ -953,7 +962,7 @@ function EmployeePayroll({ userId }) {
         if (invalidBonuses.length > 0) {
             const oneTimeBonuses = invalidBonuses.filter(b => b.bonusType === 'onetime');
             const partialBonuses = invalidBonuses.filter(b => b.bonusType === 'partial');
-            
+
             if (oneTimeBonuses.length > 0) {
                 showToaster("error", "One-time bonuses must have a payment month selected");
             } else if (partialBonuses.length > 0) {
@@ -1014,7 +1023,7 @@ function EmployeePayroll({ userId }) {
                         )}
                     </button>
                 </div>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                     <div className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
                         <div className="text-sm text-gray-500 dark:text-gray-400">Basic Salary</div>
@@ -1128,7 +1137,7 @@ function EmployeePayroll({ userId }) {
                                         <span className="text-sm text-gray-500 dark:text-gray-400">₹</span>
                                     </div>
                                 </div>
-                                
+
                                 {bonus.isActive && (
                                     <div className="ml-8 mb-4">
                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -1160,7 +1169,7 @@ function EmployeePayroll({ userId }) {
                                         </div>
                                     </div>
                                 )}
-                                
+
                                 {bonus.isActive && bonus.bonusType === 'onetime' && (
                                     <div className="ml-8 space-y-3">
                                         <div>
@@ -1188,7 +1197,7 @@ function EmployeePayroll({ userId }) {
                                                     ))}
                                                 </select>
                                             </div>
-                                            
+
                                             {bonus.monthlyDistribution && bonus.monthlyDistribution.length > 0 && (
                                                 <div className="bg-green-50 dark:bg-green-900 p-3 rounded-lg mt-2">
                                                     <div className="text-sm text-green-600 dark:text-green-400 mb-2">One Time Payment</div>
@@ -1232,7 +1241,7 @@ function EmployeePayroll({ userId }) {
                                                     className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-48 p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                                 >
                                                     <option value="">Select month</option>
-                                                    {Constants.MonthsOfYear.filter(month => 
+                                                    {Constants.MonthsOfYear.filter(month =>
                                                         !bonus.monthlyDistribution?.some(m => m.monthId == month.id)
                                                     ).map((month) => (
                                                         <option key={month.id} value={month.id}>
@@ -1248,7 +1257,7 @@ function EmployeePayroll({ userId }) {
                                                     Distribute Equally
                                                 </button>
                                             </div>
-                                            
+
                                             {bonus.monthlyDistribution && bonus.monthlyDistribution.length > 0 && (
                                                 <div className="space-y-2">
                                                     {bonus.monthlyDistribution.map((monthDist, index) => (
@@ -1279,7 +1288,7 @@ function EmployeePayroll({ userId }) {
                                                     ))}
                                                 </div>
                                             )}
-                                            
+
                                             {bonus.monthlyDistribution && bonus.monthlyDistribution.length > 0 && (
                                                 <div className="bg-blue-50 dark:bg-blue-900 p-3 rounded-lg mt-2">
                                                     <div className="text-sm text-blue-600 dark:text-blue-400 mb-2">Summary</div>
@@ -1367,7 +1376,7 @@ function EmployeePayroll({ userId }) {
                             </h3>
                             <button type="button" className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white" onClick={closeModal}>
                                 <svg className="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
-                                    <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+                                    <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
                                 </svg>
                                 <span className="sr-only">Close modal</span>
                             </button>

@@ -1,5 +1,5 @@
 ﻿import { ClassService, StudentService } from "@/services";
-import { NoResultFoundComponent } from "@/shared/components";
+import { CustomDropdownComponent, NoResultFoundComponent } from "@/shared/components";
 import { useRoleGuard, useToaster } from "@/shared/contexts";
 import { AddOrUpdateStudentModal, StudentFeePaymentModal, StudentImportModal } from "@/shared/modals";
 import Link from "next/link";
@@ -173,10 +173,13 @@ export default function StudentsComponent() {
                 <div className="mx-auto max-w-screen-xl px-4 2xl:px-0">
                     <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-lg rounded-2xl shadow-2xl border border-white/30 dark:border-white/10 mb-8">
                         <div className="flex flex-col md:flex-row space-y-3 md:space-y-0 md:space-x-4 p-6">
-                            <select id="classId" className="bg-white/60 dark:bg-gray-700/60 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-xl focus:ring-indigo-500 focus:border-indigo-500 block p-3 shadow-md transition-all duration-300 w-44" onChange={(e) => { selectClass(e.target.value); }} value={selectedClassId}>
-                                <option value="" disabled>Select class</option>
-                                {allClasses.map(cls => <option key={cls.id} value={cls.id}>{cls.name}</option>)}
-                            </select>
+                            <CustomDropdownComponent
+                                options={allClasses.map(cls => { return { id: cls.id, name: cls.name } })}
+                                placeholder="Select class"
+                                onSelect={selectClass}
+                                width="w-44"
+                            >
+                            </CustomDropdownComponent>
                         </div>
 
                         {selectedClassId && hasPrivilege(["STUDENTS.MANAGE"]) &&
@@ -196,10 +199,10 @@ export default function StudentsComponent() {
                                 </div>
                                 <div className="w-full md:w-auto flex flex-col md:flex-row space-y-2 md:space-y-0 items-stretch md:items-center justify-end md:space-x-3 flex-shrink-0">
                                     <button type="button" onClick={() => showModal('addOrUpdateStudentModal')} className="flex items-center justify-center text-white bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 focus:ring-4 focus:ring-indigo-300 font-semibold rounded-xl text-sm px-5 py-2.5 shadow-lg transition-all duration-300">
-                                        <svg className="h-4 w-4 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                            <path clipRule="evenodd" fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" />
-                                        </svg>
-                                        New Student
+                                        {/*<svg className="h-4 w-4 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">*/}
+                                        {/*    <path clipRule="evenodd" fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" />*/}
+                                        {/*</svg>*/}
+                                        New Admission
                                     </button>
                                     <div className="flex justify-end">
                                         <a className="group cursor-pointer mr-3" title="Import students" onClick={showFileUploadModal}>
@@ -214,9 +217,9 @@ export default function StudentsComponent() {
                                         </a>
                                     </div>
                                     <button type="button" onClick={handlePromoteSelected} disabled={selectedStudentIds.length === 0} className="ml-4 flex items-center text-white bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 focus:ring-4 focus:ring-green-300 font-semibold rounded-xl text-sm px-4 py-2 shadow-lg transition-all duration-300 disabled:opacity-50">
-                                        <svg className="h-4 w-4 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                            <path clipRule="evenodd" fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" />
-                                        </svg>
+                                        {/*<svg className="h-4 w-4 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">*/}
+                                        {/*    <path clipRule="evenodd" fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" />*/}
+                                        {/*</svg>*/}
                                         Promote Selected
                                     </button>
                                 </div>
@@ -224,26 +227,24 @@ export default function StudentsComponent() {
                         }
 
                         <div className="overflow-x-auto p-6">
-                            <div className="mb-2 flex items-center space-x-2">
-                                <input type="checkbox" checked={selectedStudentIds.length === filteredStudents.length && filteredStudents.length > 0} onChange={e => handleSelectAll(e.target.checked)} />
-                                <span className="text-sm">Select All</span>
-                            </div>
                             <table className="w-full text-sm text-left text-gray-700 dark:text-gray-200 rounded-xl overflow-hidden shadow-md">
                                 <thead className="text-xs text-indigo-700 uppercase bg-gradient-to-r from-indigo-100 to-purple-100 dark:from-gray-800 dark:to-gray-900 dark:text-indigo-300">
                                     <tr>
-                                        <th className="px-2 py-4"></th>
-                                        <th scope="col" className="px-6 py-4">Student name</th>
-                                        <th scope="col" className="px-6 py-4">Class</th>
-                                        <th scope="col" className="px-6 py-4">Roll no</th>
-                                        <th scope="col" className="px-6 py-4">Emergency contact</th>
+                                        <th className="px-4 py-3"><input type="checkbox" className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded-sm focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                            checked={selectedStudentIds.length === filteredStudents.length && filteredStudents.length > 0} onChange={e => handleSelectAll(e.target.checked)} /></th>
+                                        <th scope="col" className="px-4 py-3">Student name</th>
+                                        <th scope="col" className="px-4 py-3">Class</th>
+                                        <th scope="col" className="px-4 py-3">Roll no</th>
+                                        <th scope="col" className="px-4 py-3">Emergency contact</th>
                                         <th className="px-2 py-4">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody className={selectedClassId && isDataLoading ? "animate-pulse" : ""}>
                                     {selectedClassId && !isDataLoading && (filteredStudents.length > 0) && filteredStudents.map(student => (
                                         <tr key={student.id} className="border-b dark:border-gray-700">
-                                            <td className="px-2 py-3">
-                                                <input type="checkbox" checked={selectedStudentIds.includes(student.id)} onChange={() => handleStudentCheckbox(student.id)} />
+                                            <td className="px-4 py-3">
+                                                <input type="checkbox" className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded-sm focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                                    checked={selectedStudentIds.includes(student.id)} onChange={() => handleStudentCheckbox(student.id)} />
                                             </td>
                                             <td className="px-4 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white cursor-pointer">
                                                 {`${student.firstName} ${student.lastName}`}
@@ -252,8 +253,8 @@ export default function StudentsComponent() {
                                             <td className="px-4 py-3">{student.regNo}</td>
                                             <td className="px-4 py-3">{student.emergencyContact}</td>
                                             <td className="px-2 py-3 flex flex-col space-y-1 min-w-[110px]">
-                                                <button onClick={() => { setFeeModalStudent(student); showModal('addOrUpdateFeeStructureModal'); }} className="text-indigo-600 hover:underline">Pay Fee</button>
-                                                <button onClick={() => handlePromoteSingle(student.id)} className="text-green-600 hover:underline">Promote</button>
+                                                <button onClick={() => { setFeeModalStudent(student); showModal('addOrUpdateFeeStructureModal'); }} className="text-indigo-600 hover:underline text-left">Pay Fee</button>
+                                                <button onClick={() => handlePromoteSingle(student.id)} className="text-green-600 hover:underline text-left">Promote</button>
                                             </td>
                                         </tr>
                                     ))}

@@ -1,4 +1,4 @@
-import { AssignmentService, ClassService, FeesService, StudentService, TimeTableService } from '@/services';
+import { AssignmentService, ClassService, FeesService, StudentService, TimeTableService, UserService } from '@/services';
 import { FeeStructureItemComponent, SubjectsComponent, TimeTableItemComponent } from '@/shared/components';
 import { FeeStructureHelper, TimeTableHelper } from '@/shared/extensions';
 import { useSession } from 'next-auth/react';
@@ -28,14 +28,14 @@ export default function MyChildrenDetails() {
     };
 
     const getClassTimeTables = (classId) => {
-        Promise.all([ClassService.getClass(classId), TimeTableService.getTimeTables(classId)])
-            .then(([classData, timeTableData]) => {
+        Promise.all([ClassService.getClass(classId), TimeTableService.getTimeTables(classId), UserService.getAllUsersAsync()])
+            .then(([classData, timeTableData, userData]) => {
                 let timeTables = [];
                 if (classData.sections.length == 0) {
-                    timeTables.push(TimeTableHelper.buildClassTimeTable(classData, null, timeTableData, [{ id: 1, name: "Pawan" }, { id: 2, name: "Purushotam" }, { id: 3, name: "Aarav" }], data.org.weekends));
+                    timeTables.push(TimeTableHelper.buildClassTimeTable(classData, null, timeTableData, userData.map(u => { return { id: u.id, name: u.firstName } }), data.org.weekends));
                 } else {
                     timeTables = classData.sections.map(section => {
-                        return TimeTableHelper.buildClassTimeTable(classData, section, timeTableData, [{ id: 1, name: "Pawan" }, { id: 2, name: "Purushotam" }, { id: 3, name: "Aarav" }], data.org.weekends);
+                        return TimeTableHelper.buildClassTimeTable(classData, section, timeTableData, userData.map(u => { return { id: u.id, name: u.firstName } }), data.org.weekends);
                     })
                 }
 

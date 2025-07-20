@@ -1,5 +1,5 @@
-import { ClassService, FeesService, NumberConfigurationService, TimeTableService } from "@/services";
-import { FeeStructureItemComponent, SubjectsComponent, TimeTableItemComponent } from "@/shared/components";
+import { ClassService, FeesService, NumberConfigurationService, TimeTableService, UserService } from "@/services";
+import { DatePickerComponent, FeeStructureItemComponent, SubjectsComponent, TimeTableItemComponent } from "@/shared/components";
 import { useLoader, useToaster } from "@/shared/contexts";
 import { FeeStructureHelper, TimeTableHelper } from "@/shared/extensions";
 import { AddOrUpdateClassModal, AddOrUpdateFeeStructureModal, ConfigureTimeTableModal } from "@/shared/modals";
@@ -31,14 +31,14 @@ export default function ClassDetailsComponent() {
 
     const getClassTimeTables = () => {
         setIsDataLoading(true);
-        Promise.all([ClassService.getClass(classid), TimeTableService.getTimeTables(classid)])
-            .then(([classData, timeTableData]) => {
+        Promise.all([ClassService.getClass(classid), TimeTableService.getTimeTables(classid), UserService.getAllUsersAsync()])
+            .then(([classData, timeTableData, userData]) => {
                 let timeTables = [];
                 if (classData.sections.length == 0) {
-                    timeTables.push(TimeTableHelper.buildClassTimeTable(classData, null, timeTableData, [{ id: 1, name: "Pawan" }, { id: 2, name: "Purushotam" }, { id: 3, name: "Aarav" }], data.org.weekends));
+                    timeTables.push(TimeTableHelper.buildClassTimeTable(classData, null, timeTableData, userData.map(u => { return { id: u.id, name: u.firstName } }), data.org.weekends));
                 } else {
                     timeTables = classData.sections.map(section => {
-                        return TimeTableHelper.buildClassTimeTable(classData, section, timeTableData, [{ id: 1, name: "Pawan" }, { id: 2, name: "Purushotam" }, { id: 3, name: "Aarav" }], data.org.weekends);
+                        return TimeTableHelper.buildClassTimeTable(classData, section, timeTableData, userData.map(u => { return { id: u.id, name: u.firstName } }), data.org.weekends);
                     })
                 }
 
@@ -288,7 +288,15 @@ export default function ClassDetailsComponent() {
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Effective From</label>
-                                        <input type="date" name="effectiveFrom" value={shiftForm.effectiveFrom} onChange={handleShiftFormChange} className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white" required />
+                                        <DatePickerComponent
+                                            id="effectiveFrom"
+                                            name="effectiveFrom"
+                                            value={shiftForm.effectiveFrom}
+                                            onChange={handleShiftFormChange}
+                                            className="w-full"
+                                            placeholder="Select effective date"
+                                            required
+                                        />
                                     </div>
                                     <button type="submit" className="px-6 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-300 font-semibold shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">{isShiftEditing ? 'Update' : 'Assign'} Shift</button>
                                     {isShiftEditing && <button type="button" onClick={handleShiftCancel} className="ml-2 px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg">Cancel</button>}

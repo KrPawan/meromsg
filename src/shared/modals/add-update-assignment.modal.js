@@ -1,4 +1,5 @@
 import { AssignmentService } from '@/services';
+import { DatePickerComponent } from '@/shared/components';
 import { useToaster } from '@/shared/contexts';
 import { useEffect, useState } from 'react';
 
@@ -228,12 +229,13 @@ export default function AddUpdateAssignmentModal({ allClasses, isOpen, onClose, 
                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                                 Due Date *
                             </label>
-                            <input
-                                type="date"
+                            <DatePickerComponent
+                                id="dueDate"
                                 name="dueDate"
                                 value={formData.dueDate}
                                 onChange={handleInputChange}
-                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                                className="w-full"
+                                placeholder="Select due date"
                                 required
                             />
                         </div>
