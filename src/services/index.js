@@ -17,6 +17,7 @@ export { default as NumberConfigurationService } from "./number-configuration.se
 export { default as OrgService } from "./org.service";
 export { default as PaymentReceiptConfigService } from "./payment-receipt-config.service";
 export { default as PaymentService } from "./payment.service";
+export { default as PaymentReceiptConfigService } from "./payment-receipt-config.service";
 export { default as PayrollService } from "./payroll.service";
 export { default as StudentService } from "./student.service";
 export { default as TimeTableService } from "./time-table.service";

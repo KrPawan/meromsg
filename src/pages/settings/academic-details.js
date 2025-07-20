@@ -5,9 +5,18 @@ import { Constants } from "@/shared/models";
 import { useEffect, useState } from "react";
 
 export default function AcademicDetailsComponent() {
-
     const [errors, setErrors] = useState({});
-    const [academicDetails, setAcademicDetails] = useState({ noOfPeriods: "", classCapacity: "", academicYearName: "", startDate: "", endDate: "", weekends: [], attendance: "" });
+    const [academicDetails, setAcademicDetails] = useState({ 
+        noOfPeriods: "", 
+        classCapacity: "", 
+        academicYearName: "", 
+        startDate: "", 
+        endDate: "", 
+        weekends: [], 
+        attendance: "",
+        startDateNepali: "",
+        endDateNepali: ""
+    });
     const { showLoader, hideLoader } = useLoader();
     const { showToaster } = useToaster();
     const [weekends, setWeekends] = useState([]);
@@ -28,12 +37,18 @@ export default function AcademicDetailsComponent() {
         getAcademicDetails();
     }, [])
 
-
     const handleInputChange = (e) => {
         const { id, value } = e.target;
         setAcademicDetails((prev) => ({ ...prev, [id]: value }));
     }
 
+    const handleDateChange = (name, value, nepaliValue) => {
+        setAcademicDetails(prev => ({
+            ...prev,
+            [name]: value,
+            [`${name}Nepali`]: nepaliValue
+        }));
+    }
 
     const handleWeekendChange = (e) => {
         const { value } = e.target;
@@ -98,28 +113,6 @@ export default function AcademicDetailsComponent() {
                                     onChange={handleInputChange} />
                             </div>
                             <div>
-                                <label htmlFor="startDate" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Academic Year Start Date</label>
-                                <DatePickerComponent
-                                    name="startDate"
-                                    id="startDate"
-                                    value={academicDetails.startDate || ""}
-                                    onChange={handleInputChange}
-                                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                                    placeholder="Select date"
-                                />
-                            </div>
-                            <div>
-                                <label htmlFor="endDate" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Academic Year End Date</label>
-                                <DatePickerComponent
-                                    name="endDate"
-                                    id="endDate"
-                                    value={academicDetails.endDate || ""}
-                                    onChange={handleInputChange}
-                                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                                    placeholder="Select date"
-                                />
-                            </div>
-                            <div>
                                 <label htmlFor="attendance" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Attendance</label>
                                 <div className="flex mt-5">
                                     <div className="flex items-center mr-4">
@@ -131,6 +124,30 @@ export default function AcademicDetailsComponent() {
                                         <label htmlFor="biometric" className="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">Biometric</label>
                                     </div>
                                 </div>
+                            </div>
+                            <div>
+                                <label htmlFor="startDate" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Academic Year Start Date</label>
+                                <DatePickerComponent
+                                    name="startDate"
+                                    id="startDate"
+                                    value={academicDetails.startDate || ""}
+                                    nepaliValue={academicDetails.startDateNepali || ""}
+                                    onChange={(engDate, nepaliDate) => handleDateChange("startDate", engDate, nepaliDate)}
+                                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                    placeholder="Select date"
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="endDate" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Academic Year End Date</label>
+                                <DatePickerComponent
+                                    name="endDate"
+                                    id="endDate"
+                                    value={academicDetails.endDate || ""}
+                                    nepaliValue={academicDetails.endDateNepali || ""}
+                                    onChange={(engDate, nepaliDate) => handleDateChange("endDate", engDate, nepaliDate)}
+                                    className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                    placeholder="Select date"
+                                />
                             </div>
                             <div className="sm:col-span-2">
                                 <label htmlFor="weekends" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Weekends</label>
