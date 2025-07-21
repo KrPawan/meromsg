@@ -6,7 +6,8 @@ const pool = mysql.createPool({
     user: process.env.DB_USER,         // Replace with your MySQL username
     password: process.env.DB_PASSWORD,     // Replace with your MySQL password
     database: process.env.DB_NAME,  // Replace with your database name
-    dateStrings: true
+    dateStrings: true,
+    port: process.env.DB_PORT,
 });
 
 // Create a promise wrapper around the pool query function
@@ -20,9 +21,9 @@ export default class MariaDB {
     }
 
     async singleOrDefault(filters, columns = []) {
-        const { columnsToFetch, whereClause, values } = this.getWhereClauseWithColumns(filters, columns);
-        const result = await dbPool.query(`SELECT ${columnsToFetch} FROM ${this.schema.TableName} ${whereClause} LIMIT 1`, values);
-        return result[0];
+            const { columnsToFetch, whereClause, values } = this.getWhereClauseWithColumns(filters, columns);
+            const result = await dbPool.query(`SELECT ${columnsToFetch} FROM ${this.schema.TableName} ${whereClause} LIMIT 1`, values);
+            return result[0];
     }
 
     async fetchAsync(filters = {}, columns = []) {

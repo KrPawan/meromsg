@@ -11,11 +11,7 @@ const handler = async (req, res, token) => {
             return res.status(200).json(result);
         }
         case 'POST': {
-            const { name, startTime, endTime } = req.body;
-            if (!name || !startTime || !endTime) {
-                return res.status(400).json({ error: 'Missing required fields' });
-            }
-            const result = await classRepository.createStudentShiftAsync({ name, startTime, endTime });
+            const result = await classRepository.createStudentShiftAsync(req.body);
             return res.status(200).json(result);
         }
         case 'PUT': {

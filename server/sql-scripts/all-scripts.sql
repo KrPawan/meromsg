@@ -404,7 +404,7 @@ CREATE TABLE IF NOT EXISTS Student (
     parentId INT NULL,
     importBatchId INT NULL,
     dueAmount INT NOT NULL DEFAULT 0,
-    billingStartDate DATETIME NOT NULL DEFAULT DATE_ADD(LAST_DAY(CURDATE()), INTERVAL 1 DAY),
+    billingStartDate DATE NOT NULL,
     imageUrl VARCHAR(500) NULL,
     createdBy INT NOT NULL,
     createdOn DATETIME NOT NULL DEFAULT NOW(),
@@ -518,13 +518,13 @@ CREATE TABLE IF NOT EXISTS SalarySheetItem (
     salarySheetId INT NOT NULL,
     userId INT NOT NULL,
     basicSalary DECIMAL(10,2) DEFAULT 0.00,
-    allowances JSON,
-    deductions JSON,
-    bonuses JSON,
+    allowances JSON NULL,
+    deductions JSON NULL,
+    bonuses JSON NULL,
     totalSalary DECIMAL(10,2) DEFAULT 0.00,
     netSalary DECIMAL(10,2) DEFAULT 0.00,
     status ENUM('PENDING', 'APPROVED', 'PAID') DEFAULT 'PENDING',
-    attendanceData JSON,
+    attendanceData JSON NULL,
     createdBy INT NOT NULL,
     createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
     updatedBy INT,
@@ -595,8 +595,8 @@ CREATE TABLE IF NOT EXISTS AttendanceConfiguration (
     lateThreshold INT DEFAULT 15,
     earlyDepartureThreshold INT DEFAULT 30,
     overtimeThreshold DECIMAL(3,1) DEFAULT 8.0,
-    weekendDays JSON DEFAULT '[]',
-    holidays JSON DEFAULT '[]',
+    weekendDays JSON NULL,
+    holidays JSON NULL,
     createdBy INT NOT NULL,
     createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
     updatedBy INT NULL,
@@ -709,7 +709,7 @@ CREATE TABLE IF NOT EXISTS ClassShiftOverride (
     updatedOn DATETIME NOT NULL DEFAULT NOW()
 ); 
 
-CREATE VIEW IF NOT EXISTS GuardianBasicDetailsView
+CREATE OR REPLACE VIEW GuardianBasicDetailsView
 AS
 (SELECT
   G.id as userId,
@@ -727,7 +727,7 @@ INNER JOIN Org O ON O.tenantId = G.tenantId
 LEFT JOIN AcademicDetails AD ON AD.tenantId = G.tenantId
 );
 
-CREATE VIEW IF NOT EXISTS ClassStudentView 
+CREATE OR REPLACE VIEW ClassStudentView 
 AS
 (SELECT
     s.id,
@@ -754,7 +754,7 @@ INNER JOIN Class c ON c.id = scm.classId AND c.tenantId = s.tenantId
 LEFT JOIN Section sec ON sec.id = scm.sectionId AND sec.tenantId = s.tenantId
 );
 
-CREATE VIEW IF NOT EXISTS UserBasicDetailsView
+CREATE OR REPLACE VIEW UserBasicDetailsView
 AS
 (SELECT
   U.id as userId,
@@ -777,8 +777,8 @@ LEFT JOIN UserRole UR ON UR.id = URM.userRoleId AND URM.tenantId = U.tenantId
 LEFT JOIN AcademicDetails AD ON AD.tenantId = U.tenantId
 );
 
-CREATE VIEW StudentExamMarkView AS
-SELECT 
+CREATE OR REPLACE VIEW StudentExamMarkView AS
+(SELECT 
     sem.id,
     sem.tenantId,
     sem.studentId,
@@ -805,3 +805,4 @@ FROM StudentExamMark sem
 INNER JOIN Student s ON s.id = sem.studentId AND s.tenantId = sem.tenantId
 INNER JOIN Subject sub ON sub.id = sem.subjectId AND sub.tenantId = sem.tenantId
 LEFT JOIN Examination e ON e.id = sem.examId AND sem.examType = 'examination'
+);

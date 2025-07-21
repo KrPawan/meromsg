@@ -143,12 +143,15 @@ export default class ClassRepository {
     async getAllStudentShiftsAsync() {
         return await this.studentShiftConfigTable.fetchAsync();
     }
+
     async createStudentShiftAsync(shift) {
         return await this.studentShiftConfigTable.insertAsync(shift);
     }
+
     async updateStudentShiftAsync(id, shift) {
         return await this.studentShiftConfigTable.updateAsync(id, shift);
     }
+
     async deleteStudentShiftAsync(id) {
         return await this.studentShiftConfigTable.deleteAsync(id);
     }
