@@ -204,3 +204,52 @@ export function convertToBS(englishYear, englishMonth, englishDay) {
 export function npNum(n) {
   return n.toString().split('').map(d => npNums[d] || d).join('');
 }
+
+export function convertToAD(nepaliYear, nepaliMonth, nepaliDay) {
+   // Validate input range
+   if (nepaliYear < 2000 || nepaliYear > 2090 || nepaliMonth < 1 || nepaliMonth > 12) return null;
+          
+   // Calculate total days from reference Nepali date
+   let totalDays = 0;
+   for (let y = ADtoBS2[0]; y < nepaliYear; y++) {
+       for (let m = 1; m <= 12; m++) {
+           totalDays += npMonDays(y, m);
+       }
+   }
+
+   for (let m = 1; m < nepaliMonth; m++) {
+       totalDays += npMonDays(nepaliYear, m);
+   }
+   
+   totalDays += nepaliDay - ADtoBS2[2];
+   
+   // Calculate English date starting from reference English date
+   let adYear = ADbase2[0];
+   let adMonth = ADbase2[1];
+   let adDay = ADbase2[2];
+   
+   while (totalDays > 0) {
+       let daysInMonth = enMonDays(adYear, adMonth);
+       
+       if (adDay + totalDays > daysInMonth) {
+           totalDays -= (daysInMonth - adDay + 1);
+           adDay = 1;
+           adMonth++;
+           
+           if (adMonth > 12) {
+               adMonth = 1;
+               adYear++;
+           }
+       } else {
+           adDay += totalDays;
+           totalDays = 0;
+       }
+   }
+   
+   // Return the correct AD date
+   return {
+       adYear: adYear,
+       adMonth: adMonth,
+       adDay: adDay
+   };
+}

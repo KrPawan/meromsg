@@ -1,5 +1,5 @@
 import { HRMSService } from '@/services';
-import { DatePickerComponent } from '@/shared/components';
+import { SmartDatePickerComponent } from '@/shared/components';
 import { useLoader, useToaster } from '@/shared/contexts';
 import { useEffect, useState } from 'react';
 
@@ -202,7 +202,7 @@ export default function AttendanceConfigComponent() {
                     <div className="space-y-4">
                         {config.holidays.map((holiday, index) => (
                             <div key={index} className="grid grid-cols-2 gap-4 mb-4">
-                                <DatePickerComponent
+                                <SmartDatePickerComponent
                                     id={`holiday-date-${index}`}
                                     name={`holiday-date-${index}`}
                                     value={holiday.date}

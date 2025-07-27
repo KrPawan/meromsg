@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { convertToBS, npNum, npDates2, ADtoBS2 } from './nepaliDateUtils';
+import { convertToBS, convertToAD, npNum, npDates2, ADtoBS2, nepMonths } from './nepaliDateUtils';
 
 export default function NepaliDatePickerComponent({ 
     id, 
@@ -16,48 +16,59 @@ export default function NepaliDatePickerComponent({
     const [currentNepaliMonth, setCurrentNepaliMonth] = useState(4); // Baisakh
     const datepickerRef = useRef(null);
 
-    // Convert Nepali date to English date
-    const convertToAD = (bsYear, bsMonth, bsDay) => {
-        if (bsYear < 2000 || bsYear > 2090 || bsMonth < 1 || bsMonth > 12) return null;
+
+
+    // Function to parse date value (can be English or Nepali format)
+    const parseDateValue = (dateValue) => {
+        if (!dateValue) return null;
         
-        // Calculate total days from reference Nepali date
-        let totalDays = 0;
-        
-        // Add days from years
-        for (let y = 2000; y < bsYear; y++) {
-            for (let m = 1; m <= 12; m++) {
-                totalDays += npDates2[y - 2000][m - 1];
+        // Check if it's a Nepali date format (e.g., "३ बै २१३९")
+        if (typeof dateValue === 'string' && dateValue.includes(' ')) {
+            const parts = dateValue.split(' ');
+            if (parts.length >= 3) {
+                // Try to extract Nepali numbers
+                const nepaliDay = parts[0];
+                const nepaliMonth = parts[1];
+                const nepaliYear = parts[2];
+                
+                // Convert Nepali numbers to English
+                const day = parseInt(nepaliDay.replace(/[०-९]/g, (d) => '०१२३४५६७८९'.indexOf(d)));
+                const month = nepMonths.indexOf(nepaliMonth) + 1;
+                const year = parseInt(nepaliYear.replace(/[०-९]/g, (d) => '०१२३४५६७८९'.indexOf(d)));
+                
+                if (!isNaN(day) && !isNaN(month) && !isNaN(year)) {
+                    // Return Nepali date object directly (no conversion to English)
+                    return { day, month, year };
+                }
             }
         }
         
-        // Add days from months in current year
-        for (let m = 1; m < bsMonth; m++) {
-            totalDays += npDates2[bsYear - 2000][m - 1];
+        // Try to parse as English date (fallback for compatibility)
+        const date = new Date(dateValue);
+        if (!isNaN(date.getTime())) {
+            return date;
         }
         
-        // Add days in current month
-        totalDays += bsDay - 1;
-        
-        // Reference English date: 2000-01-01
-        const referenceDate = new Date(2000, 0, 1);
-        const resultDate = new Date(referenceDate.getTime() + totalDays * 24 * 60 * 60 * 1000);
-        
-        return {
-            adYear: resultDate.getFullYear(),
-            adMonth: resultDate.getMonth() + 1,
-            adDay: resultDate.getDate()
-        };
+        return null;
     };
 
     useEffect(() => {
-        if (value) {
-            const date = new Date(value);
-            setSelectedDate(date);
-            // Convert to Nepali date to set current view
-            const nepaliDate = convertToBS(date.getFullYear(), date.getMonth() + 1, date.getDate());
-            if (nepaliDate) {
-                setCurrentNepaliYear(nepaliDate.bsYear);
-                setCurrentNepaliMonth(nepaliDate.bsMonth);
+        const parsedDate = parseDateValue(value);
+        if (parsedDate) {
+            setSelectedDate(parsedDate);
+            
+            // Set current view based on parsed date
+            if (parsedDate.day && parsedDate.month && parsedDate.year) {
+                // Nepali date object
+                setCurrentNepaliYear(parsedDate.year);
+                setCurrentNepaliMonth(parsedDate.month);
+            } else if (parsedDate.getFullYear) {
+                // English Date object (fallback)
+                const nepaliDate = convertToBS(parsedDate.getFullYear(), parsedDate.getMonth() + 1, parsedDate.getDate());
+                if (nepaliDate) {
+                    setCurrentNepaliYear(nepaliDate.bsYear);
+                    setCurrentNepaliMonth(nepaliDate.bsMonth);
+                }
             }
         } else {
             // Set current Nepali date as default
@@ -73,6 +84,7 @@ export default function NepaliDatePickerComponent({
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (datepickerRef.current && !datepickerRef.current.contains(event.target)) {
+                console.log('Click outside detected, closing date picker');
                 setIsOpen(false);
             }
         };
@@ -84,21 +96,26 @@ export default function NepaliDatePickerComponent({
     }, []);
 
     const handleInputClick = () => {
+        console.log('Date picker clicked, current isOpen:', isOpen);
         setIsOpen(!isOpen);
+        console.log('Date picker isOpen set to:', !isOpen);
     };
 
     const handleDateSelect = (nepaliDay, nepaliMonth, nepaliYear) => {
-        // Convert Nepali date to English date
-        const englishDate = convertToAD(nepaliYear, nepaliMonth, nepaliDay);
-        if (englishDate) {
-            const date = new Date(englishDate.adYear, englishDate.adMonth - 1, englishDate.adDay);
-            setSelectedDate(date);
-            setIsOpen(false);
-            
-            // Convert to English date for the onChange callback
-            const englishDateString = date.toISOString().split('T')[0];
-            onChange(englishDateString, ''); // Only pass English date, no Nepali date needed for BS mode
-        }
+        // For BS mode, keep everything in Nepali format
+        setIsOpen(false);
+        
+        // Format Nepali date for storage/display
+        const nepaliDayFormatted = npNum(nepaliDay);
+        const nepaliMonthFormatted = nepMonths[nepaliMonth - 1];
+        const nepaliYearFormatted = npNum(nepaliYear);
+        const nepaliDateString = `${nepaliDayFormatted} ${nepaliMonthFormatted} ${nepaliYearFormatted}`;
+        
+        // Store the Nepali date components for internal use
+        setSelectedDate({ day: nepaliDay, month: nepaliMonth, year: nepaliYear });
+        
+        // Pass only the Nepali date (no conversion needed)
+        onChange(nepaliDateString, '');
     };
 
     const changeMonth = (direction) => {
@@ -219,31 +236,57 @@ export default function NepaliDatePickerComponent({
 
     const isSelected = (nepaliDate) => {
         if (!nepaliDate || !selectedDate) return false;
-        const selectedNepali = convertToBS(selectedDate.getFullYear(), selectedDate.getMonth() + 1, selectedDate.getDate());
-        if (!selectedNepali) return false;
         
-        return nepaliDate.day === selectedNepali.bsDay &&
-               nepaliDate.month === selectedNepali.bsMonth &&
-               nepaliDate.year === selectedNepali.bsYear;
+        // If selectedDate is already a Nepali date object (BS mode)
+        if (selectedDate.day && selectedDate.month && selectedDate.year) {
+            return nepaliDate.day === selectedDate.day &&
+                   nepaliDate.month === selectedDate.month &&
+                   nepaliDate.year === selectedDate.year;
+        }
+        
+        // If selectedDate is an English Date object (fallback)
+        if (selectedDate.getFullYear) {
+            const selectedNepali = convertToBS(selectedDate.getFullYear(), selectedDate.getMonth() + 1, selectedDate.getDate());
+            if (!selectedNepali) return false;
+            
+            return nepaliDate.day === selectedNepali.bsDay &&
+                   nepaliDate.month === selectedNepali.bsMonth &&
+                   nepaliDate.year === selectedNepali.bsYear;
+        }
+        
+        return false;
     };
 
     const formatDisplayValue = () => {
         if (!selectedDate) return '';
         
-        // Convert to Nepali date for display
-        const nepaliDate = convertToBS(selectedDate.getFullYear(), selectedDate.getMonth() + 1, selectedDate.getDate());
-        if (!nepaliDate) return '';
+        // If selectedDate is already a Nepali date object (BS mode)
+        if (selectedDate.day && selectedDate.month && selectedDate.year) {
+            const day = npNum(selectedDate.day);
+            const month = npNum(selectedDate.month);
+            const year = npNum(selectedDate.year);
+            return `${day}/${month}/${year}`;
+        }
         
-        const day = npNum(nepaliDate.bsDay);
-        const month = npNum(nepaliDate.bsMonth);
-        const year = npNum(nepaliDate.bsYear);
+        // If selectedDate is an English Date object (fallback)
+        if (selectedDate.getFullYear) {
+            const nepaliDate = convertToBS(selectedDate.getFullYear(), selectedDate.getMonth() + 1, selectedDate.getDate());
+            if (!nepaliDate) return '';
+            
+            const day = npNum(nepaliDate.bsDay);
+            const month = npNum(nepaliDate.bsMonth);
+            const year = npNum(nepaliDate.bsYear);
+            
+            return `${day}/${month}/${year}`;
+        }
         
-        return `${day}/${month}/${year}`;
+        return '';
     };
 
     const calendarDays = generateNepaliCalendarDays();
     const dayNames = getNepaliDayNames();
 
+    console.log('NepaliDatePicker rendering, isOpen:', isOpen);
     return (
         <div className="relative" ref={datepickerRef}>
             <input
@@ -258,7 +301,7 @@ export default function NepaliDatePickerComponent({
             />
             
             {isOpen && (
-                <div className="absolute z-50 mt-1 bg-white border border-gray-300 rounded-lg shadow-lg p-4 min-w-[280px]">
+                <div className="absolute z-[9999] mt-1 bg-white border border-gray-300 rounded-lg shadow-lg p-4 min-w-[280px]">
                     {/* Header */}
                     <div className="flex items-center justify-between mb-4">
                         <button

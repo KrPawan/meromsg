@@ -54,12 +54,39 @@ export default function SmartDatePickerComponent({
         );
     }
 
+    // Create a wrapper function to maintain compatibility with existing handleInputChange functions
+    const handleDateChange = (engDate, nepaliDate) => {
+        if (onChange) {
+            // Check if onChange expects an event object (for handleInputChange compatibility)
+            // or if it expects (engDate, nepaliDate) parameters
+            if (onChange.length === 1) {
+                // onChange expects an event object (handleInputChange style)
+                let dateValue = engDate;
+                if (calendarType === 'BS' && nepaliDate) {
+                    dateValue = nepaliDate;
+                }
+                
+                const event = {
+                    target: {
+                        id: id,
+                        name: name,
+                        value: dateValue
+                    }
+                };
+                onChange(event);
+            } else {
+                // onChange expects (engDate, nepaliDate) parameters
+                onChange(engDate, nepaliDate);
+            }
+        }
+    };
+
     const props = {
         id,
         name,
         className,
         placeholder,
-        onChange,
+        onChange: handleDateChange,
         value,
         format
     };

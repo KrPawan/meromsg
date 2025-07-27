@@ -1,5 +1,5 @@
 import { ExaminationService } from '@/services';
-import { DatePickerComponent } from '@/shared/components';
+import { SmartDatePickerComponent } from '@/shared/components';
 import { useEffect, useState } from 'react';
 import { useToaster } from '../contexts';
 
@@ -139,7 +139,7 @@ export default function AddOrUpdateExaminationModal({ closeModal, selectedExamin
                             </div>
                             <div>
                                 <label htmlFor="startDate" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Start Date *</label>
-                                <DatePickerComponent
+                                <SmartDatePickerComponent
                                     id="startDate"
                                     name="startDate"
                                     value={examination.startDate}
@@ -150,7 +150,7 @@ export default function AddOrUpdateExaminationModal({ closeModal, selectedExamin
                             </div>
                             <div>
                                 <label htmlFor="endDate" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">End Date *</label>
-                                <DatePickerComponent
+                                <SmartDatePickerComponent
                                     id="endDate"
                                     name="endDate"
                                     value={examination.endDate}
