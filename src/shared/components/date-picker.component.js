@@ -2,14 +2,51 @@
 import { Datepicker } from 'flowbite';
 import { convertToBS, npNum, nepMonths } from './nepaliDateUtils';
 
-export default function DatePickerComponent({ id, name, className, placeholder, onChange, value, format }) {
+export default function DatePickerComponent({ id, name, className, placeholder, onChange, value, format, nepaliValue }) {
   const inputRef = useRef(null);
   const observerRef = useRef(null);
+  const datepickerRef = useRef(null);
+  const instanceId = useRef(`datepicker-${id}-${Math.random().toString(36).substr(2, 9)}`);
+  const intervalRef = useRef(null);
+  const lastRenderedMonth = useRef(null);
+
+  // Function to convert English date to Nepali date string
+  const convertToNepaliDateString = (englishDate) => {
+    if (!englishDate) return '';
+    
+    const date = new Date(englishDate);
+    const bsDate = convertToBS(date.getFullYear(), date.getMonth() + 1, date.getDate());
+    
+    if (!bsDate) return '';
+    
+    const nepaliDay = npNum(bsDate.bsDay);
+    const nepaliMonth = nepMonths[bsDate.bsMonth - 1];
+    const nepaliYear = npNum(bsDate.bsYear);
+    
+    return `${nepaliDay} ${nepaliMonth} ${nepaliYear}`;
+  };
 
   // Memoized rendering function
   const renderBSCalendar = useCallback(() => {
     setTimeout(() => {
-      const picker = document.querySelector('.datepicker');
+      // First try to get the specific calendar for this instance
+      let picker = datepickerRef.current?.picker?.element;
+      
+      // If not found, try to find any visible calendar
+      if (!picker) {
+        const allPickers = document.querySelectorAll('.datepicker');
+        for (let i = 0; i < allPickers.length; i++) {
+          const pickerElement = allPickers[i];
+          // Check if this picker is visible and not hidden
+          if (pickerElement.offsetParent !== null && 
+              pickerElement.style.display !== 'none' && 
+              pickerElement.style.visibility !== 'hidden') {
+            picker = pickerElement;
+            break;
+          }
+        }
+      }
+      
       if (!picker) return;
 
       // Get current month/year from view switch
@@ -19,6 +56,11 @@ export default function DatePickerComponent({ id, name, className, placeholder, 
       const headerText = viewSwitch.textContent.trim();
       const [monthName, year] = headerText.split(' ');
       if (!year || isNaN(year)) return;
+
+      // Check if we've already rendered this month
+      const currentMonth = `${monthName} ${year}`;
+      if (lastRenderedMonth.current === currentMonth) return;
+      lastRenderedMonth.current = currentMonth;
 
       // Convert to Nepali year range
       const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 
@@ -75,7 +117,34 @@ export default function DatePickerComponent({ id, name, className, placeholder, 
         lastBSMonth = bsDate.bsMonth;
       });
     }, 50);
-  }, []);
+  }, [id]);
+
+  // Continuous monitoring function
+  const startMonitoring = useCallback(() => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+    }
+    
+    intervalRef.current = setInterval(() => {
+      // Check if any calendar is visible
+      const visiblePickers = document.querySelectorAll('.datepicker');
+      let hasVisiblePicker = false;
+      
+      for (let i = 0; i < visiblePickers.length; i++) {
+        const picker = visiblePickers[i];
+        if (picker.offsetParent !== null && 
+            picker.style.display !== 'none' && 
+            picker.style.visibility !== 'hidden') {
+          hasVisiblePicker = true;
+          break;
+        }
+      }
+      
+      if (hasVisiblePicker) {
+        renderBSCalendar();
+      }
+    }, 100); // Check every 100ms
+  }, [renderBSCalendar]);
 
   useEffect(() => {
     if (!inputRef.current) return;
@@ -134,20 +203,33 @@ export default function DatePickerComponent({ id, name, className, placeholder, 
     };
     
     const datepicker = new Datepicker(inputRef.current, options);
+    datepickerRef.current = datepicker;
 
     // Setup MutationObserver to detect calendar changes
     observerRef.current = new MutationObserver((mutations) => {
+      let shouldRender = false;
       for (const mutation of mutations) {
         if (mutation.type === 'childList') {
-          renderBSCalendar();
+          // Check if the mutation involves calendar cells or navigation
+          const target = mutation.target;
+          if (target.classList.contains('datepicker-cell') || 
+              target.classList.contains('view-switch') ||
+              target.closest('.datepicker-cell') ||
+              target.closest('.view-switch')) {
+            shouldRender = true;
+            break;
+          }
         }
+      }
+      if (shouldRender) {
+        renderBSCalendar();
       }
     });
 
     // Event handler for all calendar interactions
     const handleCalendarEvent = () => {
       setTimeout(() => {
-        const picker = document.querySelector('.datepicker');
+        const picker = datepickerRef.current?.picker?.element;
         if (picker) {
           // Start observing the calendar
           observerRef.current.observe(picker, {
@@ -157,6 +239,16 @@ export default function DatePickerComponent({ id, name, className, placeholder, 
           renderBSCalendar();
         }
       }, 100);
+    };
+
+    // Handle date change event
+    const handleDateChange = (e) => {
+      const selectedDate = e.target.value;
+      if (selectedDate && onChange) {
+        const nepaliDate = convertToNepaliDateString(selectedDate);
+        // Call onChange with both English and Nepali dates
+        onChange(selectedDate, nepaliDate);
+      }
     };
 
     // --- New logic for setting view date on show ---
@@ -188,22 +280,53 @@ export default function DatePickerComponent({ id, name, className, placeholder, 
       if (datepicker.picker) {
         datepicker.picker.changeFocus(viewDate.getTime()).render();
       }
+      
+      // Reset the last rendered month to force re-render
+      lastRenderedMonth.current = null;
+      
+      // Ensure Nepali dates are rendered after the calendar is shown
+      setTimeout(() => {
+        renderBSCalendar();
+      }, 150);
+      
+      // Start monitoring for changes
+      startMonitoring();
     };
     // --- End new logic ---
 
     // Event listeners
     inputRef.current.addEventListener('show', handleCalendarEvent);
     inputRef.current.addEventListener('changeDate', handleCalendarEvent);
+    inputRef.current.addEventListener('changeDate', handleDateChange);
     // Add the new show handler
     inputRef.current.addEventListener('show', handleShow);
 
     // Handle all button clicks in the calendar
     const handleButtonClick = (e) => {
       if (e.target.closest('.prev-btn, .next-btn, .view-switch')) {
-        handleCalendarEvent();
+        // Reset the last rendered month to force re-render
+        lastRenderedMonth.current = null;
+        // Add a longer delay for month navigation to ensure the calendar is fully re-rendered
+        setTimeout(() => {
+          handleCalendarEvent();
+        }, 200);
       }
     };
     document.addEventListener('click', handleButtonClick);
+
+    // Additional event listener for month navigation
+    const handleMonthNavigation = () => {
+      // Reset the last rendered month to force re-render
+      lastRenderedMonth.current = null;
+      setTimeout(() => {
+        renderBSCalendar();
+      }, 200);
+    };
+
+    // Listen for month changes specifically
+    if (inputRef.current) {
+      inputRef.current.addEventListener('changeViewDate', handleMonthNavigation);
+    }
 
     // Initial render
     handleCalendarEvent();
@@ -213,12 +336,17 @@ export default function DatePickerComponent({ id, name, className, placeholder, 
       if (inputRef.current) {
         inputRef.current.removeEventListener('show', handleCalendarEvent);
         inputRef.current.removeEventListener('changeDate', handleCalendarEvent);
+        inputRef.current.removeEventListener('changeDate', handleDateChange);
+        inputRef.current.removeEventListener('changeViewDate', handleMonthNavigation);
         // Remove the new show handler
         inputRef.current.removeEventListener('show', handleShow);
       }
       document.removeEventListener('click', handleButtonClick);
       if (observerRef.current) {
         observerRef.current.disconnect();
+      }
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
       }
       if (datepicker) {
         datepicker.destroy();
@@ -227,7 +355,7 @@ export default function DatePickerComponent({ id, name, className, placeholder, 
         style.parentNode.removeChild(style);
       }
     };
-  }, [renderBSCalendar]);
+  }, [renderBSCalendar, onChange, startMonitoring]);
 
   return (
     <div className="relative w-full">
@@ -246,6 +374,11 @@ export default function DatePickerComponent({ id, name, className, placeholder, 
           <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd"></path>
         </svg>
       </div>
+      {typeof nepaliValue !== 'undefined' && nepaliValue !== '' && (
+        <div className="mt-1 text-xs text-blue-600 dark:text-blue-300">
+          {nepaliValue}
+        </div>
+      )}
     </div>
   );
 }

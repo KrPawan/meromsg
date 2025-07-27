@@ -2,6 +2,7 @@ export { AcademicDetails, AcademicYear } from "./academic-details.model";
 export { AttendanceLogs } from "./attendance.model";
 export { Billing } from "./billing.model";
 export { Class, ClassShiftOverride, Section, StudentShiftConfig, Subject } from "./class.model";
+export { CalendarConfig } from "./calendar-config.model";
 export { AccountStatus, AccountVerificationActionType, InvitationStatus, OAuthUserStatus, UserType } from "./constants.model";
 export { DutySheet } from "./duty-sheet.model";
 export { Examination, StudentExamMark, StudentExamMarkView } from "./examination.model";

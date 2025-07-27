@@ -1,5 +1,5 @@
 import { AcademicDetailsService } from "@/services";
-import { DatePickerComponent } from '@/shared/components';
+import { SmartDatePickerComponent } from '@/shared/components';
 import { useLoader, useToaster } from "@/shared/contexts";
 import { Constants } from "@/shared/models";
 import { useEffect, useState } from "react";
@@ -127,7 +127,7 @@ export default function AcademicDetailsComponent() {
                             </div>
                             <div>
                                 <label htmlFor="startDate" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Academic Year Start Date</label>
-                                <DatePickerComponent
+                                <SmartDatePickerComponent
                                     name="startDate"
                                     id="startDate"
                                     value={academicDetails.startDate || ""}
@@ -139,7 +139,7 @@ export default function AcademicDetailsComponent() {
                             </div>
                             <div>
                                 <label htmlFor="endDate" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Academic Year End Date</label>
-                                <DatePickerComponent
+                                <SmartDatePickerComponent
                                     name="endDate"
                                     id="endDate"
                                     value={academicDetails.endDate || ""}
