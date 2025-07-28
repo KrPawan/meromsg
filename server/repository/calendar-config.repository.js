@@ -1,4 +1,5 @@
 import Database from "../db-config/database";
+import MariaDB from "../db-config/mariadb";
 import { CalendarConfig } from "../models/calendar-config.model";
 
 export default class CalendarConfigRepository {
@@ -11,7 +12,7 @@ export default class CalendarConfigRepository {
         try {
             const tenantId = this.user?.tenantId || 'default';
             const result = await this.calendarConfigTable.singleOrDefault({ 
-                "tenantId": { [Database.Operators.EQUALS]: tenantId } 
+                "tenantId": { [MariaDB.Operators.EQUALS]: tenantId } 
             });
             return result;
         } catch (error) {
@@ -24,7 +25,7 @@ export default class CalendarConfigRepository {
             const tenantId = this.user?.tenantId || 'default';
             
             let existing = await this.calendarConfigTable.singleOrDefault({ 
-                "tenantId": { [Database.Operators.EQUALS]: tenantId } 
+                "tenantId": { [MariaDB.Operators.EQUALS]: tenantId } 
             });
             
             if (existing) {

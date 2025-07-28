@@ -9,11 +9,15 @@ class Database extends MariaDB {
 
     async singleOrDefault(filters, columns = []) {
         const result = await super.singleOrDefault(filters, columns);
-        return result[0];
+        return result && result.length > 0 ? result[0] : null;
     }
 
     async fetchAsync(filters = {}, columns = []) {
         return await super.fetchAsync(filters, columns);
+    }
+
+    async getAllAsync() {
+        return await super.fetchAsync({});
     }
 
     async fetchByQuery(query, params) {
