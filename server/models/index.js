@@ -1,5 +1,6 @@
 export { AcademicDetails, AcademicYear } from "./academic-details.model";
 export { AttendanceLogs } from "./attendance.model";
+export { BiometricDevice, StudentBiometricRegistration, BiometricAttendanceLog, StudentAttendance, StudentAttendanceConfig, StudentAttendanceSummary, DailyAttendance } from "./biometric-attendance.model";
 export { Billing } from "./billing.model";
 export { Class, ClassShiftOverride, Section, StudentShiftConfig, Subject } from "./class.model";
 export { CalendarConfig } from "./calendar-config.model";
@@ -16,7 +17,7 @@ export { BillNumberConfiguration, ReceiptNumberConfiguration, RollNumberConfigur
 export { OAuthUser } from "./oauth-user.model";
 export { Department, Designation, FiscalYearDetail, Location, Org } from "./org.model";
 export { Payment } from "./payment.model";
-export { EmployeeSalary, SalaryComponent, SalarySheet, SalarySheetItem, SalaryStructure } from "./payroll.model";
+export { EmployeeSalary, SalaryComponent, SalarySheet, SalarySheetItem } from "./payroll.model";
 export { FeeEstimate, StudentFeeComponent } from './student-fee.model';
 export { ClassStudentView, Student, StudentClassMapping } from "./student.model";
 export { TimeTable } from "./time-table.model";

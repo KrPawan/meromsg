@@ -84,7 +84,7 @@ export default function NepaliDatePickerComponent({
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (datepickerRef.current && !datepickerRef.current.contains(event.target)) {
-                console.log('Click outside detected, closing date picker');
+        
                 setIsOpen(false);
             }
         };
@@ -96,9 +96,7 @@ export default function NepaliDatePickerComponent({
     }, []);
 
     const handleInputClick = () => {
-        console.log('Date picker clicked, current isOpen:', isOpen);
         setIsOpen(!isOpen);
-        console.log('Date picker isOpen set to:', !isOpen);
     };
 
     const handleDateSelect = (nepaliDay, nepaliMonth, nepaliYear) => {
@@ -286,7 +284,7 @@ export default function NepaliDatePickerComponent({
     const calendarDays = generateNepaliCalendarDays();
     const dayNames = getNepaliDayNames();
 
-    console.log('NepaliDatePicker rendering, isOpen:', isOpen);
+    
     return (
         <div className="relative" ref={datepickerRef}>
             <input

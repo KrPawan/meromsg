@@ -57,26 +57,52 @@ export default function SmartDatePickerComponent({
     // Create a wrapper function to maintain compatibility with existing handleInputChange functions
     const handleDateChange = (engDate, nepaliDate) => {
         if (onChange) {
-            // Check if onChange expects an event object (for handleInputChange compatibility)
-            // or if it expects (engDate, nepaliDate) parameters
-            if (onChange.length === 1) {
-                // onChange expects an event object (handleInputChange style)
-                let dateValue = engDate;
-                if (calendarType === 'BS' && nepaliDate) {
-                    dateValue = nepaliDate;
-                }
-                
-                const event = {
-                    target: {
-                        id: id,
-                        name: name,
-                        value: dateValue
+            try {
+                // Check if onChange expects an event object (for handleInputChange compatibility)
+                // or if it expects (engDate, nepaliDate) parameters
+                if (onChange.length === 1) {
+                    // onChange expects an event object (handleInputChange style)
+                    let dateValue = engDate;
+                    if (calendarType === 'BS' && nepaliDate) {
+                        dateValue = nepaliDate;
                     }
-                };
-                onChange(event);
-            } else {
-                // onChange expects (engDate, nepaliDate) parameters
-                onChange(engDate, nepaliDate);
+                    
+                    // Create a more robust synthetic event object
+                    const event = {
+                        target: {
+                            id: id,
+                            name: name,
+                            value: dateValue || ''
+                        },
+                        currentTarget: {
+                            id: id,
+                            name: name,
+                            value: dateValue || ''
+                        },
+                        type: 'change',
+                        preventDefault: () => {},
+                        stopPropagation: () => {}
+                    };
+                    onChange(event);
+                } else {
+                    // onChange expects (engDate, nepaliDate) parameters
+                    onChange(engDate, nepaliDate);
+                }
+            } catch (error) {
+                console.error('Error in SmartDatePicker handleDateChange:', error);
+                // Fallback: try to call onChange with basic parameters
+                try {
+                    if (onChange.length === 1) {
+                        const event = {
+                            target: { id, name, value: engDate || '' }
+                        };
+                        onChange(event);
+                    } else {
+                        onChange(engDate || '', nepaliDate || '');
+                    }
+                } catch (fallbackError) {
+                    console.error('Fallback error in SmartDatePicker:', fallbackError);
+                }
             }
         }
     };

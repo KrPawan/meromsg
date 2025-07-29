@@ -8,12 +8,119 @@ export default class AttendanceRepository {
     }
 
     async saveAttendanceLogs(attendanceLogs) {
+
         const date = new Date();
-        attendanceLogs.forEach(log => {
-            log.year = date.getUTCFullYear();
-            log.month = date.getUTCMonth() + 1; // month is index based starting from 0
-            log.day = date.getUTCDate();
-        })
-        return await this.attendanceLogsTable.insertBulkAsync(attendanceLogs);
+        const year = date.getUTCFullYear();
+        const month = date.getUTCMonth() + 1;
+        const day = date.getUTCDate();
+        
+        // Process each attendance log with upsert logic
+        const results = [];
+        for (const log of attendanceLogs) {
+            log.year = year;
+            log.month = month;
+            log.day = day;
+            
+
+            
+            // Check if record already exists
+            const existingRecord = await this.getAttendanceLogsAsync(
+                log.classId, 
+                log.sectionId, 
+                log.periodId, 
+                date
+            );
+            
+
+            
+            const studentRecord = existingRecord && existingRecord.length > 0 ? 
+                existingRecord.find(record => record.studentId === log.studentId) : null;
+            
+            if (studentRecord) {
+                // Update existing record
+
+                const updateResult = await this.attendanceLogsTable.updateAsync(
+                    studentRecord.id,
+                    { status: log.status }
+                );
+                results.push({ action: 'updated', id: studentRecord.id, result: updateResult });
+            } else {
+                // Insert new record
+
+                const insertResult = await this.attendanceLogsTable.insertAsync(log);
+                results.push({ action: 'inserted', id: insertResult, result: insertResult });
+            }
+        }
+        
+
+        return results;
+    }
+
+    async getAttendanceLogsAsync(classId, sectionId, periodId, date) {
+        const filters = {
+            classId: { "$eq": classId },
+            periodId: { "$eq": periodId },
+            year: { "$eq": date.getUTCFullYear() },
+            month: { "$eq": date.getUTCMonth() + 1 },
+            day: { "$eq": date.getUTCDate() }
+        };
+        
+        if (sectionId) {
+            filters.sectionId = { "$eq": sectionId };
+        }
+        
+        return await this.attendanceLogsTable.fetchAsync(filters);
+    }
+
+    async deleteDuplicateAttendanceRecords(classId, sectionId, periodId, date) {
+
+        
+        const year = date.getUTCFullYear();
+        const month = date.getUTCMonth() + 1;
+        const day = date.getUTCDate();
+        
+        // Get all records for this date, period, and class
+        const filters = {
+            classId: { "$eq": classId },
+            periodId: { "$eq": periodId },
+            year: { "$eq": year },
+            month: { "$eq": month },
+            day: { "$eq": day }
+        };
+        
+        if (sectionId) {
+            filters.sectionId = { "$eq": sectionId };
+        }
+        
+        const records = await this.attendanceLogsTable.fetchAsync(filters);
+        
+        // Group by studentId and keep only the latest record for each student
+        const studentGroups = {};
+        records.forEach(record => {
+            if (!studentGroups[record.studentId]) {
+                studentGroups[record.studentId] = [];
+            }
+            studentGroups[record.studentId].push(record);
+        });
+        
+        // Delete duplicate records (keep the latest one)
+        let deletedCount = 0;
+        for (const [studentId, studentRecords] of Object.entries(studentGroups)) {
+            if (studentRecords.length > 1) {
+                // Sort by createdOn descending and keep the latest
+                studentRecords.sort((a, b) => new Date(b.createdOn) - new Date(a.createdOn));
+                
+                // Delete all except the latest
+                for (let i = 1; i < studentRecords.length; i++) {
+                    await this.attendanceLogsTable.deleteAsync(studentRecords[i].id);
+                    deletedCount++;
+                }
+                
+
+            }
+        }
+        
+
+        return deletedCount;
     }
 }

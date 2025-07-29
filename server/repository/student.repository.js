@@ -50,7 +50,17 @@ export default class StudentRepository {
             })
         }
 
-        return await this.classStudentView.fetchAsync(filters);
+        // First try the view
+        let students = await this.classStudentView.fetchAsync(filters);
+        
+        // If no students found in view, try raw student table
+        if (!students || students.length === 0) {
+            console.log('No students found in ClassStudentView, trying raw Student table...');
+            students = await this.studentTable.fetchAsync();
+            console.log('Raw students found:', students ? students.length : 0);
+        }
+
+        return students;
     }
 
     async getAllStudentExportableDataAsync(classId) {

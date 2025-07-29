@@ -16,7 +16,10 @@ export const withAuthMiddleware = (handler) => async (req, res) => {
 
     try {
         const result = await handler(req, res, token);
-        return res.status(200).json(result ?? "");
+        // Don't return here if the handler already sent a response
+        if (!res.headersSent) {
+            return res.status(200).json(result ?? "");
+        }
     } catch (error) {
         const logRepository = new LogsRepository(token);
         logRepository.saveErrorLog({ url: req.url, method: req.method, exception: error.message });

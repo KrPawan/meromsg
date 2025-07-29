@@ -243,6 +243,12 @@ export default function DatePickerComponent({ id, name, className, placeholder, 
 
     // Handle date change event
     const handleDateChange = (e) => {
+      // Check if e and e.target exist before destructuring
+      if (!e || !e.target) {
+        console.warn('DatePicker: Invalid event object received in handleDateChange');
+        return;
+      }
+      
       const selectedDate = e.target.value;
       if (selectedDate && onChange) {
         const nepaliDate = convertToNepaliDateString(selectedDate);
@@ -300,6 +306,27 @@ export default function DatePickerComponent({ id, name, className, placeholder, 
     inputRef.current.addEventListener('changeDate', handleDateChange);
     // Add the new show handler
     inputRef.current.addEventListener('show', handleShow);
+    
+    // Additional error handling for Flowbite datepicker events
+    const handleDateChangeWithErrorHandling = (e) => {
+      try {
+        handleDateChange(e);
+      } catch (error) {
+        console.error('Error in handleDateChange:', error);
+        // Fallback: try to get the value directly from the input
+        if (inputRef.current && inputRef.current.value) {
+          const selectedDate = inputRef.current.value;
+          if (selectedDate && onChange) {
+            const nepaliDate = convertToNepaliDateString(selectedDate);
+            onChange(selectedDate, nepaliDate);
+          }
+        }
+      }
+    };
+    
+    // Replace the original event listener with the error-handled version
+    inputRef.current.removeEventListener('changeDate', handleDateChange);
+    inputRef.current.addEventListener('changeDate', handleDateChangeWithErrorHandling);
 
     // Handle all button clicks in the calendar
     const handleButtonClick = (e) => {
@@ -337,6 +364,7 @@ export default function DatePickerComponent({ id, name, className, placeholder, 
         inputRef.current.removeEventListener('show', handleCalendarEvent);
         inputRef.current.removeEventListener('changeDate', handleCalendarEvent);
         inputRef.current.removeEventListener('changeDate', handleDateChange);
+        inputRef.current.removeEventListener('changeDate', handleDateChangeWithErrorHandling);
         inputRef.current.removeEventListener('changeViewDate', handleMonthNavigation);
         // Remove the new show handler
         inputRef.current.removeEventListener('show', handleShow);

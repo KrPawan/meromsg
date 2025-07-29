@@ -4,6 +4,7 @@ import { useRoleGuard, useToaster } from "@/shared/contexts";
 import { AddOrUpdateStudentModal, StudentFeePaymentModal, StudentImportModal } from "@/shared/modals";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { Modal } from "flowbite";
 
 export default function StudentsComponent() {
     const modalRef = useRef();
@@ -49,7 +50,7 @@ export default function StudentsComponent() {
                 setIsModalOpen(true);
             },
             onToggle: () => {
-                console.log('modal has been toggled');
+                // Modal toggled
             }
         }
 
@@ -74,7 +75,7 @@ export default function StudentsComponent() {
                 setIsModalOpen(true);
             },
             onToggle: () => {
-                console.log('modal has been toggled');
+                // Modal toggled
             }
         }
 
@@ -247,7 +248,9 @@ export default function StudentsComponent() {
                                                     checked={selectedStudentIds.includes(student.id)} onChange={() => handleStudentCheckbox(student.id)} />
                                             </td>
                                             <td className="px-4 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white cursor-pointer">
-                                                {`${student.firstName} ${student.lastName}`}
+                                                <Link href={`/students/${student.id}`} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                                                    {`${student.firstName} ${student.lastName}`}
+                                                </Link>
                                             </td>
                                             <td className="px-4 py-3">{student.classname + (student.sectionname && ` - ${student.sectionname}`)}</td>
                                             <td className="px-4 py-3">{student.regNo}</td>

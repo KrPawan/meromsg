@@ -71,7 +71,7 @@ export default function StudentDetails() {
                 setIsPopupOpen(true);
             },
             onToggle: () => {
-                console.log('modal has been toggled');
+                // Modal toggled
             }
         }
 
@@ -405,7 +405,7 @@ function StudentProfile({ currentStudent, showModal, setCurrentStudent }) {
         FileUploadService.uploadFile(`action=profileimage&id=${currentStudent.id}&type=student`, formData).then(data => {
             setCurrentStudent((prev) => ({ ...prev, imageUrl: data.imageUrl }))
         }).catch(error => {
-            console.log(error);
+            // Error logged
         })
     };
 

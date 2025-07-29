@@ -27,6 +27,12 @@ export default function EnglishDatePickerComponent({
 
         // Handle date change event
         const handleDateChange = (e) => {
+            // Check if e and e.target exist before destructuring
+            if (!e || !e.target) {
+                console.warn('EnglishDatePicker: Invalid event object received in handleDateChange');
+                return;
+            }
+            
             const selectedDate = e.target.value;
             if (selectedDate && onChange) {
                 // Only pass English date, no Nepali date needed for AD mode
@@ -36,11 +42,32 @@ export default function EnglishDatePickerComponent({
 
         // Event listeners
         inputRef.current.addEventListener('changeDate', handleDateChange);
+        
+        // Additional error handling for Flowbite datepicker events
+        const handleDateChangeWithErrorHandling = (e) => {
+            try {
+                handleDateChange(e);
+            } catch (error) {
+                console.error('Error in EnglishDatePicker handleDateChange:', error);
+                // Fallback: try to get the value directly from the input
+                if (inputRef.current && inputRef.current.value) {
+                    const selectedDate = inputRef.current.value;
+                    if (selectedDate && onChange) {
+                        onChange(selectedDate, '');
+                    }
+                }
+            }
+        };
+        
+        // Replace the original event listener with the error-handled version
+        inputRef.current.removeEventListener('changeDate', handleDateChange);
+        inputRef.current.addEventListener('changeDate', handleDateChangeWithErrorHandling);
 
         // Cleanup
         return () => {
             if (inputRef.current) {
                 inputRef.current.removeEventListener('changeDate', handleDateChange);
+                inputRef.current.removeEventListener('changeDate', handleDateChangeWithErrorHandling);
             }
             if (datepicker) {
                 datepicker.destroy();

@@ -11,6 +11,7 @@ export { default as ExcelImportExtension } from "./extensions/excel.extension";
 export { default as FeesRepository } from "./fees.repository";
 export { default as GuardianRepository } from "./guardian.repository";
 export { default as AssignmentRepository } from "./assignment.repository";
+export { default as BiometricAttendanceRepository } from "./biometric-attendance.repository";
 export { default as HRMSRepository } from "./hrms.repository";
 export { default as LogsRepository } from "./logs.repository";
 export { default as NumberConfigurationRepository } from "./number-configuration.repository";

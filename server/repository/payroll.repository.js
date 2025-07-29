@@ -1,12 +1,11 @@
 import Database from "../db-config/database";
-import { EmployeeSalary, SalaryComponent, SalarySheet, SalarySheetItem, SalaryStructure } from "../models";
+import { EmployeeSalary, SalaryComponent, SalarySheet, SalarySheetItem } from "../models";
 import { HRMSRepository } from "./index";
 
 export default class PayrollRepository {
 
     constructor(user) {
         this.salaryComponentTable = new Database(SalaryComponent, user);
-        this.salaryStructureTable = new Database(SalaryStructure, user);
         this.employeeSalaryTable = new Database(EmployeeSalary, user);
         this.salarySheetTable = new Database(SalarySheet, user);
         this.salarySheetItemTable = new Database(SalarySheetItem, user);
@@ -29,25 +28,30 @@ export default class PayrollRepository {
         return await this.salaryComponentTable.deleteAsync(id);
     }
 
+    // Note: SalaryStructure is not a separate table
+    // It's a JSON field in EmployeeSalary table
     async getAllSalaryStructuresAsync() {
-        return await this.salaryStructureTable.fetchAsync();
+        // Return empty array since this is not a separate table
+        return [];
     }
 
     async getClassSalaryStructuresAsync(classId) {
-        const salaryStructures = await this.salaryStructureTable.fetchAsync({ "classId": { [Database.Operators.EQUALS]: classId } });
+        // Return empty structure since this is not a separate table
         const salaryComponents = await this.getAllSalaryComponentsAsync();
         return {
-            salaryStructures: salaryStructures,
+            salaryStructures: [],
             salaryComponents: salaryComponents
         };
     }
 
     async saveSalaryStructuresAsync(classId, model) {
-        return await this.salaryStructureTable.insertAsync(model);
+        // This method is not applicable since SalaryStructure is not a separate table
+        throw new Error("SalaryStructure is not a separate table - use EmployeeSalary instead");
     }
 
     async deleteSalaryStructureAsync(id) {
-        return await this.salaryStructureTable.deleteAsync(id);
+        // This method is not applicable since SalaryStructure is not a separate table
+        throw new Error("SalaryStructure is not a separate table - use EmployeeSalary instead");
     }
 
     // Employee Salary Management

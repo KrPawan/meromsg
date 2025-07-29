@@ -12,6 +12,7 @@ export { default as FeesService } from "./fees.service";
 export { default as FileUploadService } from "./file-upload.service";
 export { default as GuardianService } from "./guardian.service";
 export { default as AssignmentService } from "./assignment.service";
+export { default as BiometricAttendanceService } from "./biometric-attendance.service";
 export { default as HRMSService } from "./hrms.service";
 export { default as IdCardConfigService } from "./idcard-config.service";
 export { default as NumberConfigurationService } from "./number-configuration.service";

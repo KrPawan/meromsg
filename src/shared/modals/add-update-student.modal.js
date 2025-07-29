@@ -112,12 +112,12 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
         if (email && Constants.EmailPattern.test(email)) {
             StudentService.getParentDetailsByEmail(email).then(data => {
                 if (data && data.length > 0) {
-                    console.log(data);
+    
                     setParentList(data)
                     showParentListPopup();
                 }
             }).catch(error => {
-                console.log(error);
+
             })
         }
     }
@@ -144,7 +144,7 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
                 fetchData();
             }
         }).catch(err => {
-            console.log(err)
+            
             hideLoader();
             showToaster("error", selectedStudent ? "Error in updating student" : "Error in adding student");
         });
@@ -159,10 +159,10 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
                 setSelectedParent({});
             },
             onShow: () => {
-                console.log('modal is shown');
+
             },
             onToggle: () => {
-                console.log('modal has been toggled');
+
             }
         }
 
