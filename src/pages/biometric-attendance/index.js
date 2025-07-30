@@ -714,115 +714,158 @@ export default function BiometricAttendancePage() {
                             </div>
                         </div>
 
-                        {/* Enhanced Report Selection */}
-                        <div className="mb-8">
-                            <h3 className="text-lg font-semibold mb-6 text-gray-900 dark:text-white">
-                                🎯 Choose Your Report Type
-                            </h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                                <div
-                                    onClick={() => setReportType('daily')}
-                                    className={`relative cursor-pointer group transition-all duration-300 transform hover:scale-105 ${
-                                        reportType === 'daily' 
-                                            ? 'ring-4 ring-blue-500 ring-opacity-50 bg-blue-50 dark:bg-blue-900/20' 
-                                            : 'hover:bg-gray-50 dark:hover:bg-gray-700'
-                                    } bg-white dark:bg-gray-800 rounded-xl p-6 border-2 border-gray-200 dark:border-gray-600 shadow-lg`}
-                                >
-                                    <div className="text-center">
-                                        <div className="text-4xl mb-4">📅</div>
-                                        <h4 className="font-bold text-lg text-gray-900 dark:text-white mb-2">Daily Report</h4>
-                                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                                            Comprehensive daily attendance overview for all students
-                                        </p>
-                                        <div className="space-y-1 text-xs text-gray-500 dark:text-gray-400">
-                                            <div>✅ Check-in/out times</div>
-                                            <div>✅ Attendance status</div>
-                                            <div>✅ Late arrivals</div>
-                                            <div>✅ Early departures</div>
+                        {/* Report Type Selection */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                            <div
+                                onClick={() => setReportType('daily')}
+                                className={`relative cursor-pointer group transition-all duration-300 transform hover:scale-105 ${
+                                    reportType === 'daily' 
+                                        ? 'ring-4 ring-blue-500 ring-opacity-50 bg-blue-50 dark:bg-blue-900/20' 
+                                        : 'hover:bg-gray-50 dark:hover:bg-gray-700'
+                                } bg-white dark:bg-gray-800 rounded-xl p-6 border-2 border-gray-200 dark:border-gray-600 shadow-lg h-full flex flex-col`}
+                            >
+                                <div className="text-center flex-1">
+                                    <div className="text-4xl mb-4">📅</div>
+                                    <h4 className="font-bold text-lg text-gray-900 dark:text-white mb-2">Daily Report</h4>
+                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                                        Comprehensive daily attendance overview for all students
+                                    </p>
+                                    <div className="space-y-1 text-xs text-gray-500 dark:text-gray-400 text-left">
+                                        <div className="flex items-center">
+                                            <span className="mr-2">✅</span>
+                                            <span>Check-in/out times</span>
+                                        </div>
+                                        <div className="flex items-center">
+                                            <span className="mr-2">✅</span>
+                                            <span>Attendance status</span>
+                                        </div>
+                                        <div className="flex items-center">
+                                            <span className="mr-2">✅</span>
+                                            <span>Late arrivals</span>
+                                        </div>
+                                        <div className="flex items-center">
+                                            <span className="mr-2">✅</span>
+                                            <span>Early departures</span>
                                         </div>
                                     </div>
-                                    {reportType === 'daily' && (
-                                        <div className="absolute top-2 right-2 w-3 h-3 bg-blue-500 rounded-full"></div>
-                                    )}
                                 </div>
-                                
-                                <div
-                                    onClick={() => setReportType('student')}
-                                    className={`relative cursor-pointer group transition-all duration-300 transform hover:scale-105 ${
-                                        reportType === 'student' 
-                                            ? 'ring-4 ring-green-500 ring-opacity-50 bg-green-50 dark:bg-green-900/20' 
-                                            : 'hover:bg-gray-50 dark:hover:bg-gray-700'
-                                    } bg-white dark:bg-gray-800 rounded-xl p-6 border-2 border-gray-200 dark:border-gray-600 shadow-lg`}
-                                >
-                                    <div className="text-center">
-                                        <div className="text-4xl mb-4">👤</div>
-                                        <h4 className="font-bold text-lg text-gray-900 dark:text-white mb-2">Student Report</h4>
-                                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                                            Individual student attendance history and patterns
-                                        </p>
-                                        <div className="space-y-1 text-xs text-gray-500 dark:text-gray-400">
-                                            <div>📊 Attendance trends</div>
-                                            <div>📈 Performance analytics</div>
-                                            <div>⏰ Time patterns</div>
-                                            <div>📅 Date range analysis</div>
+                                {reportType === 'daily' && (
+                                    <div className="absolute top-2 right-2 w-3 h-3 bg-blue-500 rounded-full"></div>
+                                )}
+                            </div>
+                            
+                            <div
+                                onClick={() => setReportType('student')}
+                                className={`relative cursor-pointer group transition-all duration-300 transform hover:scale-105 ${
+                                    reportType === 'student' 
+                                        ? 'ring-4 ring-green-500 ring-opacity-50 bg-green-50 dark:bg-green-900/20' 
+                                        : 'hover:bg-gray-50 dark:hover:bg-gray-700'
+                                } bg-white dark:bg-gray-800 rounded-xl p-6 border-2 border-gray-200 dark:border-gray-600 shadow-lg h-full flex flex-col`}
+                            >
+                                <div className="text-center flex-1">
+                                    <div className="text-4xl mb-4">👤</div>
+                                    <h4 className="font-bold text-lg text-gray-900 dark:text-white mb-2">Student Report</h4>
+                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                                        Individual student attendance history and patterns
+                                    </p>
+                                    <div className="space-y-1 text-xs text-gray-500 dark:text-gray-400 text-left">
+                                        <div className="flex items-center">
+                                            <span className="mr-2">📊</span>
+                                            <span>Attendance trends</span>
+                                        </div>
+                                        <div className="flex items-center">
+                                            <span className="mr-2">📈</span>
+                                            <span>Performance analytics</span>
+                                        </div>
+                                        <div className="flex items-center">
+                                            <span className="mr-2">⏰</span>
+                                            <span>Time patterns</span>
+                                        </div>
+                                        <div className="flex items-center">
+                                            <span className="mr-2">📅</span>
+                                            <span>Date range analysis</span>
                                         </div>
                                     </div>
-                                    {reportType === 'student' && (
-                                        <div className="absolute top-2 right-2 w-3 h-3 bg-green-500 rounded-full"></div>
-                                    )}
                                 </div>
-                                
-                                <div
-                                    onClick={() => setReportType('class')}
-                                    className={`relative cursor-pointer group transition-all duration-300 transform hover:scale-105 ${
-                                        reportType === 'class' 
-                                            ? 'ring-4 ring-purple-500 ring-opacity-50 bg-purple-50 dark:bg-purple-900/20' 
-                                            : 'hover:bg-gray-50 dark:hover:bg-gray-700'
-                                    } bg-white dark:bg-gray-800 rounded-xl p-6 border-2 border-gray-200 dark:border-gray-600 shadow-lg`}
-                                >
-                                    <div className="text-center">
-                                        <div className="text-4xl mb-4">🏫</div>
-                                        <h4 className="font-bold text-lg text-gray-900 dark:text-white mb-2">Class Report</h4>
-                                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                                            Class-wide attendance snapshot for specific dates
-                                        </p>
-                                        <div className="space-y-1 text-xs text-gray-500 dark:text-gray-400">
-                                            <div>👥 Class overview</div>
-                                            <div>📊 Attendance rates</div>
-                                            <div>⏰ Time analysis</div>
-                                            <div>📋 Student list</div>
+                                {reportType === 'student' && (
+                                    <div className="absolute top-2 right-2 w-3 h-3 bg-green-500 rounded-full"></div>
+                                )}
+                            </div>
+                            
+                            <div
+                                onClick={() => setReportType('class')}
+                                className={`relative cursor-pointer group transition-all duration-300 transform hover:scale-105 ${
+                                    reportType === 'class' 
+                                        ? 'ring-4 ring-purple-500 ring-opacity-50 bg-purple-50 dark:bg-purple-900/20' 
+                                        : 'hover:bg-gray-50 dark:hover:bg-gray-700'
+                                } bg-white dark:bg-gray-800 rounded-xl p-6 border-2 border-gray-200 dark:border-gray-600 shadow-lg h-full flex flex-col`}
+                            >
+                                <div className="text-center flex-1">
+                                    <div className="text-4xl mb-4">🏫</div>
+                                    <h4 className="font-bold text-lg text-gray-900 dark:text-white mb-2">Class Report</h4>
+                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                                        Class-wide attendance snapshot for specific dates
+                                    </p>
+                                    <div className="space-y-1 text-xs text-gray-500 dark:text-gray-400 text-left">
+                                        <div className="flex items-center">
+                                            <span className="mr-2">👥</span>
+                                            <span>Class overview</span>
+                                        </div>
+                                        <div className="flex items-center">
+                                            <span className="mr-2">📊</span>
+                                            <span>Attendance rates</span>
+                                        </div>
+                                        <div className="flex items-center">
+                                            <span className="mr-2">⏰</span>
+                                            <span>Time analysis</span>
+                                        </div>
+                                        <div className="flex items-center">
+                                            <span className="mr-2">📋</span>
+                                            <span>Student list</span>
                                         </div>
                                     </div>
-                                    {reportType === 'class' && (
-                                        <div className="absolute top-2 right-2 w-3 h-3 bg-purple-500 rounded-full"></div>
-                                    )}
                                 </div>
-                                
-                                <div
-                                    onClick={() => setReportType('summary')}
-                                    className={`relative cursor-pointer group transition-all duration-300 transform hover:scale-105 ${
-                                        reportType === 'summary' 
-                                            ? 'ring-4 ring-orange-500 ring-opacity-50 bg-orange-50 dark:bg-orange-900/20' 
-                                            : 'hover:bg-gray-50 dark:hover:bg-gray-700'
-                                    } bg-white dark:bg-gray-800 rounded-xl p-6 border-2 border-gray-200 dark:border-gray-600 shadow-lg`}
-                                >
-                                    <div className="text-center">
-                                        <div className="text-4xl mb-4">📈</div>
-                                        <h4 className="font-bold text-lg text-gray-900 dark:text-white mb-2">Class Summary</h4>
-                                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                                            Statistical summary and attendance analytics
-                                        </p>
-                                        <div className="space-y-1 text-xs text-gray-500 dark:text-gray-400">
-                                            <div>📊 Attendance percentages</div>
-                                            <div>📈 Performance trends</div>
-                                            <div>🎯 Comparative analysis</div>
-                                            <div>📋 Detailed statistics</div>
+                                {reportType === 'class' && (
+                                    <div className="absolute top-2 right-2 w-3 h-3 bg-purple-500 rounded-full"></div>
+                                )}
+                            </div>
+                            
+                            <div
+                                onClick={() => setReportType('summary')}
+                                className={`relative cursor-pointer group transition-all duration-300 transform hover:scale-105 ${
+                                    reportType === 'summary' 
+                                        ? 'ring-4 ring-orange-500 ring-opacity-50 bg-orange-50 dark:bg-orange-900/20' 
+                                        : 'hover:bg-gray-50 dark:hover:bg-gray-700'
+                                } bg-white dark:bg-gray-800 rounded-xl p-6 border-2 border-gray-200 dark:border-gray-600 shadow-lg h-full flex flex-col`}
+                            >
+                                <div className="text-center flex-1">
+                                    <div className="text-4xl mb-4">📈</div>
+                                    <h4 className="font-bold text-lg text-gray-900 dark:text-white mb-2">Class Summary</h4>
+                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                                        Statistical summary and attendance analytics
+                                    </p>
+                                    <div className="space-y-1 text-xs text-gray-500 dark:text-gray-400 text-left">
+                                        <div className="flex items-center">
+                                            <span className="mr-2">📊</span>
+                                            <span>Attendance percentages</span>
+                                        </div>
+                                        <div className="flex items-center">
+                                            <span className="mr-2">📈</span>
+                                            <span>Performance trends</span>
+                                        </div>
+                                        <div className="flex items-center">
+                                            <span className="mr-2">🎯</span>
+                                            <span>Comparative analysis</span>
+                                        </div>
+                                        <div className="flex items-center">
+                                            <span className="mr-2">📋</span>
+                                            <span>Detailed statistics</span>
                                         </div>
                                     </div>
-                                    {reportType === 'summary' && (
-                                        <div className="absolute top-2 right-2 w-3 h-3 bg-orange-500 rounded-full"></div>
-                                    )}
                                 </div>
+                                {reportType === 'summary' && (
+                                    <div className="absolute top-2 right-2 w-3 h-3 bg-orange-500 rounded-full"></div>
+                                )}
                             </div>
                         </div>
 

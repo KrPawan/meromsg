@@ -3,7 +3,6 @@ export { default as AccountManagementRepository } from "./account-management.rep
 export { default as AccountVerificationRepository } from "./account-verification.repository";
 export { default as AttendanceRepository } from "./attendance.repository";
 export { default as BillingRepository } from "./billing.repository";
-export { default as CalendarConfigRepository } from "./calendar-config.repository";
 export { default as ClassRepository } from "./class.repository";
 export { default as DutySheetRepository } from "./duty-sheet.repository";
 export { default as ExaminationRepository } from "./examination.repository";

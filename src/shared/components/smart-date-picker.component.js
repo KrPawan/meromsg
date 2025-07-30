@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CalendarConfigService } from '@/services';
+import { OrgService } from '@/services';
 import DatePickerComponent from './date-picker.component';
 import NepaliDatePickerComponent from './nepali-date-picker.component';
 import EnglishDatePickerComponent from './english-date-picker.component';
@@ -24,22 +24,22 @@ export default function SmartDatePickerComponent({
             setCalendarType(propCalendarType);
             setIsLoading(false);
         } else {
-            // Otherwise, load from database (for normal usage)
-            loadCalendarConfig();
+            // Otherwise, load from org details (for normal usage)
+            loadOrgCalendarConfig();
         }
     }, [propCalendarType]);
 
-    const loadCalendarConfig = async () => {
+    const loadOrgCalendarConfig = async () => {
         try {
             await new Promise(resolve => setTimeout(resolve, 100)); // Small delay for service load
-            const config = await CalendarConfigService.getConfigAsync();
-            if (config && config.calendarType) {
-                setCalendarType(config.calendarType);
+            const orgDetails = await OrgService.getOrgAsync();
+            if (orgDetails && orgDetails.calendarType) {
+                setCalendarType(orgDetails.calendarType);
             } else {
                 setCalendarType('BOTH'); // Default if no config
             }
         } catch (error) {
-            console.error('Failed to load calendar config:', error);
+            console.error('Failed to load org calendar config:', error);
             setCalendarType('BOTH'); // Default on error
         } finally {
             setIsLoading(false);

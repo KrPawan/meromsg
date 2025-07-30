@@ -3,7 +3,6 @@ export { default as AccountVerificationService } from "./account-verification.se
 export { default as AttendanceService } from "./attendance.service";
 export { default as BaseService } from "./base.service";
 export { default as BillingService } from "./billing.service";
-export { default as CalendarConfigService } from "./calendar-config.service";
 export { default as ClassService } from "./class.service";
 export { default as DashboardService } from "./dashboard.service";
 export { default as DutySheetService } from "./duty-sheet.service";

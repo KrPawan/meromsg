@@ -17,26 +17,13 @@ CREATE TABLE IF NOT EXISTS Org (
     fullAddress VARCHAR(200) NOT NULL,
     logoUrl VARCHAR(500) NULL,
     currency VARCHAR(10) NOT NULL DEFAULT 'INR',
+    calendarType ENUM('AD', 'BS', 'BOTH') NOT NULL DEFAULT 'BOTH',
     createdBy INT NOT NULL DEFAULT 0,
     createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL DEFAULT 0,
     updatedOn DATETIME NOT NULL DEFAULT NOW()
 );
 
--- Calendar configuration for different calendar types (AD/BS/BOTH)
-CREATE TABLE IF NOT EXISTS CalendarConfig (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    tenantId VARCHAR(64) NOT NULL,
-    calendarType ENUM('AD', 'BS', 'BOTH') NOT NULL DEFAULT 'BOTH',
-    isActive BOOLEAN DEFAULT TRUE,
-    createdBy INT NOT NULL DEFAULT 0,
-    createdOn DATETIME NOT NULL DEFAULT NOW(),
-    updatedBy INT NOT NULL DEFAULT 0,
-    updatedOn DATETIME NOT NULL DEFAULT NOW(),
-    INDEX idx_tenant_active (tenantId, isActive),
-    UNIQUE KEY uk_tenant (tenantId)
-);
-
--- Insert default calendar configuration
-INSERT IGNORE INTO CalendarConfig (tenantId, calendarType, isActive, createdBy) VALUES
-('default', 'BOTH', TRUE, 1); 
+-- Insert default organization if it doesn't exist
+INSERT IGNORE INTO Org (tenantId, fullName, shortName, establishedOn, registrationNumber, contactNumber, fullAddress, currency, calendarType, createdBy) VALUES
+('default', 'Nidhi Tech Labs', 'N.T.L', '0006-06-13', '98765678', '0987654321', 'Birgunj, Nepal', 'INR', 'BOTH', 1); 

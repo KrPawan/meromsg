@@ -5,116 +5,44 @@
 -- in the fee tables to align with all_in_one.sql
 -- =====================================================
 
--- Fix FeeStructure table - remove extra columns (only if they exist)
-SET @sql = (SELECT IF(
-    (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS 
-     WHERE TABLE_NAME = 'FeeStructure' AND COLUMN_NAME = 'academicYearId') > 0,
-    'ALTER TABLE FeeStructure DROP COLUMN academicYearId',
-    'SELECT "academicYearId column does not exist" AS message'
-));
-PREPARE stmt FROM @sql;
-EXECUTE stmt;
-DEALLOCATE PREPARE stmt;
+-- Fix FeeStructure table - remove extra columns if they exist
+-- Note: These statements will fail silently if columns don't exist, which is acceptable
 
-SET @sql = (SELECT IF(
-    (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS 
-     WHERE TABLE_NAME = 'FeeStructure' AND COLUMN_NAME = 'description') > 0,
-    'ALTER TABLE FeeStructure DROP COLUMN description',
-    'SELECT "description column does not exist" AS message'
-));
-PREPARE stmt FROM @sql;
-EXECUTE stmt;
-DEALLOCATE PREPARE stmt;
+-- Remove academicYearId column from FeeStructure if it exists
+ALTER TABLE FeeStructure DROP COLUMN IF EXISTS academicYearId;
 
-SET @sql = (SELECT IF(
-    (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS 
-     WHERE TABLE_NAME = 'FeeStructure' AND COLUMN_NAME = 'isActive') > 0,
-    'ALTER TABLE FeeStructure DROP COLUMN isActive',
-    'SELECT "isActive column does not exist" AS message'
-));
-PREPARE stmt FROM @sql;
-EXECUTE stmt;
-DEALLOCATE PREPARE stmt;
+-- Remove description column from FeeStructure if it exists  
+ALTER TABLE FeeStructure DROP COLUMN IF EXISTS description;
 
--- Fix StudentFeeComponent table - remove extra columns (only if they exist)
-SET @sql = (SELECT IF(
-    (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS 
-     WHERE TABLE_NAME = 'StudentFeeComponent' AND COLUMN_NAME = 'isPaid') > 0,
-    'ALTER TABLE StudentFeeComponent DROP COLUMN isPaid',
-    'SELECT "isPaid column does not exist" AS message'
-));
-PREPARE stmt FROM @sql;
-EXECUTE stmt;
-DEALLOCATE PREPARE stmt;
+-- Remove isActive column from FeeStructure if it exists
+ALTER TABLE FeeStructure DROP COLUMN IF EXISTS isActive;
 
-SET @sql = (SELECT IF(
-    (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS 
-     WHERE TABLE_NAME = 'StudentFeeComponent' AND COLUMN_NAME = 'dueDate') > 0,
-    'ALTER TABLE StudentFeeComponent DROP COLUMN dueDate',
-    'SELECT "dueDate column does not exist" AS message'
-));
-PREPARE stmt FROM @sql;
-EXECUTE stmt;
-DEALLOCATE PREPARE stmt;
+-- Fix StudentFeeComponent table - remove extra columns if they exist
 
--- Fix FeeEstimate table - remove extra columns (only if they exist)
-SET @sql = (SELECT IF(
-    (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS 
-     WHERE TABLE_NAME = 'FeeEstimate' AND COLUMN_NAME = 'academicYearId') > 0,
-    'ALTER TABLE FeeEstimate DROP COLUMN academicYearId',
-    'SELECT "academicYearId column does not exist" AS message'
-));
-PREPARE stmt FROM @sql;
-EXECUTE stmt;
-DEALLOCATE PREPARE stmt;
+-- Remove isPaid column from StudentFeeComponent if it exists
+ALTER TABLE StudentFeeComponent DROP COLUMN IF EXISTS isPaid;
 
-SET @sql = (SELECT IF(
-    (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS 
-     WHERE TABLE_NAME = 'FeeEstimate' AND COLUMN_NAME = 'discountAmount') > 0,
-    'ALTER TABLE FeeEstimate DROP COLUMN discountAmount',
-    'SELECT "discountAmount column does not exist" AS message'
-));
-PREPARE stmt FROM @sql;
-EXECUTE stmt;
-DEALLOCATE PREPARE stmt;
+-- Remove dueDate column from StudentFeeComponent if it exists
+ALTER TABLE StudentFeeComponent DROP COLUMN IF EXISTS dueDate;
 
-SET @sql = (SELECT IF(
-    (SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS 
-     WHERE TABLE_NAME = 'FeeEstimate' AND COLUMN_NAME = 'netAmount') > 0,
-    'ALTER TABLE FeeEstimate DROP COLUMN netAmount',
-    'SELECT "netAmount column does not exist" AS message'
-));
-PREPARE stmt FROM @sql;
-EXECUTE stmt;
-DEALLOCATE PREPARE stmt;
+-- Fix FeeEstimate table - remove extra columns if they exist
 
--- Add indexes for better performance (only if they don't exist)
-SET @sql = (SELECT IF(
-    (SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS 
-     WHERE TABLE_NAME = 'FeeStructure' AND INDEX_NAME = 'idx_class_component') = 0,
-    'ALTER TABLE FeeStructure ADD INDEX idx_class_component (classId, feeComponentId)',
-    'SELECT "idx_class_component index already exists" AS message'
-));
-PREPARE stmt FROM @sql;
-EXECUTE stmt;
-DEALLOCATE PREPARE stmt;
+-- Remove academicYearId column from FeeEstimate if it exists
+ALTER TABLE FeeEstimate DROP COLUMN IF EXISTS academicYearId;
 
-SET @sql = (SELECT IF(
-    (SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS 
-     WHERE TABLE_NAME = 'StudentFeeComponent' AND INDEX_NAME = 'idx_student_component') = 0,
-    'ALTER TABLE StudentFeeComponent ADD INDEX idx_student_component (studentId, feeComponentId)',
-    'SELECT "idx_student_component index already exists" AS message'
-));
-PREPARE stmt FROM @sql;
-EXECUTE stmt;
-DEALLOCATE PREPARE stmt;
+-- Remove discountAmount column from FeeEstimate if it exists
+ALTER TABLE FeeEstimate DROP COLUMN IF EXISTS discountAmount;
 
-SET @sql = (SELECT IF(
-    (SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS 
-     WHERE TABLE_NAME = 'FeeEstimate' AND INDEX_NAME = 'idx_student_year_month') = 0,
-    'ALTER TABLE FeeEstimate ADD INDEX idx_student_year_month (studentId, year, month)',
-    'SELECT "idx_student_year_month index already exists" AS message'
-));
-PREPARE stmt FROM @sql;
-EXECUTE stmt;
-DEALLOCATE PREPARE stmt; 
+-- Remove netAmount column from FeeEstimate if it exists
+ALTER TABLE FeeEstimate DROP COLUMN IF EXISTS netAmount;
+
+-- Add indexes for better performance (will fail silently if they already exist)
+
+-- Add index for FeeStructure
+CREATE INDEX IF NOT EXISTS idx_class_component ON FeeStructure (classId, feeComponentId);
+
+-- Add index for StudentFeeComponent
+CREATE INDEX IF NOT EXISTS idx_student_component ON StudentFeeComponent (studentId, feeComponentId);
+
+-- Add index for FeeEstimate
+CREATE INDEX IF NOT EXISTS idx_student_year_month ON FeeEstimate (studentId, year, month); 

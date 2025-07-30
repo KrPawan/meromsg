@@ -5,7 +5,7 @@ This directory contains all database migrations for the School Management System
 ## Migration Structure
 
 ### Core System (01-03)
-- **01-core-organization.sql** - Foundation tables (Org, CalendarConfig)
+- **01-core-organization.sql** - Foundation tables (Org)
 - **02-user-management.sql** - User authentication and roles
 - **03-organization-structure.sql** - Departments, designations, locations
 

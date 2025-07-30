@@ -7,7 +7,17 @@ import { useEffect, useState } from "react";
 export default function OrgDetailsComponent() {
 
     const [errors, setErrors] = useState({});
-    const [orgDetails, setOrgDetails] = useState({ fullName: "", shortName: "", establishedOn: "", registrationNumber: "", contactNumber: "", fullAddress: "", logoUrl: "", currency: "INR" });
+    const [orgDetails, setOrgDetails] = useState({ 
+        fullName: "", 
+        shortName: "", 
+        establishedOn: "", 
+        registrationNumber: "", 
+        contactNumber: "", 
+        fullAddress: "", 
+        logoUrl: "", 
+        currency: "INR",
+        calendarType: "BOTH"
+    });
     const { showLoader, hideLoader } = useLoader();
     const { showToaster } = useToaster();
 
@@ -26,6 +36,10 @@ export default function OrgDetailsComponent() {
     const handleInputChange = (e) => {
         const { id, value } = e.target;
         setOrgDetails((prev) => ({ ...prev, [id]: value }));
+    }
+
+    const handleCalendarTypeChange = (type) => {
+        setOrgDetails((prev) => ({ ...prev, calendarType: type }));
     }
 
     const handleLogoUpload = async (e) => {
@@ -53,8 +67,6 @@ export default function OrgDetailsComponent() {
             hideLoader();
         }).catch(error => { })
     }
-
-    
 
     return (
         <>
@@ -116,6 +128,49 @@ export default function OrgDetailsComponent() {
                                     onChange={handleInputChange} >
                                 </textarea>
                             </div>
+
+                            {/* Calendar Type Selection */}
+                            <div className="sm:col-span-2">
+                                <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Calendar Type</label>
+                                <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
+                                    Choose how dates should be displayed throughout the application
+                                </p>
+                                <div className="grid gap-4 md:grid-cols-3">
+                                    {[
+                                        { value: 'AD', label: 'English Calendar', description: 'Show only English (Gregorian) dates' },
+                                        { value: 'BS', label: 'Nepali Calendar', description: 'Show only Nepali (Bikram Sambat) dates' },
+                                        { value: 'BOTH', label: 'Both Calendars', description: 'Show both English and Nepali dates' }
+                                    ].map((option) => (
+                                        <div
+                                            key={option.value}
+                                            className={`relative border-2 rounded-lg p-4 cursor-pointer transition-all ${
+                                                orgDetails.calendarType === option.value
+                                                    ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/20'
+                                                    : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'
+                                            }`}
+                                            onClick={() => handleCalendarTypeChange(option.value)}
+                                        >
+                                            <div className="flex items-center mb-2">
+                                                <input
+                                                    type="radio"
+                                                    name="calendarType"
+                                                    value={option.value}
+                                                    checked={orgDetails.calendarType === option.value}
+                                                    onChange={() => handleCalendarTypeChange(option.value)}
+                                                    className="w-4 h-4 text-primary-600 bg-gray-100 border-gray-300 focus:ring-primary-500 dark:focus:ring-primary-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                                />
+                                                <label className="ml-2 text-sm font-medium text-gray-900 dark:text-white">
+                                                    {option.label}
+                                                </label>
+                                            </div>
+                                            <p className="text-xs text-gray-600 dark:text-gray-300">
+                                                {option.description}
+                                            </p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
                             <div className="sm:col-span-2">
                                 <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Organization Logo</label>
                                 <div className="flex items-center space-x-4">
