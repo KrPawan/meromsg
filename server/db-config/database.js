@@ -16,10 +16,6 @@ class Database extends MariaDB {
         return await super.fetchAsync(filters, columns);
     }
 
-    async getAllAsync() {
-        return await super.fetchAsync({});
-    }
-
     async fetchByQuery(query, params) {
         return await super.fetchByQuery(query, params);
     }
