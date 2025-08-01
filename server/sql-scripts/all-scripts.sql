@@ -843,41 +843,41 @@ GROUP BY la.userId, u.firstName, u.lastName, lt.name, lt.maxDaysPerYear;
 
 
 -- Procedure to calculate attendance percentage for a user in a given month
-CREATE PROCEDURE IF NOT EXISTS CalculateAttendancePercentage(
-    IN p_userId INT,
-    IN p_month INT,
-    IN p_year INT,
-    OUT p_attendance_percentage DECIMAL(5,2)
-)
-BEGIN
-    SELECT 
-        ROUND(COUNT(CASE WHEN status = 'present' THEN 1 END) * 100.0 / COUNT(*), 2)
-    INTO p_attendance_percentage
-    FROM EmployeeAttendance 
-    WHERE userId = p_userId 
-    AND MONTH(date) = p_month 
-    AND YEAR(date) = p_year;
-END;
+--CREATE PROCEDURE IF NOT EXISTS CalculateAttendancePercentage(
+--    IN p_userId INT,
+--    IN p_month INT,
+--    IN p_year INT,
+--    OUT p_attendance_percentage DECIMAL(5,2)
+--)
+--BEGIN
+--    SELECT 
+--        ROUND(COUNT(CASE WHEN status = 'present' THEN 1 END) * 100.0 / COUNT(*), 2)
+--    INTO p_attendance_percentage
+--    FROM EmployeeAttendance 
+--    WHERE userId = p_userId 
+--    AND MONTH(date) = p_month 
+--    AND YEAR(date) = p_year;
+--END;
 
 
--- Procedure to get leave balance for a user
-CREATE PROCEDURE IF NOT EXISTS GetLeaveBalance(
-    IN p_userId INT,
-    IN p_year INT
-)
-BEGIN
-    SELECT 
-        lt.name as leave_type,
-        lt.maxDaysPerYear as total_days,
-        COALESCE(COUNT(CASE WHEN la.status = 'approved' THEN 1 END), 0) as used_days,
-        lt.maxDaysPerYear - COALESCE(COUNT(CASE WHEN la.status = 'approved' THEN 1 END), 0) as remaining_days
-    FROM LeaveType lt
-    LEFT JOIN LeaveApplication la ON lt.id = la.leaveTypeId 
-        AND la.userId = p_userId 
-        AND YEAR(la.startDate) = p_year
-    WHERE lt.tenantId = 1
-    GROUP BY lt.id, lt.name, lt.maxDaysPerYear;
-END;
+---- Procedure to get leave balance for a user
+--CREATE PROCEDURE IF NOT EXISTS GetLeaveBalance(
+--    IN p_userId INT,
+--    IN p_year INT
+--)
+--BEGIN
+--    SELECT 
+--        lt.name as leave_type,
+--        lt.maxDaysPerYear as total_days,
+--        COALESCE(COUNT(CASE WHEN la.status = 'approved' THEN 1 END), 0) as used_days,
+--        lt.maxDaysPerYear - COALESCE(COUNT(CASE WHEN la.status = 'approved' THEN 1 END), 0) as remaining_days
+--    FROM LeaveType lt
+--    LEFT JOIN LeaveApplication la ON lt.id = la.leaveTypeId 
+--        AND la.userId = p_userId 
+--        AND YEAR(la.startDate) = p_year
+--    WHERE lt.tenantId = 1
+--    GROUP BY lt.id, lt.name, lt.maxDaysPerYear;
+--END;
 
 -- Biometric device configuration
 CREATE TABLE IF NOT EXISTS BiometricDevice (
@@ -914,8 +914,7 @@ CREATE TABLE IF NOT EXISTS StudentBiometricRegistration (
     UNIQUE KEY uk_biometric_device (tenantId, biometricId, deviceId),
     INDEX idx_student (studentId),
     INDEX idx_biometric (biometricId),
-    INDEX idx_device (deviceId),
-    FOREIGN KEY (studentId) REFERENCES Student(id) ON DELETE CASCADE
+    INDEX idx_device (deviceId)
 );
 
 -- Raw biometric attendance logs from device
@@ -964,9 +963,7 @@ CREATE TABLE IF NOT EXISTS StudentAttendance (
     UNIQUE KEY uk_student_date (tenantId, studentId, date),
     INDEX idx_student_date (studentId, date),
     INDEX idx_class_date (classId, date),
-    INDEX idx_date_status (date, status),
-    FOREIGN KEY (studentId) REFERENCES Student(id) ON DELETE CASCADE,
-    FOREIGN KEY (classId) REFERENCES Class(id) ON DELETE CASCADE
+    INDEX idx_date_status (date, status)
 );
 
 -- Attendance configuration for late/early thresholds
