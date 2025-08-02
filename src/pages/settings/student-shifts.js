@@ -19,6 +19,12 @@ export default function StudentShiftsSettings() {
     }, []);
 
     const handleChange = (e) => {
+        // Check if e and e.target exist before destructuring
+        if (!e || !e.target) {
+            console.warn('StudentShifts: Invalid event object received in handleChange');
+            return;
+        }
+        
         const { name, value } = e.target;
         setForm(prev => ({ ...prev, [name]: value }));
     };

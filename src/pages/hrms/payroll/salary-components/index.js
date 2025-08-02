@@ -45,7 +45,7 @@ export default function SalaryComponentsComponent() {
                 setIsPopupOpen(true);
             },
             onToggle: () => {
-                console.log('modal has been toggled');
+                // Modal toggled
             }
         }
 
@@ -219,7 +219,7 @@ function AddOrUpdateSalaryComponentsComponent({ closeModal, selectedComponent, f
     }
 
     const saveSalaryComponent = async () => {
-        console.log(salaryComponent)
+        // Salary component logged
         setIsFormSubmitted(true);
         if (!isFormValid()) return;
 

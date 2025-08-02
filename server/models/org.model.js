@@ -1,6 +1,6 @@
 export class Org {
     static TableName = "Org";
-    static Columns = ["id", "tenantId", "fullName", "shortName", "establishedOn", "registrationNumber", "contactNumber", "fullAddress", "logoUrl", "currency", "createdBy", "createdOn", "updatedBy", "updatedOn"];
+    static Columns = ["id", "tenantId", "fullName", "shortName", "establishedOn", "registrationNumber", "contactNumber", "fullAddress", "logoUrl", "currency", "calendarType", "createdBy", "createdOn", "updatedBy", "updatedOn"];
     static PrimaryKey = "id";
 }
 

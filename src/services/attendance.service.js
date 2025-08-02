@@ -9,6 +9,21 @@ class AttendanceService extends BaseService {
     async saveAttendanceLogs(attendanceLogs) {
         return await this.postAsync(this.baseUrl, attendanceLogs);
     }
+
+    async getAttendanceLogs(classId, sectionId, periodId, date) {
+        const params = new URLSearchParams({
+            classId: classId,
+            periodId: periodId,
+            date: date.toISOString().split('T')[0],
+            _t: Date.now() // Add timestamp to prevent caching
+        });
+        
+        if (sectionId) {
+            params.append('sectionId', sectionId);
+        }
+        
+        return await this.getAsync(`${this.baseUrl}?${params.toString()}`);
+    }
 }
 
 export default AttendanceService = new AttendanceService();

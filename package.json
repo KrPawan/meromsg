@@ -6,7 +6,14 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "artisan": "node server/artisan.js",
+    "migrate": "node server/artisan.js migrate",
+    "migrate:status": "node server/artisan.js migrate:status",
+    "migrate:rollback": "node server/artisan.js migrate:rollback",
+    "migrate:reset": "node server/artisan.js migrate:reset",
+    "migrate:refresh": "node server/artisan.js migrate:refresh",
+    "migrate:make": "node server/artisan.js migrate:make"
   },
   "dependencies": {
     "dotenv": "^16.4.7",

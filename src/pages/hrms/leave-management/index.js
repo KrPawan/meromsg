@@ -1,5 +1,5 @@
 import { HRMSService, UserService } from '@/services';
-import { DatePickerComponent } from '@/shared/components';
+import { SmartDatePickerComponent } from '@/shared/components';
 import { useLoader, useToaster } from '@/shared/contexts';
 import { useEffect, useState } from 'react';
 
@@ -440,7 +440,7 @@ export default function LeaveManagementComponent() {
                                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                                 Start Date
                                             </label>
-                                            <DatePickerComponent
+                                            <SmartDatePickerComponent
                                                 id="leave-start-date"
                                                 name="leave-start-date"
                                                 value={leaveApplicationForm.startDate}
@@ -453,7 +453,7 @@ export default function LeaveManagementComponent() {
                                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                                 End Date
                                             </label>
-                                            <DatePickerComponent
+                                            <SmartDatePickerComponent
                                                 id="leave-end-date"
                                                 name="leave-end-date"
                                                 value={leaveApplicationForm.endDate}

@@ -1,6 +1,6 @@
 import { OrgService, UserRoleService, UserService } from "@/services";
 import { useEffect, useState } from "react";
-import { DatePickerComponent } from "../components";
+import { SmartDatePickerComponent } from "../components";
 import { useToaster } from "../contexts/toaster.context";
 
 export default function AddOrUpdateUserModal({ closeModal, selectedUser, fetchData, isModalOpen }) {
@@ -170,12 +170,12 @@ export default function AddOrUpdateUserModal({ closeModal, selectedUser, fetchDa
                             </div>
                             <div>
                                 <label htmlFor="dateOfBirth" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Date of birth</label>
-                                <DatePickerComponent name="dateOfBirth" id="dateOfBirth" placeholder="Date of birth" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                <SmartDatePickerComponent name="dateOfBirth" id="dateOfBirth" placeholder="Date of birth" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                     onChange={handleInputChange} value={userDetails.dateOfBirth} />
                             </div>
                             <div>
                                 <label htmlFor="dateOfJoining" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Date of joining</label>
-                                <DatePickerComponent name="dateOfJoining" id="dateOfJoining" placeholder="Date of joining" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                <SmartDatePickerComponent name="dateOfJoining" id="dateOfJoining" placeholder="Date of joining" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                     onChange={handleInputChange} value={userDetails.dateOfJoining} />
                             </div>
                             <div>
@@ -253,12 +253,12 @@ export default function AddOrUpdateUserModal({ closeModal, selectedUser, fetchDa
                                         </div>
                                         <div>
                                             <label htmlFor="startDate" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Start date</label>
-                                            <DatePickerComponent name="startDate" id={`startDate${index}`} placeholder="Degree start date" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                            <SmartDatePickerComponent name="startDate" id={`startDate${index}`} placeholder="Degree start date" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                                 onChange={(e) => handleEducationDetailsChange(index, e)} value={education.startDate} />
                                         </div>
                                         <div>
                                             <label htmlFor="endDate" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">End date</label>
-                                            <DatePickerComponent name="endDate" id={`endDate${index}`} placeholder="Degree end date" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                            <SmartDatePickerComponent name="endDate" id={`endDate${index}`} placeholder="Degree end date" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                                 onChange={(e) => handleEducationDetailsChange(index, e)} value={education.endDate} />
                                         </div>
                                     </div>
@@ -298,12 +298,12 @@ export default function AddOrUpdateUserModal({ closeModal, selectedUser, fetchDa
                                         </div>
                                         <div>
                                             <label htmlFor="joiningDate" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Joining date</label>
-                                            <DatePickerComponent name="joiningDate" id={`joiningDate${index}`} placeholder="Joining date" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                            <SmartDatePickerComponent name="joiningDate" id={`joiningDate${index}`} placeholder="Joining date" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                                 onChange={(e) => handleExperienceDetailsChange(index, e)} value={experience.joiningDate} />
                                         </div>
                                         <div>
                                             <label htmlFor="relievingDate" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Relieving date</label>
-                                            <DatePickerComponent name="relievingDate" id={`relievingDate${index}`} placeholder="Relieving date" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                            <SmartDatePickerComponent name="relievingDate" id={`relievingDate${index}`} placeholder="Relieving date" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                                 onChange={(e) => handleExperienceDetailsChange(index, e)} value={experience.relievingDate} />
                                         </div>
                                     </div>

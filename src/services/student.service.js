@@ -11,7 +11,17 @@ class StudentService extends BaseService {
     }
 
     async getAllStudentsAsync(classid, sectionId) {
-        return await this.getAsync(this.baseUrl + `?classid=${classid}` + (sectionId ? `&sectionId=${sectionId}` : ''));
+        let url = this.baseUrl;
+        const params = [];
+        
+        if (classid) params.push(`classid=${classid}`);
+        if (sectionId) params.push(`sectionId=${sectionId}`);
+        
+        if (params.length > 0) {
+            url += '?' + params.join('&');
+        }
+        
+        return await this.getAsync(url);
     }
 
     async saveStudentAsync(model) {

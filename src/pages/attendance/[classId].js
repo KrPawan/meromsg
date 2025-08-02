@@ -4,6 +4,7 @@ import { Constants } from "@/shared/models";
 import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";
 import { NoResultFoundComponent } from "../../shared/components";
+import { useSession } from "next-auth/react";
 
 export default function AttendanceComponent() {
 
@@ -11,6 +12,7 @@ export default function AttendanceComponent() {
     const router = useRouter();
     const { showLoader, hideLoader } = useLoader();
     const { showToaster } = useToaster();
+    const { data: session } = useSession();
     const { classId, sectionId } = router.query;
 
     const [allStudents, setAllStudents] = useState([]);
@@ -19,6 +21,7 @@ export default function AttendanceComponent() {
     const [classTimeTable, setClassTimeTable] = useState({});
     const [isDataLoading, setIsDataLoading] = useState(true);
     const [attendanceDetails, setAttendanceDetails] = useState({ periodId: "", subjectId: "" });
+    const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
 
     const fetchClassDetails = () => {
         Promise.all([ClassService.getClass(classId), TimeTableService.getTodayTimeTablesAsync(classId, sectionId)])
@@ -53,8 +56,56 @@ export default function AttendanceComponent() {
             } else {
                 setAttendanceDetails((prev) => ({ ...prev, periodId: periodId }));
             }
+            // Load existing attendance data for this period
+            loadExistingAttendance(periodId);
         } else {
             setAttendanceDetails({ periodId: "", subjectId: "" });
+            resetStudentsData();
+        }
+    }
+
+    const loadExistingAttendance = async (periodId) => {
+        if (!classId || !periodId) return;
+        
+        if (!session || !session.user) {
+            console.error('❌ No session found - user not authenticated');
+            showToaster("error", "Please log in to view attendance data");
+            return;
+        }
+        
+        try {
+            const attendanceDate = new Date(selectedDate);
+            
+            const existingAttendance = await AttendanceService.getAttendanceLogs(classId, sectionId, periodId, attendanceDate);
+            
+            if (existingAttendance && existingAttendance.data && existingAttendance.data.length > 0) {
+                // Update student status based on existing attendance
+                const updatedStudents = allStudents.map(student => {
+                    const existingRecord = existingAttendance.data.find(record => record.studentId === student.id);
+                    const newStatus = existingRecord ? existingRecord.status : "A";
+                    return {
+                        ...student,
+                        status: newStatus
+                    };
+                });
+                
+                setAllStudents(updatedStudents);
+                setFilteredStudents(updatedStudents);
+                showToaster("info", `Loaded ${existingAttendance.data.length} attendance records`);
+            } else {
+                // Reset all students to Absent when no data exists
+                const resetStudents = allStudents.map(student => ({
+                    ...student,
+                    status: "A"
+                }));
+                
+                setAllStudents(resetStudents);
+                setFilteredStudents(resetStudents);
+                showToaster("info", "No existing attendance data found - all students set to Absent");
+            }
+        } catch (error) {
+            console.error('❌ Error loading existing attendance:', error);
+            showToaster("error", "Failed to load existing attendance: " + error.message);
         }
     }
 
@@ -62,13 +113,17 @@ export default function AttendanceComponent() {
         setIsDataLoading(true);
         resetStudentsData();
         StudentService.getAllStudentsAsync(classId, sectionId).then(data => {
-            data.forEach(d => {
-                d.status = "A";
-            })
-            setAllStudents(data);
-            setFilteredStudents(data);
+            const studentsWithDefaultStatus = data.map(student => ({
+                ...student,
+                status: "A" // Default to Absent
+            }));
+            setAllStudents(studentsWithDefaultStatus);
+            setFilteredStudents(studentsWithDefaultStatus);
             setIsDataLoading(false);
-        }).catch(error => { });
+        }).catch(error => { 
+            console.error('❌ Error fetching students:', error);
+            setIsDataLoading(false);
+        });
     }
 
     const filterStudents = (searchKey) => {
@@ -88,9 +143,29 @@ export default function AttendanceComponent() {
 
     const markAttendance = (e) => {
         const { id, checked } = e.target;
-        const index = allStudents.findIndex(stu => stu.id == id);
-        allStudents[index].status = checked ? "P" : "A";
-        setAllStudents(allStudents);
+        console.log(`🎯 Marking attendance for student ${id}: ${checked ? 'P' : 'A'}`);
+        
+        setAllStudents(prevStudents => {
+            const updatedStudents = prevStudents.map(student => {
+                if (student.id == id) {
+                    return { ...student, status: checked ? "P" : "A" };
+                }
+                return student;
+            });
+            
+            console.log('📊 Updated students after marking:', updatedStudents.map(s => ({ name: `${s.firstName} ${s.lastName}`, status: s.status })));
+            return updatedStudents;
+        });
+        
+        setFilteredStudents(prevStudents => {
+            const updatedStudents = prevStudents.map(student => {
+                if (student.id == id) {
+                    return { ...student, status: checked ? "P" : "A" };
+                }
+                return student;
+            });
+            return updatedStudents;
+        });
     }
 
     const saveAttendanceLogs = () => {
@@ -116,12 +191,45 @@ export default function AttendanceComponent() {
         })
 
         showLoader();
-        AttendanceService.saveAttendanceLogs(attendanceLogs).then(data => {
+        AttendanceService.saveAttendanceLogs(attendanceLogs).then(response => {
             hideLoader();
-            showToaster("success", "Attendance saved successfully...");
-            selectPeriod("");
-            resetStudentsData();
-        }).catch(error => { });
+            
+            // Handle the response structure
+            const data = response.data || response;
+            
+            if (!Array.isArray(data)) {
+                // Try to handle different response formats
+                if (response.success) {
+                    showToaster("success", response.message || "Attendance saved successfully");
+                    loadExistingAttendance(attendanceDetails.periodId);
+                    return;
+                } else {
+                    showToaster("error", "Unexpected response format from server");
+                    return;
+                }
+            }
+            
+            // Check if any records were updated vs inserted
+            const updatedCount = data.filter(item => item && item.action === 'updated').length;
+            const insertedCount = data.filter(item => item && item.action === 'inserted').length;
+            
+            let message = "Attendance ";
+            if (updatedCount > 0 && insertedCount > 0) {
+                message += `updated for ${updatedCount} students and saved for ${insertedCount} students successfully`;
+            } else if (updatedCount > 0) {
+                message += `updated for ${updatedCount} students successfully`;
+            } else {
+                message += `saved for ${insertedCount} students successfully`;
+            }
+            
+            showToaster("success", message);
+            // Reload the attendance data to show the updated status
+            loadExistingAttendance(attendanceDetails.periodId);
+        }).catch(error => { 
+            hideLoader();
+            console.error('❌ Save attendance error:', error);
+            showToaster("error", "Failed to save attendance: " + (error.message || "Unknown error"));
+        });
     }
 
     return (
@@ -131,6 +239,17 @@ export default function AttendanceComponent() {
                     {/* <!-- Start coding here --> */}
                     <div className="bg-white dark:bg-gray-800 relative shadow-lg sm:rounded-lg overflow-hidden">
                         <div className="flex flex-col md:flex-row space-y-3 md:space-y-0 md:space-x-4 p-4">
+                            <input 
+                                type="date" 
+                                value={selectedDate}
+                                onChange={(e) => {
+                                    setSelectedDate(e.target.value);
+                                    if (attendanceDetails.periodId) {
+                                        loadExistingAttendance(attendanceDetails.periodId);
+                                    }
+                                }}
+                                className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 w-40"
+                            />
                             {classTimeTable.length > 0 &&
                                 <select id="periodId" name="periodId" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 w-36"
                                     onChange={(e) => selectPeriod(e.target.value)} value={attendanceDetails.periodId}>
@@ -186,7 +305,7 @@ export default function AttendanceComponent() {
                                     </tr>
                                 </thead>
                                 <tbody className={isDataLoading ? "animate-pulse" : ""}>
-                                    {!isDataLoading && (attendanceDetails.periodId && (classDetails.subjects.length == 0 || (classDetails.subjects.length > 0 && attendanceDetails.subjectId)) && filteredStudents.length > 0) && filteredStudents.map(student => <StudentRowItem key={student.id} student={student} markAttendance={markAttendance} />)}
+                                    {!isDataLoading && (attendanceDetails.periodId && (classDetails.subjects.length == 0 || (classDetails.subjects.length > 0 && attendanceDetails.subjectId)) && filteredStudents.length > 0) && filteredStudents.map(student => <StudentRowItem key={`${student.id}-${student.status}`} student={student} markAttendance={markAttendance} />)}
                                     {isDataLoading && Array.from(Array(20).keys()).map(key => <StudentRowItemShimmer key={key} />)}
                                 </tbody>
                             </table>
@@ -216,7 +335,13 @@ function StudentRowItem({ student, markAttendance }) {
                 <td className="px-4 py-3">
                     <label className="inline-flex items-center mb-5 cursor-pointer">
                         <span className="me-3 text-sm font-medium text-gray-900 dark:text-gray-300">A</span>
-                        <input type="checkbox" id={student.id} className="sr-only peer" onChange={markAttendance} />
+                        <input 
+                            type="checkbox" 
+                            id={student.id} 
+                            className="sr-only peer" 
+                            onChange={markAttendance}
+                            checked={student.status === "P"}
+                        />
                         <div className="relative w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600 dark:peer-checked:bg-blue-600"></div>
                         <span className="ms-3 text-sm font-medium text-gray-900 dark:text-gray-300">P</span>
                     </label>

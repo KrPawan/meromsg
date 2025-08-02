@@ -1,5 +1,5 @@
 import { FileUploadService, HRMSService, PayrollService, UserService, DutySheetService } from '@/services';
-import { DatePickerComponent } from '@/shared/components';
+import { SmartDatePickerComponent } from '@/shared/components';
 import { useLoader, useToaster } from '@/shared/contexts';
 import { useFormatHelper } from '@/shared/extensions';
 import { useEffect, useState } from 'react';
@@ -692,7 +692,7 @@ export default function ProfilePage() {
                                                 <div className="grid grid-cols-2 gap-4">
                                                     <div>
                                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Start Date</label>
-                                                        <DatePickerComponent
+                                                        <SmartDatePickerComponent
                                                             id="profile-leave-start-date"
                                                             name="profile-leave-start-date"
                                                             value={leaveForm.startDate}
@@ -703,7 +703,7 @@ export default function ProfilePage() {
                                                     </div>
                                                     <div>
                                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">End Date</label>
-                                                        <DatePickerComponent
+                                                        <SmartDatePickerComponent
                                                             id="profile-leave-end-date"
                                                             name="profile-leave-end-date"
                                                             value={leaveForm.endDate}

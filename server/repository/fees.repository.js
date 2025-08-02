@@ -39,9 +39,12 @@ export default class FeesRepository {
         const feeStructures = await this.feeStructureTable.fetchAsync({ "classId": { [Database.Operators.EQUALS]: classId } });
         const feeComponents = await this.getAllFeeComponentsAsync();
         feeStructures.forEach(feeStructure => {
-            const feeComponent = feeComponents.find(fc => fc.id == feeStructure.feeComponentId);
-            if (feeComponent)
-                feeStructure.occurances = feeComponent.occurances;
+            // Only try to find feeComponent if feeComponentId is not null
+            if (feeStructure.feeComponentId) {
+                const feeComponent = feeComponents.find(fc => fc.id == feeStructure.feeComponentId);
+                if (feeComponent)
+                    feeStructure.occurances = feeComponent.occurances;
+            }
         })
 
         return {

@@ -12,7 +12,7 @@ const handler = async (req, res, token) => {
             } else if (email && action == 'guardiansearch') {
                 return await studentRepository.getGuardianByEmailAsync(email);
             } else {
-                return await studentRepository.getAllStudentAsync(req.query);
+                return await studentRepository.getAllStudentAsync(req.query);   
             }
         case 'POST':
             if (req.query.action === 'promote') {

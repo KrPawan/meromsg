@@ -183,6 +183,7 @@ export default function SettingsComponent({ children }) {
                     </Link>
 
 
+
                 </div>
 
                 {/* Footer Section */}

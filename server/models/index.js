@@ -1,6 +1,8 @@
 export { AcademicDetails, AcademicYear } from "./academic-details.model";
+export { Assignment } from "./assignment.model";
 export { AttendanceLogs } from "./attendance.model";
 export { Billing } from "./billing.model";
+export { BiometricAttendanceLog, BiometricDevice, DailyAttendance, StudentAttendance, StudentAttendanceConfig, StudentAttendanceSummary, StudentBiometricRegistration } from "./biometric-attendance.model";
 export { Class, ClassShiftOverride, Section, StudentShiftConfig, Subject } from "./class.model";
 export { AccountStatus, AccountVerificationActionType, InvitationStatus, OAuthUserStatus, UserType } from "./constants.model";
 export { DutySheet } from "./duty-sheet.model";
@@ -8,14 +10,13 @@ export { Examination, StudentExamMark, StudentExamMarkView } from "./examination
 export { FeeComponent, FeeStructure } from "./fees.model";
 export { ExcelImportRequest } from "./file-import-request";
 export { Guardian, GuardianBasicDetailsView } from "./guardian.model";
-export { Assignment } from "./assignment.model";
 export { AttendanceConfiguration, EmployeeAttendance, EmployeeShift, LeaveApplication, LeaveType } from "./hrms.model";
 export { ErrorLogs } from "./logs.model";
 export { BillNumberConfiguration, ReceiptNumberConfiguration, RollNumberConfiguration } from "./number-configuration.model";
 export { OAuthUser } from "./oauth-user.model";
 export { Department, Designation, FiscalYearDetail, Location, Org } from "./org.model";
 export { Payment } from "./payment.model";
-export { EmployeeSalary, SalaryComponent, SalarySheet, SalarySheetItem, SalaryStructure } from "./payroll.model";
+export { EmployeeSalary, SalaryComponent, SalarySheet, SalarySheetItem } from "./payroll.model";
 export { FeeEstimate, StudentFeeComponent } from './student-fee.model';
 export { ClassStudentView, Student, StudentClassMapping } from "./student.model";
 export { TimeTable } from "./time-table.model";

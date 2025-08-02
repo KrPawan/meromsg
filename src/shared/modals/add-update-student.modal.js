@@ -2,7 +2,7 @@ import { ClassService, StudentService } from "@/services";
 import { useEffect, useRef, useState } from "react";
 import { useLoader, useToaster } from "../contexts";
 import { Constants } from "../models";
-import { DatePickerComponent } from "../components";
+import { SmartDatePickerComponent } from "../components";
 
 export default function AddOrUpdateStudentModal({ closeModal, classId, selectedStudent, fetchData, isModalOpen }) {
 
@@ -112,12 +112,12 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
         if (email && Constants.EmailPattern.test(email)) {
             StudentService.getParentDetailsByEmail(email).then(data => {
                 if (data && data.length > 0) {
-                    console.log(data);
+    
                     setParentList(data)
                     showParentListPopup();
                 }
             }).catch(error => {
-                console.log(error);
+
             })
         }
     }
@@ -144,7 +144,7 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
                 fetchData();
             }
         }).catch(err => {
-            console.log(err)
+            
             hideLoader();
             showToaster("error", selectedStudent ? "Error in updating student" : "Error in adding student");
         });
@@ -159,10 +159,10 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
                 setSelectedParent({});
             },
             onShow: () => {
-                console.log('modal is shown');
+
             },
             onToggle: () => {
-                console.log('modal has been toggled');
+
             }
         }
 
@@ -242,7 +242,7 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
                                 }
                                 <div>
                                     <label htmlFor="dateOfBirth" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Date of birth</label>
-                                    <DatePickerComponent name="dateOfBirth" id="dateOfBirth" placeholder="Select date" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                    <SmartDatePickerComponent name="dateOfBirth" id="dateOfBirth" placeholder="Select date" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                         onChange={handleInputChange} value={student.dateOfBirth} />
                                 </div>
                                 <div>

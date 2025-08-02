@@ -8,7 +8,8 @@ CREATE TABLE IF NOT EXISTS Org (
     contactNumber VARCHAR(50) NOT NULL,
     fullAddress VARCHAR(200) NOT NULL,
     logoUrl VARCHAR(500) NULL,
-    currency VARCHAR(10) NOT NULL DEFAULT 'INR',
+    currency ENUM('INR', 'NRP', 'USD') NOT NULL DEFAULT 'INR',
+    calendarType ENUM('AD', 'BS', 'BOTH') NOT NULL DEFAULT 'BOTH',
     createdBy INT NOT NULL DEFAULT 0,
     createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL DEFAULT 0,
@@ -806,3 +807,231 @@ INNER JOIN Student s ON s.id = sem.studentId AND s.tenantId = sem.tenantId
 INNER JOIN Subject sub ON sub.id = sem.subjectId AND sub.tenantId = sem.tenantId
 LEFT JOIN Examination e ON e.id = sem.examId AND sem.examType = 'examination'
 );
+
+-- HRMS Views
+CREATE OR REPLACE VIEW v_employee_attendance_summary AS
+SELECT 
+    ea.userId,
+    u.firstName,
+    u.lastName,
+    COUNT(CASE WHEN ea.status = 'present' THEN 1 END) as present_days,
+    COUNT(CASE WHEN ea.status = 'absent' THEN 1 END) as absent_days,
+    COUNT(CASE WHEN ea.status = 'late' THEN 1 END) as late_days,
+    COUNT(CASE WHEN ea.status = 'half-day' THEN 1 END) as half_day_days,
+    COUNT(*) as total_days,
+    ROUND(COUNT(CASE WHEN ea.status = 'present' THEN 1 END) * 100.0 / COUNT(*), 2) as attendance_percentage,
+    AVG(ea.totalHours) as avg_hours_per_day
+FROM EmployeeAttendance ea
+JOIN User u ON ea.userId = u.id
+WHERE ea.tenantId = 1
+GROUP BY ea.userId, u.firstName, u.lastName;
+
+CREATE OR REPLACE VIEW v_leave_balance_summary AS
+SELECT 
+    la.userId,
+    u.firstName,
+    u.lastName,
+    lt.name as leave_type,
+    lt.maxDaysPerYear,
+    COUNT(CASE WHEN la.status = 'approved' THEN 1 END) as used_days,
+    lt.maxDaysPerYear - COUNT(CASE WHEN la.status = 'approved' THEN 1 END) as remaining_days
+FROM LeaveType lt
+CROSS JOIN User u
+LEFT JOIN LeaveApplication la ON lt.id = la.leaveTypeId AND u.id = la.userId
+WHERE lt.tenantId = 1 AND u.tenantId = 1
+GROUP BY la.userId, u.firstName, u.lastName, lt.name, lt.maxDaysPerYear;
+
+
+-- Procedure to calculate attendance percentage for a user in a given month
+--CREATE PROCEDURE IF NOT EXISTS CalculateAttendancePercentage(
+--    IN p_userId INT,
+--    IN p_month INT,
+--    IN p_year INT,
+--    OUT p_attendance_percentage DECIMAL(5,2)
+--)
+--BEGIN
+--    SELECT 
+--        ROUND(COUNT(CASE WHEN status = 'present' THEN 1 END) * 100.0 / COUNT(*), 2)
+--    INTO p_attendance_percentage
+--    FROM EmployeeAttendance 
+--    WHERE userId = p_userId 
+--    AND MONTH(date) = p_month 
+--    AND YEAR(date) = p_year;
+--END;
+
+
+---- Procedure to get leave balance for a user
+--CREATE PROCEDURE IF NOT EXISTS GetLeaveBalance(
+--    IN p_userId INT,
+--    IN p_year INT
+--)
+--BEGIN
+--    SELECT 
+--        lt.name as leave_type,
+--        lt.maxDaysPerYear as total_days,
+--        COALESCE(COUNT(CASE WHEN la.status = 'approved' THEN 1 END), 0) as used_days,
+--        lt.maxDaysPerYear - COALESCE(COUNT(CASE WHEN la.status = 'approved' THEN 1 END), 0) as remaining_days
+--    FROM LeaveType lt
+--    LEFT JOIN LeaveApplication la ON lt.id = la.leaveTypeId 
+--        AND la.userId = p_userId 
+--        AND YEAR(la.startDate) = p_year
+--    WHERE lt.tenantId = 1
+--    GROUP BY lt.id, lt.name, lt.maxDaysPerYear;
+--END;
+
+-- Biometric device configuration
+CREATE TABLE IF NOT EXISTS BiometricDevice (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    deviceId VARCHAR(100) NOT NULL UNIQUE,
+    deviceName VARCHAR(100) NOT NULL,
+    location VARCHAR(100) NULL,
+    deviceType ENUM('ZKTeco', 'Other') DEFAULT 'ZKTeco',
+    isActive BOOLEAN DEFAULT TRUE,
+    lastSyncTime DATETIME NULL,
+    createdBy INT NOT NULL,
+    createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updatedBy INT NULL,
+    updatedOn DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_tenant_device (tenantId, deviceId),
+    INDEX idx_active (isActive)
+);
+
+-- Student biometric registration (links student to biometric ID)
+CREATE TABLE IF NOT EXISTS StudentBiometricRegistration (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    studentId INT NOT NULL,
+    biometricId VARCHAR(100) NOT NULL,
+    deviceId VARCHAR(100) NOT NULL,
+    registrationDate DATE NOT NULL,
+    isActive BOOLEAN DEFAULT TRUE,
+    createdBy INT NOT NULL,
+    createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updatedBy INT NULL,
+    updatedOn DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_student_biometric (tenantId, studentId, biometricId),
+    UNIQUE KEY uk_biometric_device (tenantId, biometricId, deviceId),
+    INDEX idx_student (studentId),
+    INDEX idx_biometric (biometricId),
+    INDEX idx_device (deviceId)
+);
+
+-- Raw biometric attendance logs from device
+CREATE TABLE IF NOT EXISTS BiometricAttendanceLog (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    deviceId VARCHAR(100) NOT NULL,
+    biometricId VARCHAR(100) NOT NULL,
+    studentId INT NULL, -- NULL if student not registered
+    timestamp DATETIME NOT NULL,
+    status TINYINT NOT NULL COMMENT '0=CheckOut, 1=CheckIn',
+    rawData TEXT NULL COMMENT 'Original JSON data from device',
+    processed BOOLEAN DEFAULT FALSE,
+    processedOn DATETIME NULL,
+    createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_device_timestamp (deviceId, timestamp),
+    INDEX idx_student_timestamp (studentId, timestamp),
+    INDEX idx_biometric_timestamp (biometricId, timestamp),
+    INDEX idx_processed (processed),
+    INDEX idx_tenant_date (tenantId, timestamp)
+);
+
+-- Processed student attendance records
+CREATE TABLE IF NOT EXISTS StudentAttendance (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    studentId INT NOT NULL,
+    classId INT NOT NULL,
+    sectionId INT NULL,
+    date DATE NOT NULL,
+    firstCheckIn TIME NULL,
+    lastCheckOut TIME NULL,
+    totalCheckIns INT DEFAULT 0,
+    totalCheckOuts INT DEFAULT 0,
+    isLate BOOLEAN DEFAULT FALSE,
+    isEarly BOOLEAN DEFAULT FALSE,
+    lateMinutes INT DEFAULT 0,
+    earlyMinutes INT DEFAULT 0,
+    status ENUM('present', 'absent', 'late', 'half-day') DEFAULT 'present',
+    remarks TEXT NULL,
+    biometricLogIds TEXT NULL COMMENT 'Array of BiometricAttendanceLog IDs',
+    createdBy INT NOT NULL,
+    createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updatedBy INT NULL,
+    updatedOn DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_student_date (tenantId, studentId, date),
+    INDEX idx_student_date (studentId, date),
+    INDEX idx_class_date (classId, date),
+    INDEX idx_date_status (date, status)
+);
+
+-- Attendance configuration for late/early thresholds
+CREATE TABLE IF NOT EXISTS StudentAttendanceConfig (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tenantId VARCHAR(64) NOT NULL,
+    lateThresholdMinutes INT DEFAULT 15 COMMENT 'Minutes after shift start to be considered late',
+    earlyDepartureThresholdMinutes INT DEFAULT 30 COMMENT 'Minutes before shift end to be considered early departure',
+    checkInDeduplicationMinutes INT DEFAULT 30 COMMENT 'Minutes to deduplicate check-ins',
+    checkOutDeduplicationMinutes INT DEFAULT 30 COMMENT 'Minutes to deduplicate check-outs',
+    isActive BOOLEAN DEFAULT TRUE,
+    createdBy INT NOT NULL,
+    createdOn DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updatedBy INT NULL,
+    updatedOn DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_tenant_active (tenantId, isActive)
+);
+
+-- Insert default attendance configuration
+INSERT INTO StudentAttendanceConfig (tenantId, lateThresholdMinutes, earlyDepartureThresholdMinutes, checkInDeduplicationMinutes, checkOutDeduplicationMinutes, createdBy) 
+VALUES (1, 15, 30, 30, 30, 1)
+ON DUPLICATE KEY UPDATE 
+    lateThresholdMinutes = VALUES(lateThresholdMinutes),
+    earlyDepartureThresholdMinutes = VALUES(earlyDepartureThresholdMinutes),
+    checkInDeduplicationMinutes = VALUES(checkInDeduplicationMinutes),
+    checkOutDeduplicationMinutes = VALUES(checkOutDeduplicationMinutes);
+
+-- Create views for attendance reporting (tenant-agnostic)
+CREATE OR REPLACE VIEW v_student_attendance_summary AS
+SELECT 
+    sa.tenantId,
+    sa.studentId,
+    s.firstName,
+    s.lastName,
+    s.regNo,
+    s.admissionNumber,
+    c.name as className,
+    sec.name as sectionName,
+    COUNT(CASE WHEN sa.status = 'present' THEN 1 END) as present_days,
+    COUNT(CASE WHEN sa.status = 'absent' THEN 1 END) as absent_days,
+    COUNT(CASE WHEN sa.status = 'late' THEN 1 END) as late_days,
+    COUNT(CASE WHEN sa.status = 'half-day' THEN 1 END) as half_day_days,
+    COUNT(*) as total_days,
+    ROUND(COUNT(CASE WHEN sa.status = 'present' THEN 1 END) * 100.0 / COUNT(*), 2) as attendance_percentage,
+    AVG(sa.lateMinutes) as avg_late_minutes,
+    AVG(sa.earlyMinutes) as avg_early_minutes
+FROM StudentAttendance sa
+JOIN Student s ON sa.studentId = s.id AND sa.tenantId = s.tenantId
+JOIN Class c ON sa.classId = c.id AND sa.tenantId = c.tenantId
+LEFT JOIN Section sec ON sa.sectionId = sec.id AND sa.tenantId = sec.tenantId
+GROUP BY sa.tenantId, sa.studentId, s.firstName, s.lastName, s.regNo, s.admissionNumber, c.name, sec.name;
+
+-- Create view for daily attendance (tenant-agnostic)
+CREATE OR REPLACE VIEW v_daily_attendance AS
+SELECT 
+    sa.tenantId,
+    sa.date,
+    sa.classId,
+    c.name as className,
+    sa.sectionId,
+    sec.name as sectionName,
+    COUNT(*) as total_students,
+    COUNT(CASE WHEN sa.status = 'present' THEN 1 END) as present_count,
+    COUNT(CASE WHEN sa.status = 'absent' THEN 1 END) as absent_count,
+    COUNT(CASE WHEN sa.status = 'late' THEN 1 END) as late_count,
+    COUNT(CASE WHEN sa.status = 'half-day' THEN 1 END) as half_day_count,
+    ROUND(COUNT(CASE WHEN sa.status = 'present' THEN 1 END) * 100.0 / COUNT(*), 2) as attendance_percentage
+FROM StudentAttendance sa
+JOIN Class c ON sa.classId = c.id AND sa.tenantId = c.tenantId
+LEFT JOIN Section sec ON sa.sectionId = sec.id AND sa.tenantId = sec.tenantId
+GROUP BY sa.tenantId, sa.date, sa.classId, c.name, sa.sectionId, sec.name; 

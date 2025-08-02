@@ -4,11 +4,8 @@ export class SalaryComponent {
     static PrimaryKey = "id";
 }
 
-export class SalaryStructure {
-    static TableName = "SalaryStructure";
-    static Columns = ["id", "tenantId", "userId", "feeComponentId", "classId", "name", "payFrequency", "amount", "createdBy", "createdOn", "updatedBy", "updatedOn"];
-    static PrimaryKey = "id";
-}
+// Note: SalaryStructure is not a separate table
+// It's a JSON field in EmployeeSalary table called 'salaryStructure'
 
 export class EmployeeSalary {
     static TableName = "EmployeeSalary";

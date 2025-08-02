@@ -1,5 +1,5 @@
 import { HRMSService, UserService } from '@/services';
-import { DatePickerComponent } from '@/shared/components';
+import { SmartDatePickerComponent } from '@/shared/components';
 import { useLoader, useToaster } from '@/shared/contexts';
 import { useEffect, useState } from 'react';
 
@@ -133,7 +133,7 @@ export default function EmployeeAttendanceComponent() {
                             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
                                 Date:
                             </label>
-                            <DatePickerComponent
+                            <SmartDatePickerComponent
                                 id="attendance-date"
                                 name="attendance-date"
                                 value={selectedDate}

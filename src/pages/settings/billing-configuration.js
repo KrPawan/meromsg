@@ -1,7 +1,7 @@
 import { NumberConfigurationService, OrgService } from "@/services";
 import { useLoader, useToaster } from "@/shared/contexts";
 import { useEffect, useState } from "react";
-import { DatePickerComponent } from "../../shared/components";
+import { SmartDatePickerComponent } from "../../shared/components";
 
 export default function BillingConfigurationComponent() {
     return (
@@ -135,12 +135,12 @@ function FiscalYearConfigurationComponent() {
                             </div>
                             <div>
                                 <label htmlFor="startDate" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Start date</label>
-                                <DatePickerComponent id="startDate" placeholder="Select start date" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                <SmartDatePickerComponent id="startDate" placeholder="Select start date" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                     onChange={handleInputChange} value={fiscalYearDetail.startDate} />
                             </div>
                             <div>
                                 <label htmlFor="endDate" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">End date</label>
-                                <DatePickerComponent id="endDate" placeholder="Select end date" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                <SmartDatePickerComponent id="endDate" placeholder="Select end date" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                     onChange={handleInputChange} value={fiscalYearDetail.endDate} />
                             </div>
                         </div>
