@@ -1,6 +1,6 @@
 import Database from "../db-config/database";
 import { AccountStatus, AccountVerificationActionType, ClassStudentView, ExcelImportRequest, InvitationStatus, Guardian, Student, StudentClassMapping, UserType } from "../models";
-import { EmailSenderService, Templates } from "../services";
+import { EmailSenderService, Templates, WebhookService } from "../services";
 import AccountVerificationRepository from "./account-verification.repository";
 import NumberConfigurationRepository from "./number-configuration.repository";
 
@@ -15,6 +15,7 @@ export default class StudentRepository {
         this.numberConfigurationRepository = new NumberConfigurationRepository(user);
         this.emailSenderService = new EmailSenderService(user);
         this.accountVerificationRepository = new AccountVerificationRepository(user);
+        this.webhookService = new WebhookService();
     }
 
     async getOnlyStudentAsync(id) {
@@ -87,6 +88,17 @@ export default class StudentRepository {
 
         student.id = await this.studentTable.insertAsync(student);
         await this.saveStudentClassMapping([student], student.classId, student.sectionId);
+        
+        // Send webhook to PHP application
+        try {
+            const savedStudent = await this.getStudentAsync(student.id);
+            const classData = await this.getClassDataAsync(student.classId, student.sectionId);
+            await this.webhookService.sendStudentCreated(savedStudent, savedStudent.parent, classData);
+        } catch (error) {
+            console.error('Failed to send student creation webhook:', error);
+            // Don't throw error to avoid breaking the main flow
+        }
+        
         return student.id;
     }
 
@@ -108,10 +120,30 @@ export default class StudentRepository {
             }
         }
         
-        return await this.studentTable.updateAsync(id, student);
+        const result = await this.studentTable.updateAsync(id, student);
+        
+        // Send webhook to PHP application
+        try {
+            const updatedStudent = await this.getStudentAsync(id);
+            const classData = await this.getClassDataAsync(updatedStudent.classId, updatedStudent.sectionId);
+            await this.webhookService.sendStudentUpdated(updatedStudent, updatedStudent.parent, classData);
+        } catch (error) {
+            console.error('Failed to send student update webhook:', error);
+            // Don't throw error to avoid breaking the main flow
+        }
+        
+        return result;
     }
 
     async deleteStudentAsync(id) {
+        // Send webhook to PHP application before deletion
+        try {
+            await this.webhookService.sendStudentDeleted(id);
+        } catch (error) {
+            console.error('Failed to send student deletion webhook:', error);
+            // Don't throw error to avoid breaking the main flow
+        }
+        
         return await this.studentTable.deleteAsync(id);
     }
 
@@ -186,6 +218,22 @@ export default class StudentRepository {
 
     async getGuardianByEmailAsync(email) {
         return await this.guardianTable.fetchAsync({ "email": { [Database.Operators.EQUALS]: email } });
+    }
+
+    async getClassDataAsync(classId, sectionId) {
+        try {
+            // You may need to import and use the Class repository here
+            // For now, returning basic class data
+            return {
+                id: classId,
+                name: `Class ${classId}`,
+                sectionId: sectionId,
+                sectionName: sectionId ? `Section ${sectionId}` : null
+            };
+        } catch (error) {
+            console.error('Error getting class data:', error);
+            return null;
+        }
     }
 
     async promoteStudents(classId, targetClassId, targetSectionId, studentIds) {
