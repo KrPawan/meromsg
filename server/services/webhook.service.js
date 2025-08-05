@@ -1,9 +1,10 @@
 export default class WebhookService {
-    constructor() {
+    constructor(user = null) {
         this.phpApiUrl = process.env.PHP_API_URL;
         this.phpApiKey = process.env.PHP_API_KEY;
         this.maxRetries = 3;
         this.retryDelay = 1000; // 1 second
+        this.user = user; // Store user object to access tenantId
     }
 
     /**
@@ -123,6 +124,7 @@ export default class WebhookService {
             image_url: student.imageUrl || '',
             created_on: student.createdOn || new Date().toISOString(),
             updated_on: student.updatedOn || new Date().toISOString(),
+            tenant_id: this.user?.tenantId || '', // Add tenant_id from current user
             parent: parent ? {
                 parent_id: parent.id?.toString() || '',
                 first_name: parent.firstName || '',
@@ -142,6 +144,7 @@ export default class WebhookService {
         console.log('Prepared student data for webhook:', {
             student_id: studentData.student_id,
             name: `${studentData.first_name} ${studentData.last_name}`,
+            tenant_id: studentData.tenant_id,
             has_parent: !!studentData.parent,
             has_class: !!studentData.class
         });
