@@ -15,7 +15,7 @@ export default class StudentRepository {
         this.numberConfigurationRepository = new NumberConfigurationRepository(user);
         this.emailSenderService = new EmailSenderService(user);
         this.accountVerificationRepository = new AccountVerificationRepository(user);
-        this.webhookService = new WebhookService();
+        this.webhookService = new WebhookService(user);
     }
 
     async getOnlyStudentAsync(id) {
