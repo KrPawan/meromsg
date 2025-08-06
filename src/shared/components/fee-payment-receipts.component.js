@@ -208,8 +208,8 @@ export default function FeePaymentReceiptsComponent({ billId, showReceipts }) {
                             >
                                 <p className="text-center font-bold text-gray-900 dark:text-white">Receipt</p>
                                 <div className="flex justify-between mt-4">
-                                    <p className="text-left text-sm text-gray-900 dark:text-white">Reference: <span className="font-bold">#{paymentReceipt.billId}</span></p>
-                                    <p className="text-right text-sm text-gray-900 dark:text-white">Receipt No.: <span className="font-bold">{paymentReceipt.id}</span></p>
+                                    <p className="text-left text-sm text-gray-900 dark:text-white">Reference: <span className="font-bold">#{paymentReceipt.billNumber}</span></p>
+                                    <p className="text-right text-sm text-gray-900 dark:text-white">Receipt No.: <span className="font-bold">{paymentReceipt.receiptNumber}</span></p>
                                 </div>
                                 <p className="text-right text-sm text-gray-900 dark:text-white">Date: <span className="font-bold">{paymentReceipt.paidOn.toDDMMYYYY()}</span></p>
                                 <div className="mt-6">

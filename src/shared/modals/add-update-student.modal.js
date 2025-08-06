@@ -11,7 +11,7 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
     const { showLoader, hideLoader } = useLoader();
     const { showToaster } = useToaster();
 
-    const [student, setStudent] = useState({ firstName: "", lastName: "", classId: classId ?? "", sectionId: "", dateOfBirth: "", emergencyContact: "", currentAddress: "", permanentAddress: "" });
+    const [student, setStudent] = useState({ firstName: "", lastName: "", classId: classId ?? "", sectionId: "", dateOfBirth: "", emergencyContact: "", currentAddress: "", permanentAddress: "", billingStartDate: "" });
     const [allClasses, setAllClasses] = useState([]);
     const [allSections, setAllSections] = useState([]);
     const [isFormSubmitted, setIsFormSubmitted] = useState(false);
@@ -28,7 +28,7 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
                     setShowParentDetails(true)
                 }
             } else {
-                setStudent({ firstName: "", lastName: "", classId: classId ?? "", sectionId: "", dateOfBirth: "", emergencyContact: "", currentAddress: "", permanentAddress: "" })
+                setStudent({ firstName: "", lastName: "", classId: classId ?? "", sectionId: "", dateOfBirth: "", emergencyContact: "", currentAddress: "", permanentAddress: "", billingStartDate: "" })
                 setShowParentDetails(false)
             }
         }
@@ -265,6 +265,11 @@ export default function AddOrUpdateStudentModal({ closeModal, classId, selectedS
                                         className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                         placeholder="Permanent address" required=""
                                         onChange={handleInputChange} />
+                                </div>
+                                <div>
+                                    <label htmlFor="billingStartDate" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Billing start date</label>
+                                    <SmartDatePickerComponent name="billingStartDate" id="billingStartDate" placeholder="Select billing start date" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                        onChange={handleInputChange} value={student.billingStartDate} />
                                 </div>
                                 <div className="col-span-2">
                                     <div className="flex items-center">

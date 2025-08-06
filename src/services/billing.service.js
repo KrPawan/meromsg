@@ -14,6 +14,10 @@ class BillingService extends BaseService {
         return await this.postAsync(this.baseUrl + `?studentId=${studentId}&action=generatebill`, billDetails)
     }
 
+    async generateCustomBillAsync(studentId, billDetails) {
+        return await this.postAsync(this.baseUrl + `?studentId=${studentId}&action=generatecustombill`, billDetails)
+    }
+
     //async reGenerateBillAsync(studentId, billDetails) {
     //    return await this.putAsync(this.baseUrl + `?studentId=${studentId}&action=generatebill`, paymentDetails)
     //}

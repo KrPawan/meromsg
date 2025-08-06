@@ -11,6 +11,8 @@ const handler = async (req, res, token) => {
         case 'POST':
             if (action == 'generatebill')
                 return billingRepository.generateBillAsync(studentId, req.body);
+            if (action == 'generatecustombill')
+                return billingRepository.generateCustomBillAsync(studentId, req.body);
     }
 }
 

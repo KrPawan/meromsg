@@ -15,7 +15,7 @@ export { ErrorLogs } from "./logs.model";
 export { BillNumberConfiguration, ReceiptNumberConfiguration, RollNumberConfiguration } from "./number-configuration.model";
 export { OAuthUser } from "./oauth-user.model";
 export { Department, Designation, FiscalYearDetail, Location, Org } from "./org.model";
-export { Payment } from "./payment.model";
+export { Payment, PaymentView } from "./payment.model";
 export { EmployeeSalary, SalaryComponent, SalarySheet, SalarySheetItem } from "./payroll.model";
 export { FeeEstimate, StudentFeeComponent } from './student-fee.model';
 export { ClassStudentView, Student, StudentClassMapping } from "./student.model";

@@ -12,7 +12,7 @@ export default class FeeStructureHelper {
                     }
                 });
             } else {
-                cls.feeStructures = feeComponentsData.map(fc => {
+                cls.feeStructures = feeComponentsData.filter(fc => fc.isApplicableForAll).map(fc => {
                     return {
                         classId: cls.id,
                         feeComponentId: fc.id,

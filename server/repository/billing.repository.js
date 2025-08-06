@@ -17,6 +17,10 @@ export default class BillingRepository {
         return await this.billingTable.fetchAsync({ [Database.Operators.AND]: [{ "status": { [Database.Operators.IN]: ["unpaid", "partial"] } }, { "studentId": { [Database.Operators.EQUALS]: studentId } }] })
     }
 
+    async getPaidBillsAsync(studentId) {
+        return await this.billingTable.fetchAsync({ [Database.Operators.AND]: [{ "status": { [Database.Operators.EQUALS]: "paid" } }, { "studentId": { [Database.Operators.EQUALS]: studentId } }] })
+    }
+
     async getEstimatedBillAsync(studentId) {
         const currentMonthFeeEstimate = await this.studentFeeRepository.getStudentCurrentMonthFeeEstimatesAsync(studentId);
         if (!currentMonthFeeEstimate || !currentMonthFeeEstimate.billId) {
@@ -88,6 +92,27 @@ export default class BillingRepository {
         })
 
         await this.studentFeeRepository.updateStudentFeeEstimatesAsync(pendingFeeEstimates);
+        return billId;
+    }
+
+    async generateCustomBillAsync(studentId, billDetails) {
+        const fiscalYear = await this.orgRepository.getCurrentFiscalYearDetailAsync();
+        if (!fiscalYear) {
+            throw new Error('Fiscal year is not configured')
+        }
+
+        const billNumberConfiguration = await this.numberConfigurationRepository.getBillNumberConfigurationAsync();
+
+        billDetails.studentId = studentId;
+        billDetails.amountReceived = 0;
+        billDetails.status = "unpaid";
+        billDetails.fiscalYearId = fiscalYear.id;
+        billDetails.billNumber = this.numberConfigurationRepository.getNextBillNumberFromConfiguration(billNumberConfiguration);
+        billNumberConfiguration.lastUsedNumber += 1;
+        this.numberConfigurationRepository.updateLastUsedBillNumberAsync(billNumberConfiguration.id, billNumberConfiguration);
+        billDetails.feeComponents = JSON.stringify(billDetails.feeComponents);
+        const billId = await this.billingTable.insertAsync(billDetails);
+        
         return billId;
     }
 

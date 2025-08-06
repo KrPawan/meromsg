@@ -1,5 +1,6 @@
-import { ClassService, ExaminationService, FeesService, FileUploadService, IdCardConfigService, OrgService, StudentService } from '@/services';
-import { AddOrUpdateStudentModal, FeeComponentSelectorModal, StudentFeePaymentModal } from '@/shared/modals';
+import { ClassService, ExaminationService, FeesService, FileUploadService, IdCardConfigService, OrgService, PaymentService, StudentService } from '@/services';
+import { AddOrUpdateStudentModal, CustomFeePaymentModal, FeeComponentSelectorModal, StudentFeePaymentModal } from '@/shared/modals';
+import { FeePaymentReceiptsComponent } from '@/shared/components';
 import { Constants } from '@/shared/models';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
@@ -17,13 +18,19 @@ export default function StudentDetails() {
     const [promoteTargetClassId, setPromoteTargetClassId] = useState("");
     const [promoteTargetSectionId, setPromoteTargetSectionId] = useState("");
     const [promoteLoading, setPromoteLoading] = useState(false);
+    const [editingClassComponent, setEditingClassComponent] = useState(null);
+    const [editClassAmount, setEditClassAmount] = useState('');
+    const [classFeeLoading, setClassFeeLoading] = useState(false);
     const [allClasses, setAllClasses] = useState([]);
     const [orgDetails, setOrgDetails] = useState(null);
     const [idCardConfig, setIdCardConfig] = useState(null);
     const [idCardSide, setIdCardSide] = useState('front'); // 'front' or 'back'
     const [feeTabData, setFeeTabData] = useState({ classComponents: [], studentComponents: [] });
     const [showFeeModal, setShowFeeModal] = useState(false);
+    const [showCustomPaymentModal, setShowCustomPaymentModal] = useState(false);
     const [allFeeComponents, setAllFeeComponents] = useState([]);
+    const [studentPayments, setStudentPayments] = useState([]);
+    const [selectedBillId, setSelectedBillId] = useState(null);
 
     const fetchStudent = async () => {
         StudentService.getStudentsAsync(studentid).then(data => {
@@ -48,11 +55,19 @@ export default function StudentDetails() {
 
     useEffect(() => {
         if (!showFeeModal && studentid && activeTab === 'feecomponents') {
-            // Fetch class-level fee components
-            Promise.all([FeesService.getClassFeeStructuresAsync(currentStudent.classId), StudentService.getStudentFeeComponents(studentid)])
-                .then(([classComponentsData, studentComponentsData]) => {
+            // Fetch class-level fee components and student fee components
+            Promise.all([
+                FeesService.getClassFeeStructuresAsync(currentStudent.classId),
+                StudentService.getStudentFeeComponents(studentid),
+                PaymentService.getStudentPaymentsAsync(studentid)
+            ])
+                .then(([classComponentsData, studentComponentsData, paymentsData]) => {
                     setAllFeeComponents(classComponentsData.feeComponents);
-                    setFeeTabData(prev => ({ classComponents: classComponentsData.feeStructures || [], studentComponents: studentComponentsData || [] }));
+                    setFeeTabData(prev => ({
+                        classComponents: classComponentsData.feeStructures || [],
+                        studentComponents: studentComponentsData || []
+                    }));
+                    setStudentPayments(paymentsData || []);
                 });
         }
     }, [studentid, activeTab, showFeeModal]);
@@ -111,6 +126,52 @@ export default function StudentDetails() {
         }
     };
 
+    const startClassFeeEdit = (component, override) => {
+        setEditingClassComponent(component.id);
+        setEditClassAmount(override ? override.amount.toString() : component.amount.toString());
+    };
+
+    const cancelClassFeeEdit = () => {
+        setEditingClassComponent(null);
+        setEditClassAmount('');
+    };
+
+    const saveClassFeeEdit = async (feeComponentId) => {
+        if (!editClassAmount || editClassAmount <= 0) return;
+
+        setClassFeeLoading(true);
+        try {
+            await StudentService.assignFeeComponent(studentid, feeComponentId, parseFloat(editClassAmount));
+            setEditingClassComponent(null);
+            setEditClassAmount('');
+
+            // Refresh fee components data
+            if (studentid && currentStudent) {
+                Promise.all([
+                    FeesService.getClassFeeStructuresAsync(currentStudent.classId),
+                    StudentService.getStudentFeeComponents(studentid)
+                ]).then(([classComponentsData, studentComponentsData]) => {
+                    setAllFeeComponents(classComponentsData.feeComponents);
+                    setFeeTabData(prev => ({
+                        classComponents: classComponentsData.feeStructures || [],
+                        studentComponents: studentComponentsData || []
+                    }));
+                });
+            }
+            alert('Class fee override updated successfully');
+        } catch (error) {
+            console.error('Failed to update class fee override:', error);
+            alert('Failed to update class fee override. Please try again.');
+        } finally {
+            setClassFeeLoading(false);
+        }
+    };
+
+    const handleViewPaymentReceipt = (billId) => {
+        setSelectedBillId(billId);
+        setIsPopupOpen(true);
+    };
+
     return (
         <div>
             <section className="bg-gray-50 dark:bg-gray-900 p-3 sm:p-5">
@@ -153,7 +214,7 @@ export default function StudentDetails() {
                                         : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
                                         }`}
                                 >
-                                    Fee Components
+                                    Fees and Payments
                                 </button>
                             </nav>
                         </div>
@@ -324,61 +385,186 @@ export default function StudentDetails() {
                             )}
                             {activeTab === 'feecomponents' && (
                                 <div>
-                                    <h2 className="text-lg font-bold mb-4 text-gray-900 dark:text-white">Class-level Fee Components</h2>
-                                    <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400 mb-6">
-                                        <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                                            <tr>
-                                                <th className="px-4 py-2">Component</th>
-                                                <th className="px-4 py-2">Frequency</th>
-                                                <th className="px-4 py-2">Amount</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {feeTabData.classComponents && feeTabData.classComponents.map((fc, idx) => (
-                                                <tr key={fc.id || idx}>
-                                                    <td className="px-4 py-2">{fc.name}</td>
-                                                    <td className="px-4 py-2">{Constants.PayFequency.find(pf => pf.id == fc.payFrequency).name}</td>
-                                                    <td className="px-4 py-2">{fc.amount}</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                    <h2 className="text-lg font-bold mb-4 text-gray-900 dark:text-white">Additional Fee Components Assigned to Student</h2>
-                                    <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400 mb-6">
-                                        <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                                            <tr>
-                                                <th className="px-4 py-2">Component</th>
-                                                <th className="px-4 py-2">Frequency</th>
-                                                <th className="px-4 py-2">Amount</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {feeTabData.studentComponents.map((fc, idx) => {
-                                                const comp = allFeeComponents.find(c => c.id === fc.feeComponentId);
-                                                return comp ? (
-                                                    <tr key={fc.id || idx}>
-                                                        <td className="px-4 py-2">{comp.name}</td>
-                                                        <td className="px-4 py-2">{Constants.PayFequency.find(pf => pf.id == comp.payFrequency).name}</td>
-                                                        <td className="px-4 py-2">{fc.amount}</td>
+                                    {/* Fee Components Section */}
+                                    <div className="mb-8">
+                                        <h2 className="text-lg font-bold mb-4 text-gray-900 dark:text-white">Fee Components</h2>
+                                        <div className="mb-6">
+                                            <h3 className="text-md font-semibold mb-3 text-gray-800 dark:text-gray-200">Class-level Fee Components</h3>
+                                            <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400 mb-6">
+                                                <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                                    <tr>
+                                                        <th className="px-4 py-2">Component</th>
+                                                        <th className="px-4 py-2">Frequency</th>
+                                                        <th className="px-4 py-2">Class Amount</th>
+                                                        <th className="px-4 py-2">Student Amount</th>
+                                                        <th className="px-4 py-2">Actions</th>
                                                     </tr>
-                                                ) : null;
-                                            })}
-                                        </tbody>
-                                    </table>
-                                    <div className="flex justify-end">
-                                        <button
-                                            className="px-4 py-2 rounded bg-blue-600 text-white font-semibold shadow hover:bg-blue-700"
-                                            onClick={() => setShowFeeModal(true)}
-                                        >
-                                            Assign Additional Fee Components
-                                        </button>
+                                                </thead>
+                                                <tbody>
+                                                    {feeTabData.classComponents && feeTabData.classComponents.map((fc, idx) => {
+                                                        const override = feeTabData.studentComponents.find(o => o.feeComponentId === fc.feeComponentId);
+                                                        const isEditing = editingClassComponent === fc.id;
+                                                        return (
+                                                            <tr key={fc.id || idx}>
+                                                                <td className="px-4 py-2">{fc.name}</td>
+                                                                <td className="px-4 py-2">{Constants.PayFequency.find(pf => pf.id == fc.payFrequency).name}</td>
+                                                                <td className="px-4 py-2 text-gray-600 dark:text-gray-400">₹{fc.amount}</td>
+                                                                <td className="px-4 py-2">
+                                                                    {isEditing ? (
+                                                                        <input
+                                                                            type="number"
+                                                                            min="0"
+                                                                            step="0.01"
+                                                                            className="w-24 px-2 py-1 rounded border border-gray-300 dark:bg-gray-700 dark:text-white text-sm"
+                                                                            value={editClassAmount}
+                                                                            onChange={e => setEditClassAmount(e.target.value)}
+                                                                        />
+                                                                    ) : (
+                                                                        <span className={`${override ? 'text-blue-600 dark:text-blue-400 font-medium' : 'text-gray-900 dark:text-white'}`}>
+                                                                            ₹{override ? override.amount : fc.amount}
+                                                                        </span>
+                                                                    )}
+                                                                </td>
+                                                                <td className="px-4 py-2">
+                                                                    {isEditing ? (
+                                                                        <div className="flex space-x-1">
+                                                                            <button
+                                                                                onClick={() => saveClassFeeEdit(fc.feeComponentId)}
+                                                                                disabled={classFeeLoading}
+                                                                                className="px-2 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50"
+                                                                            >
+                                                                                {classFeeLoading ? 'Saving...' : 'Save'}
+                                                                            </button>
+                                                                            <button
+                                                                                onClick={cancelClassFeeEdit}
+                                                                                disabled={classFeeLoading}
+                                                                                className="px-2 py-1 text-xs bg-gray-500 text-white rounded hover:bg-gray-600 disabled:opacity-50"
+                                                                            >
+                                                                                Cancel
+                                                                            </button>
+                                                                        </div>
+                                                                    ) : (
+                                                                        <button
+                                                                            onClick={() => startClassFeeEdit(fc, override)}
+                                                                            className="px-2 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700"
+                                                                        >
+                                                                            {override ? 'Edit Override' : 'Set Override'}
+                                                                        </button>
+                                                                    )}
+                                                                </td>
+                                                            </tr>
+                                                        );
+                                                    })}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div className="mb-6">
+                                            <h3 className="text-md font-semibold mb-3 text-gray-800 dark:text-gray-200">Additional Fee Components Assigned to Student</h3>
+                                            <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400 mb-6">
+                                                <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                                    <tr>
+                                                        <th className="px-4 py-2">Component</th>
+                                                        <th className="px-4 py-2">Frequency</th>
+                                                        <th className="px-4 py-2">Amount</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {feeTabData.studentComponents.map((fc, idx) => {
+                                                        const comp = !feeTabData.classComponents.some(fs => fs.feeComponentId == fc.feeComponentId) ? allFeeComponents.find(c => c.id === fc.feeComponentId) : null;
+                                                        return comp ? (
+                                                            <tr key={fc.id || idx}>
+                                                                <td className="px-4 py-2">{comp.name}</td>
+                                                                <td className="px-4 py-2">{Constants.PayFequency.find(pf => pf.id == comp.payFrequency).name}</td>
+                                                                <td className="px-4 py-2">{fc.amount}</td>
+                                                            </tr>
+                                                        ) : null;
+                                                    })}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div className="flex justify-end space-x-2">
+                                            <button
+                                                className="px-4 py-2 rounded bg-green-600 text-white font-semibold shadow hover:bg-green-700"
+                                                onClick={() => showModal('customFeePaymentModal')}
+                                            >
+                                                Custom Payment
+                                            </button>
+                                            <button
+                                                className="px-4 py-2 rounded bg-blue-600 text-white font-semibold shadow hover:bg-blue-700"
+                                                onClick={() => setShowFeeModal(true)}
+                                            >
+                                                Manage Fee Components
+                                            </button>
+                                        </div>
                                     </div>
+
+                                    {/* Payments Section */}
+                                    <div className="border-t border-gray-200 dark:border-gray-700 pt-8">
+                                        <h2 className="text-lg font-bold mb-4 text-gray-900 dark:text-white">Payments</h2>
+                                        {studentPayments.length > 0 ? (
+                                            <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                                                <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                                    <tr>
+                                                        <th className="px-4 py-2">Receipt No.</th>
+                                                        <th className="px-4 py-2">Amount</th>
+                                                        <th className="px-4 py-2">Paid On</th>
+                                                        <th className="px-4 py-2">Paid By</th>
+                                                        <th className="px-4 py-2">Payment Method</th>
+                                                        <th className="px-4 py-2">Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {studentPayments.map((payment, idx) => (
+                                                        <tr key={payment.id || idx} className="border-b border-gray-200 dark:border-gray-700">
+                                                            <td className="px-4 py-2">{payment.receiptNumber}</td>
+                                                            <td className="px-4 py-2">₹{payment.amount}</td>
+                                                            <td className="px-4 py-2">{new Date(payment.paidOn).toLocaleDateString()}</td>
+                                                            <td className="px-4 py-2">{payment.paidBy}</td>
+                                                            <td className="px-4 py-2">{payment.paymentMethod}</td>
+                                                            <td className="px-4 py-2">
+                                                                <button
+                                                                    onClick={() => handleViewPaymentReceipt(payment.billId)}
+                                                                    className="px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700"
+                                                                >
+                                                                    View Receipt
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        ) : (
+                                            <div className="text-center py-8 text-gray-500 dark:text-gray-400">
+                                                <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                </svg>
+                                                <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">No payments found</h3>
+                                                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">No payment records available for this student.</p>
+                                            </div>
+                                        )}
+                                    </div>
+
                                     <FeeComponentSelectorModal
                                         studentId={studentid}
                                         feeComponents={allFeeComponents}
                                         studentFeeComponents={feeTabData.studentComponents}
                                         isOpen={showFeeModal}
-                                        onClose={() => { setShowFeeModal(false); setActiveTab('feecomponents'); }}
+                                        onClose={() => {
+                                            setShowFeeModal(false);
+                                            // Refresh fee components data when modal closes
+                                            if (studentid && currentStudent) {
+                                                Promise.all([
+                                                    FeesService.getClassFeeStructuresAsync(currentStudent.classId),
+                                                    StudentService.getStudentFeeComponents(studentid)
+                                                ]).then(([classComponentsData, studentComponentsData]) => {
+                                                    setAllFeeComponents(classComponentsData.feeComponents);
+                                                    setFeeTabData(prev => ({
+                                                        classComponents: classComponentsData.feeStructures || [],
+                                                        studentComponents: studentComponentsData || []
+                                                    }));
+                                                });
+                                            }
+                                        }}
                                         excludedComponentIds={feeTabData.classComponents.map(fc => fc.feeComponentId || fc.id)}
                                     />
                                 </div>
@@ -389,6 +575,25 @@ export default function StudentDetails() {
             </section>
             {currentStudent && <AddOrUpdateStudentModal closeModal={closeModal} selectedStudent={currentStudent} isModalOpen={isPopupOpen} />}
             {currentStudent && <StudentFeePaymentModal classId={currentStudent.classId} studentId={studentid} closeModal={closeModal} isOpen={isPopupOpen} />}
+            {currentStudent && <CustomFeePaymentModal studentId={studentid} closeModal={closeModal} isOpen={isPopupOpen} />}
+            {selectedBillId && isPopupOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+                    <div className="relative p-4 w-full max-w-screen-md h-full">
+                        <div className="relative p-4 bg-white rounded-lg shadow dark:bg-gray-800 sm:p-5 max-h-[90vh] overflow-y-auto">
+                            <div className="flex justify-between items-center pb-4 mb-4 rounded-t border-b sm:mb-5 dark:border-gray-600">
+                                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                                    Payment Receipts
+                                </h3>
+                                <button type="button" className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-base p-2 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white transition-all duration-150" onClick={() => setIsPopupOpen(false)}>
+                                    <svg aria-hidden="true" className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd"></path></svg>
+                                    <span className="sr-only">Close modal</span>
+                                </button>
+                            </div>
+                            <FeePaymentReceiptsComponent billId={selectedBillId} showReceipts={isPopupOpen} />
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }

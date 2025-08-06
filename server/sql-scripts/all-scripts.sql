@@ -207,6 +207,7 @@ CREATE TABLE IF NOT EXISTS FeeComponent (
     payFrequency VARCHAR(50) NOT NULL,
     amount VARCHAR(50) NULL,
     occurances VARCHAR(200) NULL DEFAULT '[]',
+    isApplicableForAll BOOLEAN NOT NULL DEFAULT FALSE,
     createdBy INT NOT NULL DEFAULT 0,
     createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL DEFAULT 0,
@@ -1035,3 +1036,21 @@ FROM StudentAttendance sa
 JOIN Class c ON sa.classId = c.id AND sa.tenantId = c.tenantId
 LEFT JOIN Section sec ON sa.sectionId = sec.id AND sa.tenantId = sec.tenantId
 GROUP BY sa.tenantId, sa.date, sa.classId, c.name, sa.sectionId, sec.name; 
+
+
+CREATE OR REPLACE VIEW PaymentView AS
+SELECT
+   P.id,
+   P.tenantId,
+   P.receiptNumber,
+   P.fiscalYearId,
+   P.billId,
+   B.billNumber,
+   P.amount,
+   P.paidBy,
+   P.paidOn,
+   P.paymentMethod,
+   P.transactionId,
+   P.recievedBy
+FROM Payment P
+LEFT JOIN Billing B ON B.id = P.billId AND B.tenantId = P.tenantId;

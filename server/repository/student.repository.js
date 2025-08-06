@@ -63,7 +63,12 @@ export default class StudentRepository {
 
         student.regNo = this.numberConfigurationRepository.getNextRollNumberFromConfiguration(rollNumberConfiguration);
         student.admissionNumber = (new Date()).getFullYear() + '' + student.regNo;
-        student.billingStartDate = this.studentTable.getDateTimeString(currentDate.year, currentDate.month + 1, 1);
+        
+        // Only set default billingStartDate if not provided by user
+        if (!student.billingStartDate) {
+            student.billingStartDate = this.studentTable.getDateTimeString(currentDate.year, currentDate.month + 1, 1);
+        }
+        
         rollNumberConfiguration.lastUsedNumber += 1;
 
         if (!student.parentId && student.parent) {
@@ -170,7 +175,7 @@ export default class StudentRepository {
 
             headers.forEach(headerName => {
                 const mapping = Student.ImportMapping.find(mapping => mapping.headerName == headerName);
-                student[mapping.columnName] = record[mapping.index];
+                    student[mapping.columnName] = record[mapping.index];
             });
 
             students.push(student);

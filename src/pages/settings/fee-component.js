@@ -188,7 +188,7 @@ function FeeComponentsRowItemShimmer() {
 
 function AddOrUpdateFeeComponentsComponent({ closeModal, selectedComponent, fetchData, showToaster, isOpen }) {
 
-    const [feeComponent, setFeeComponent] = useState({ name: "", payFrequency: "monthly", amount: "", occurances: [] });
+    const [feeComponent, setFeeComponent] = useState({ name: "", payFrequency: "monthly", amount: "", occurances: [], isApplicableForAll: false });
     const [occuranceDetails, setOccuranceDetails] = useState(false);
     const [errors, setErrors] = useState({});
 
@@ -201,14 +201,18 @@ function AddOrUpdateFeeComponentsComponent({ closeModal, selectedComponent, fetc
                 setOccuranceDetails({ showOccuranceSelecttion: false, occurance: 0 });
 
         } else {
-            setFeeComponent({ name: "", payFrequency: "monthly", amount: "", occurances: [] });
+            setFeeComponent({ name: "", payFrequency: "monthly", amount: "", occurances: [], isApplicableForAll: false });
             setOccuranceDetails({ showOccuranceSelecttion: false, occurance: 0 });
         }
 
     }, [isOpen, selectedComponent]);
 
     const handleInputChange = (e) => {
-        const { name, value } = e.target;
+        let { name, value, checked } = e.target;
+        if (name == 'isApplicableForAll') {
+            value = checked;
+        }
+
         if (name == "payFrequency") {
             if (value == "quaterly" || value == "halfyearly") {
                 setOccuranceDetails({ showOccuranceSelecttion: true, occurance: Constants.PayFequency.find(m => m.id == value).occurance });
@@ -337,6 +341,14 @@ function AddOrUpdateFeeComponentsComponent({ closeModal, selectedComponent, fetc
                                     </div>
                                 </div>
                             }
+                            <div className="flex items-end mb-2">
+                                <div className="flex items-center">
+                                    <input id="isApplicableForAll" name="isApplicableForAll" type="checkbox"
+                                        className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded-sm focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                        onChange={handleInputChange} checked={feeComponent.isApplicableForAll} />
+                                    <label htmlFor="isApplicableForAll" className="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">Applicable for all students?</label>
+                                </div>
+                            </div>
                         </div>
                         <div className="flex justify-end">
                             <button type="button"

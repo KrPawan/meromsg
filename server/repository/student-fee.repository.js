@@ -37,18 +37,17 @@ export default class StudentFeeRepository {
 
         let currentMonthFeeEstimate = await this.getStudentCurrentMonthFeeEstimatesAsync(studentId);
         if (currentMonthFeeEstimate == null) {
-            // 1. Get class-level fee components
+            // 1. Get student-level fee components
+            const studentFeeComponents = await this.studentFeeComponentTable.fetchAsync({ studentId: { [Database.Operators.EQUALS]: studentId } });
+
+            // 2. Get class-level fee components
             const classFees = await this.feeRepository.getClassFeeStructuresAsync(student.classId);
-            let classFeeStructures = classFees.feeStructures.length > 0 ? classFees.feeStructures : classFees.feeComponents;
+
+            let classFeeStructures = classFees.feeStructures.length > 0 ? classFees.feeStructures.filter(fs => !studentFeeComponents.some(fc => fc.feeComponentId == fs.feeComponentId)) : classFees.feeComponents.filter(fs => fs.isApplicableForAll && !studentFeeComponents.some(fc => fc.feeComponentId == fs.feeComponentId))
             classFeeStructures = classFeeStructures.filter(fs =>
                 (fs.payFrequency != "quaterly" && fs.payFrequency != "halfyearly") ||
                 ((fs.payFrequency == "quaterly" || fs.payFrequency == "halfyearly") && fs.occurances.includes(String((new Date()).getMonth() + 1)))
             );
-
-            // 2. Get student-level fee components
-            const studentFeeComponents = await this.studentFeeComponentTable.fetchAsync({
-                studentId: { [Database.Operators.EQUALS]: studentId }
-            });
 
             studentFeeComponents.forEach(sfc => {
                 const feeComponent = classFees.feeComponents.find(fc => fc.id == sfc.feeComponentId);
@@ -104,7 +103,7 @@ export default class StudentFeeRepository {
                 studentId: { [Database.Operators.EQUALS]: studentId }
             });
 
-            // Combine both lists
+            // Combine all lists
             const allFeeComponents = [
                 ...classFeeStructures,
                 ...studentFeeComponents

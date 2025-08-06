@@ -6,6 +6,7 @@ export { default as AddUpdateAssignmentModal } from "./add-update-assignment.mod
 export { default as AddOrUpdateStudentModal } from "./add-update-student.modal";
 export { default as AddOrUpdateUserModal } from "./add-update-user.modal";
 export { default as ConfigureTimeTableModal } from "./configure-time-table.modal";
+export { default as CustomFeePaymentModal } from "./custom-fee-payment.modal";
 export { default as DeleteConfirmationModal } from "./delete-confirmation.modal";
 export { default as FeeComponentSelectorModal } from "./fee-component-selector.modal";
 export { default as FeePaymentReceiptsModal } from "./fee-payment-receipts.modal";

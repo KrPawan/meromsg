@@ -13,6 +13,10 @@ class PaymentService extends BaseService {
     async getPaymentReceipts(billId) {
         return await this.getAsync(this.baseUrl + `?billId=${billId}`);
     }
+
+    async getStudentPaymentsAsync(studentId) {
+        return await this.getAsync(this.baseUrl + `?studentId=${studentId}`);
+    }
 }
 
 export default PaymentService = new PaymentService();
