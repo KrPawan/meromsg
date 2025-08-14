@@ -10,7 +10,7 @@ class AttendanceService extends BaseService {
         return await this.postAsync(this.baseUrl, attendanceLogs);
     }
 
-    async getAttendanceLogs(classId, sectionId, periodId, date) {
+    async getAttendanceLogs(classId, sectionId, periodId, subjectId, date) {
         const params = new URLSearchParams({
             classId: classId,
             periodId: periodId,
@@ -22,8 +22,13 @@ class AttendanceService extends BaseService {
             params.append('sectionId', sectionId);
         }
         
+        // Add subjectId parameter if provided
+        if (subjectId) {
+            params.append('subjectId', subjectId);
+        }
+        
         return await this.getAsync(`${this.baseUrl}?${params.toString()}`);
     }
 }
 
-export default AttendanceService = new AttendanceService();
+export default new AttendanceService();

@@ -8,7 +8,6 @@ export default class AttendanceRepository {
     }
 
     async saveAttendanceLogs(attendanceLogs) {
-
         const date = new Date();
         const year = date.getUTCFullYear();
         const month = date.getUTCMonth() + 1;
@@ -21,24 +20,20 @@ export default class AttendanceRepository {
             log.month = month;
             log.day = day;
             
-
-            
-            // Check if record already exists
+            // Check if record already exists - now including subjectId in the filter
             const existingRecord = await this.getAttendanceLogsAsync(
                 log.classId, 
                 log.sectionId, 
                 log.periodId, 
+                log.subjectId, // Add subjectId parameter
                 date
             );
-            
-
             
             const studentRecord = existingRecord && existingRecord.length > 0 ? 
                 existingRecord.find(record => record.studentId === log.studentId) : null;
             
             if (studentRecord) {
                 // Update existing record
-
                 const updateResult = await this.attendanceLogsTable.updateAsync(
                     studentRecord.id,
                     { status: log.status }
@@ -46,17 +41,15 @@ export default class AttendanceRepository {
                 results.push({ action: 'updated', id: studentRecord.id, result: updateResult });
             } else {
                 // Insert new record
-
                 const insertResult = await this.attendanceLogsTable.insertAsync(log);
                 results.push({ action: 'inserted', id: insertResult, result: insertResult });
             }
         }
         
-
         return results;
     }
 
-    async getAttendanceLogsAsync(classId, sectionId, periodId, date) {
+    async getAttendanceLogsAsync(classId, sectionId, periodId, subjectId, date) {
         const filters = {
             classId: { "$eq": classId },
             periodId: { "$eq": periodId },
@@ -69,17 +62,20 @@ export default class AttendanceRepository {
             filters.sectionId = { "$eq": sectionId };
         }
         
+        // Add subjectId filter if provided
+        if (subjectId) {
+            filters.subjectId = { "$eq": subjectId };
+        }
+        
         return await this.attendanceLogsTable.fetchAsync(filters);
     }
 
-    async deleteDuplicateAttendanceRecords(classId, sectionId, periodId, date) {
-
-        
+    async deleteDuplicateAttendanceRecords(classId, sectionId, periodId, subjectId, date) {
         const year = date.getUTCFullYear();
         const month = date.getUTCMonth() + 1;
         const day = date.getUTCDate();
         
-        // Get all records for this date, period, and class
+        // Get all records for this date, period, class, and subject
         const filters = {
             classId: { "$eq": classId },
             periodId: { "$eq": periodId },
@@ -90,6 +86,11 @@ export default class AttendanceRepository {
         
         if (sectionId) {
             filters.sectionId = { "$eq": sectionId };
+        }
+        
+        // Add subjectId filter if provided
+        if (subjectId) {
+            filters.subjectId = { "$eq": subjectId };
         }
         
         const records = await this.attendanceLogsTable.fetchAsync(filters);
@@ -115,12 +116,9 @@ export default class AttendanceRepository {
                     await this.attendanceLogsTable.deleteAsync(studentRecords[i].id);
                     deletedCount++;
                 }
-                
-
             }
         }
         
-
         return deletedCount;
     }
 }
