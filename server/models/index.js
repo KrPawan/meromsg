@@ -7,6 +7,7 @@ export { Class, ClassShiftOverride, Section, StudentShiftConfig, Subject } from 
 export { AccountStatus, AccountVerificationActionType, InvitationStatus, OAuthUserStatus, UserType } from "./constants.model";
 export { DutySheet } from "./duty-sheet.model";
 export { Examination, StudentExamMark, StudentExamMarkView } from "./examination.model";
+
 export { FeeComponent, FeeStructure } from "./fees.model";
 export { ExcelImportRequest } from "./file-import-request";
 export { Guardian, GuardianBasicDetailsView } from "./guardian.model";

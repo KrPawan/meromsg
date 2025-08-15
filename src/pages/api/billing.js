@@ -3,10 +3,16 @@ import { BillingRepository } from "../../../server/repository";
 
 const handler = async (req, res, token) => {
     const billingRepository = new BillingRepository(token);
-    const { studentId, action } = req.query;
+    const { studentId, action, classId } = req.query;
 
     switch (req.method) {
         case 'GET':
+            if (action === 'regenerate-class-estimates' && classId) {
+                return billingRepository.regenerateClassFeeEstimatesAsync(classId);
+            }
+            if (action === 'regenerate-estimate' && studentId) {
+                return billingRepository.regenerateStudentEstimateAsync(studentId);
+            }
             return billingRepository.getEstimatedBillAsync(studentId);
         case 'POST':
             if (action == 'generatebill')

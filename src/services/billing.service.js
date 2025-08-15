@@ -18,6 +18,14 @@ class BillingService extends BaseService {
         return await this.postAsync(this.baseUrl + `?studentId=${studentId}&action=generatecustombill`, billDetails)
     }
 
+    async regenerateClassFeeEstimatesAsync(classId) {
+        return await this.getAsync(this.baseUrl + `?action=regenerate-class-estimates&classId=${classId}`);
+    }
+
+    async regenerateStudentEstimateAsync(studentId) {
+        return await this.getAsync(this.baseUrl + `?studentId=${studentId}&action=regenerate-estimate`);
+    }
+
     //async reGenerateBillAsync(studentId, billDetails) {
     //    return await this.putAsync(this.baseUrl + `?studentId=${studentId}&action=generatebill`, paymentDetails)
     //}

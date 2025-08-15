@@ -170,12 +170,13 @@ export default function StudentFeeComponentManagerModal({
                                                 Amount: ₹{component.amount}
                                             </div>
                                         </div>
-                                        <button
+                                        {/* <button
                                             onClick={() => toggleComponent(component.feeComponentId)}
+                                            
                                             className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition-colors duration-200"
                                         >
                                             Remove
-                                        </button>
+                                        </button> */}
                                     </div>
                                 ))}
                             </div>

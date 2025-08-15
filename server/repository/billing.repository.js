@@ -125,4 +125,12 @@ export default class BillingRepository {
 
         this.billingTable.updateAsync(billId, billing);
     }
+
+    async regenerateClassFeeEstimatesAsync(classId) {
+        return await this.studentFeeRepository.regenerateClassFeeEstimatesAsync(classId);
+    }
+
+    async regenerateStudentEstimateAsync(studentId) {
+        return await this.studentFeeRepository.reGenerateStudentFeeEstimateAsync(studentId);
+    }
 }

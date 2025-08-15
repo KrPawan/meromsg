@@ -39,7 +39,7 @@ export default function StudentDetails() {
     const [showStudentFeeModal, setShowStudentFeeModal] = useState(false);
 
     const fetchStudent = async () => {
-        StudentService.getStudentsAsync(studentid).then(data => {
+        StudentService.getStudentAsync(studentid).then(data => {
             setCurrentStudent(data);
         }).catch(err => { });
     };
@@ -211,7 +211,8 @@ export default function StudentDetails() {
 
     // Student fee component management functions
     const handleEditStudentFeeComponent = (component) => {
-        setEditingStudentFeeComponent(component.id);
+
+        setEditingStudentFeeComponent(component.feeComponentId);
         setEditStudentFeeAmount(component.amount.toString());
     };
 
@@ -233,7 +234,7 @@ export default function StudentDetails() {
             setFeeTabData(prev => ({
                 ...prev,
                 studentComponents: prev.studentComponents.map(comp => 
-                    comp.id === editingStudentFeeComponent 
+                    comp.feeComponentId === editingStudentFeeComponent 
                         ? { ...comp, amount: parseFloat(editStudentFeeAmount) }
                         : comp
                 )
@@ -242,6 +243,7 @@ export default function StudentDetails() {
             setEditingStudentFeeComponent(null);
             setEditStudentFeeAmount('');
             alert('Fee component updated successfully!');
+
         } catch (error) {
             console.error('Failed to update fee component:', error);
             alert('Failed to update fee component. Please try again.');
@@ -588,7 +590,7 @@ export default function StudentDetails() {
                                     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
                                         <div className="flex items-center justify-between mb-6">
                                             <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Student-Specific Fee Components</h3>
-                                            <button 
+                                            {/* <button 
                                                 onClick={() => openStudentFeeModal()}
                                                 className="inline-flex items-center px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors duration-200"
                                             >
@@ -596,7 +598,7 @@ export default function StudentDetails() {
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                                                 </svg>
                                                 Add Component
-                                            </button>
+                                            </button> */}
                                         </div>
                                         
                                         {feeTabData.studentComponents.length > 0 ? (
@@ -622,7 +624,7 @@ export default function StudentDetails() {
                                                                         {feeComponent?.payFrequency || 'N/A'}
                                                                     </td>
                                                                     <td className="px-4 py-3">
-                                                                        {editingStudentFeeComponent === component.id ? (
+                                                                        {editingStudentFeeComponent === component.feeComponentId ? (
                                                                             <div className="flex items-center space-x-2">
                                                                                 <input
                                                                                     type="number"
@@ -711,20 +713,31 @@ export default function StudentDetails() {
                                                                 <th className="px-4 py-3">Component</th>
                                                                 <th className="px-4 py-3">Frequency</th>
                                                                 <th className="px-4 py-3">Class Amount</th>
-                                                                                                                                  <th className="px-4 py-3">
-                                                                      <div className="flex items-center space-x-1">
-                                                                          <span>Student Amount</span>
-                                                                          <div className="relative group">
-                                                                              <svg className="w-4 h-4 text-gray-400 cursor-help" fill="currentColor" viewBox="0 0 20 20">
-                                                                                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
-                                                                              </svg>
-                                                                              <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-10">
-                                                                                  Custom amount for this student (overrides class amount)
-                                                                              </div>
-                                                                          </div>
-                                                                      </div>
-                                                                  </th>
-                                                                <th className="px-4 py-3">Actions</th>
+                                                                <th className="px-4 py-3">
+                                                                    <div className="flex items-center space-x-1">
+                                                                        <span>Student Amount</span>
+                                                                        <div className="relative group">
+                                                                            <svg className="w-4 h-4 text-gray-400 cursor-help" fill="currentColor" viewBox="0 0 20 20">
+                                                                                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+                                                                            </svg>
+                                                                            <div className="absolute  left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2  bg-gray-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap ">
+                                                                                Custom amount for this student (overrides class amount)
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </th>
+                                                                <th className="px-4 py-3">
+                                                                 <div className="flex items-center space-x-1">
+                                                                        <span>Actions</span>
+                                                                        <div className="relative group">
+                                                                            <svg className="w-4 h-4 text-gray-400 cursor-help" fill="currentColor" viewBox="0 0 20 20">
+                                                                                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+                                                                            </svg>
+                                                                            <div className="absolute  left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2  bg-gray-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap ">
+                                                                                Custom amount for this student (overrides class amount)
+                                                                            </div>
+                                                                        </div>
+                                                                    </div></th>
                                                             </tr>
                                                         </thead>
                                                         <tbody>
@@ -787,23 +800,7 @@ export default function StudentDetails() {
                                                                                     })()}
                                                                                 </span>
                                                                                 <div className="flex items-center space-x-1">
-                                                                                    <button
-                                                                                        onClick={() => {
-                                                                                            // Check if there's a student-specific override
-                                                                                            const studentOverride = feeTabData.studentComponents.find(
-                                                                                                sc => sc.feeComponentId === component.feeComponentId
-                                                                                            );
-                                                                                            startClassFeeEdit(component, studentOverride ? studentOverride.amount : null);
-                                                                                        }}
-                                                                                        disabled={classFeeLoading}
-                                                                                        className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 disabled:opacity-50 disabled:cursor-not-allowed"
-                                                                                        title="Edit student amount"
-                                                                                    >
-                                                                                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                                                                                            <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.45 5.45A2 2 0 019.5 7.5l.793.793L11.45 7.5A2 2 0 0111.45 5.45zM9.5 7.5L7.5 9.5l.793.793L11.45 7.5 9.5 5.5l-.793.793L9.5 7.5z" />
-                                                                                            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                                                                                        </svg>
-                                                                                    </button>
+                                                                                    
                                                                                     {(() => {
                                                                                         // Check if there's a student-specific override
                                                                                         const studentOverride = feeTabData.studentComponents.find(
@@ -837,6 +834,26 @@ export default function StudentDetails() {
                                                                                 </div>
                                                                             </div>
                                                                         )}
+                                                                    </td>
+                                                                    <td className="px-4 py-3">
+                                                                        <button
+                                                                            onClick={() => {
+                                                                                // Check if there's a student-specific override
+                                                                                const studentOverride = feeTabData.studentComponents.find(
+                                                                                    sc => sc.feeComponentId === component.feeComponentId
+                                                                                );
+                                                                                startClassFeeEdit(component, studentOverride ? studentOverride.amount : null);
+                                                                            }}
+                                                                            disabled={classFeeLoading}
+                                                                            className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                                                                            title="Edit student amount"
+                                                                        >
+                                                                            {/* <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                                                <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.45 5.45A2 2 0 019.5 7.5l.793.793L11.45 7.5A2 2 0 0111.45 5.45zM9.5 7.5L7.5 9.5l.793.793L11.45 7.5 9.5 5.5l-.793.793L9.5 7.5z" />
+                                                                                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                                                                            </svg> */}
+                                                                             Update
+                                                                        </button>
                                                                     </td>
                                                                 </tr>
                                                             ))}
