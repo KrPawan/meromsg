@@ -58,6 +58,7 @@ export const authOptions = {
                     userType: oAuthUser.userType,
                     weekends: JSON.parse(user.weekends),
                     currency: user.currency,
+                    calendarType: user.calendarType,
                 };
 
                 if (oAuthUser.userType == UserType.FACULTY)
@@ -103,6 +104,7 @@ export const authOptions = {
                     fullAddress: token.orgFullAddress,
                     weekends: token.weekends,
                     currency: token.currency, 
+                    calendarType: token.calendarType,
                 }
 
                 if (token.userType == UserType.FACULTY) {
@@ -133,6 +135,7 @@ export const authOptions = {
                 token.userType = user.userType;
                 token.weekends = user.weekends;
                 token.currency = user.currency;
+                token.calendarType = user.calendarType;
 
                 if (user.userType == UserType.FACULTY) {
                     token.permissions = user.permissions;

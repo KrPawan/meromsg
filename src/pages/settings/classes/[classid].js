@@ -1,5 +1,5 @@
 import { ClassService, FeesService, NumberConfigurationService, TimeTableService, UserService } from "@/services";
-import { DatePickerComponent, FeeStructureItemComponent, SubjectsComponent, TimeTableItemComponent } from "@/shared/components";
+import { SmartDatePickerComponent, FeeStructureItemComponent, SubjectsComponent, TimeTableItemComponent } from "@/shared/components";
 import { useLoader, useToaster } from "@/shared/contexts";
 import { FeeStructureHelper, TimeTableHelper } from "@/shared/extensions";
 import { AddOrUpdateClassModal, AddOrUpdateFeeStructureModal, ConfigureTimeTableModal } from "@/shared/modals";
@@ -86,7 +86,7 @@ export default function ClassDetailsComponent() {
     const handleShiftFormChange = (e) => {
         const { name, value } = e.target;
         setShiftForm(prev => ({ ...prev, [name]: value }));
-        
+
         // Auto-fill start and end time when shift is selected
         if (name === 'shiftId' && value) {
             const selectedShift = globalShifts.find(shift => shift.id == value);
@@ -250,7 +250,7 @@ export default function ClassDetailsComponent() {
                             </div>
                             <div className="hidden p-4 rounded-lg bg-gray-50 dark:bg-gray-800" id="shift-override" role="tabpanel" aria-labelledby="shift-override-tab">
                                 <h2 className="font-bold text-xl text-gray-600 dark:text-white text-center mb-4">Class Shift Override</h2>
-                                
+
                                 {/* Current Shift Information */}
                                 {shiftOverrides.length === 0 && globalShifts.length > 0 && (
                                     <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg">
@@ -279,16 +279,28 @@ export default function ClassDetailsComponent() {
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Start Time</label>
-                                        <input type="time" name="startTime" value={shiftForm.startTime} onChange={handleShiftFormChange} className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white" required />
+                                        <div class="relative">
+                                            <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+                                                <svg className="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
+                                                    <path fillRule="evenodd" d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm11-4a1 1 0 1 0-2 0v4a1 1 0 0 0 .293.707l3 3a1 1 0 0 0 1.414-1.414L13 11.586V8Z" clipRule="evenodd" />
+                                                </svg>
+                                            </div>
+                                            <input type="time" name="startTime" value={shiftForm.startTime} onChange={handleShiftFormChange} className="border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required />
+                                        </div>
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">End Time</label>
-                                        <input type="time" name="endTime" value={shiftForm.endTime} onChange={handleShiftFormChange} className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-white" required />
+                                        <div class="relative">
+                                            <div class="absolute inset-y-0 end-0 top-0 flex items-center pe-3.5 pointer-events-none">
+                                                <svg className="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
+                                                    <path fillRule="evenodd" d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm11-4a1 1 0 1 0-2 0v4a1 1 0 0 0 .293.707l3 3a1 1 0 0 0 1.414-1.414L13 11.586V8Z" clipRule="evenodd" />
+                                                </svg>
+                                            </div>
+                                            <input type="time" name="endTime" value={shiftForm.endTime} onChange={handleShiftFormChange} className="border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required />
+                                        </div>
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Effective From</label>
-                                        <DatePickerComponent
+                                        <SmartDatePickerComponent
                                             id="effectiveFrom"
                                             name="effectiveFrom"
                                             value={shiftForm.effectiveFrom}

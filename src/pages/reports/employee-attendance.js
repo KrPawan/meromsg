@@ -1,5 +1,5 @@
 import { HRMSService, UserService } from "@/services";
-import { DatePickerComponent } from "@/shared/components";
+import { SmartDatePickerComponent } from "@/shared/components";
 import { useEffect, useState } from "react";
 
 export default function EmployeeAttendanceReport() {
@@ -73,7 +73,7 @@ export default function EmployeeAttendanceReport() {
         <div className="max-w-6xl mx-auto p-6">
             <h1 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white">Employee Attendance Report</h1>
             <div className="flex flex-col md:flex-row md:items-center md:space-x-4 mb-6 space-y-2 md:space-y-0">
-                <DatePickerComponent
+                <SmartDatePickerComponent
                     id="selectedDate"
                     name="selectedDate"
                     value={selectedDate}

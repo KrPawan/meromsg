@@ -6,6 +6,6 @@ export class Guardian {
 
 export class GuardianBasicDetailsView {
     static TableName = "GuardianBasicDetailsView";
-    static Columns = ["userId", "tenantId", "firstName", "lastName", "orgId", "orgFullName", "orgShortName", "orgFullAddress", "currency", "weekends"];
+    static Columns = ["userId", "tenantId", "firstName", "lastName", "orgId", "orgFullName", "orgShortName", "orgFullAddress", "currency", "calendarType", "weekends"];
     static PrimaryKey = "userId";
 }

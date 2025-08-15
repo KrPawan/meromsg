@@ -5,22 +5,22 @@ import { useEffect, useRef, useState } from 'react';
 const defaultConfig = {
     orientation: 'landscape',
     front: [
-        { key: 'orgName', label: 'Org Name', x: 20, y: 20, fontSize: 16, color: '#222', align: 'left', font: 'inherit', show: true, rotation: 0 },
-        { key: 'orgAddress', label: 'Org Address', x: 20, y: 40, fontSize: 10, color: '#555', align: 'left', font: 'inherit', show: true, rotation: 0 },
-        { key: 'studentName', label: 'Student Name', x: 20, y: 80, fontSize: 14, color: '#222', align: 'left', font: 'inherit', show: true, rotation: 0 },
-        { key: 'class', label: 'Class', x: 20, y: 110, fontSize: 12, color: '#222', align: 'left', font: 'inherit', show: true, rotation: 0 },
-        { key: 'rollNo', label: 'Roll Number', x: 20, y: 130, fontSize: 12, color: '#222', align: 'left', font: 'inherit', show: true, rotation: 0 },
-        { key: 'photo', label: 'Photo', x: 220, y: 40, width: 80, height: 80, show: true, rotation: 0 },
-        { key: 'logo', label: 'Org Logo', x: 20, y: 60, width: 40, height: 40, show: true, rotation: 0 },
+        { key: 'orgName', label: 'Org Name', x: 60, y: 16, width: 200, fontSize: 16, color: '#222', align: 'left', font: 'inherit', show: true, rotation: 0 },
+        { key: 'orgAddress', label: 'Org Address', x: 60, width: 200, y: 55, fontSize: 10, color: '#555', align: 'left', font: 'inherit', show: true, rotation: 0 },
+        { key: 'studentName', label: 'Student Name', x: 20, y: 90, fontSize: 14, color: '#222', align: 'left', font: 'inherit', show: true, rotation: 0 },
+        { key: 'class', label: 'Class', x: 20, y: 120, fontSize: 12, color: '#222', align: 'left', font: 'inherit', show: true, rotation: 0 },
+        { key: 'rollNo', label: 'Roll Number', x: 20, y: 150, fontSize: 12, color: '#222', align: 'left', font: 'inherit', show: true, rotation: 0 },
+        { key: 'photo', label: 'Photo', x: 240, y: 90, width: 80, height: 80, show: true, rotation: 0 },
+        { key: 'logo', label: 'Org Logo', x: 16, y: 16, width: 40, height: 40, show: true, rotation: 0 },
     ],
     back: [
-        { key: 'orgName', label: 'Org Name', x: 20, y: 20, fontSize: 16, color: '#222', align: 'left', font: 'inherit', show: true, rotation: 0 },
-        { key: 'orgAddress', label: 'Org Address', x: 20, y: 40, fontSize: 10, color: '#555', align: 'left', font: 'inherit', show: true, rotation: 0 },
-        { key: 'studentName', label: 'Student Name', x: 20, y: 80, fontSize: 14, color: '#222', align: 'left', font: 'inherit', show: false, rotation: 0 },
-        { key: 'class', label: 'Class', x: 20, y: 110, fontSize: 12, color: '#222', align: 'left', font: 'inherit', show: false, rotation: 0 },
+        { key: 'orgName', label: 'Org Name', x: 16, y: 16, width: 295, fontSize: 16, color: '#222', align: 'center', font: 'inherit', show: true, rotation: 0 },
+        { key: 'orgAddress', label: 'Org Address', x: 16, y: 55, width: 295, fontSize: 10, color: '#555', align: 'center', font: 'inherit', show: true, rotation: 0 },
+        { key: 'studentName', label: 'Student Name', x: 20, y: 90, fontSize: 14, color: '#222', align: 'left', font: 'inherit', show: false, rotation: 0 },
+        { key: 'class', label: 'Class', x: 20, y: 120, fontSize: 12, color: '#222', align: 'left', font: 'inherit', show: false, rotation: 0 },
         { key: 'rollNo', label: 'Roll Number', x: 20, y: 130, fontSize: 12, color: '#222', align: 'left', font: 'inherit', show: false, rotation: 0 },
-        { key: 'photo', label: 'Photo', x: 220, y: 40, width: 80, height: 80, show: false, rotation: 0 },
-        { key: 'logo', label: 'Org Logo', x: 20, y: 60, width: 40, height: 40, show: false, rotation: 0 },
+        { key: 'photo', label: 'Photo', x: 235, y: 65, width: 80, height: 80, show: false, rotation: 0 },
+        { key: 'logo', label: 'Org Logo', x: 16, y: 16, width: 40, height: 40, show: false, rotation: 0 },
     ],
 };
 
@@ -566,8 +566,8 @@ export default function IdCardSettings() {
                                 <button
                                     onClick={() => setActiveSide('front')}
                                     className={`px-8 py-3 rounded-lg font-medium text-sm transition-all duration-200 ${activeSide === 'front'
-                                            ? 'bg-white dark:bg-gray-600 text-primary-600 dark:text-primary-400 shadow-md'
-                                            : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
+                                        ? 'bg-white dark:bg-gray-600 text-primary-600 dark:text-primary-400 shadow-md'
+                                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
                                         }`}
                                 >
                                     <div className="flex items-center space-x-2">
@@ -580,8 +580,8 @@ export default function IdCardSettings() {
                                 <button
                                     onClick={() => setActiveSide('back')}
                                     className={`px-8 py-3 rounded-lg font-medium text-sm transition-all duration-200 ${activeSide === 'back'
-                                            ? 'bg-white dark:bg-gray-600 text-primary-600 dark:text-primary-400 shadow-md'
-                                            : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
+                                        ? 'bg-white dark:bg-gray-600 text-primary-600 dark:text-primary-400 shadow-md'
+                                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
                                         }`}
                                 >
                                     <div className="flex items-center space-x-2">

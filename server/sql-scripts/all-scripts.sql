@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS Org (
     tenantId VARCHAR(64) NOT NULL,
     fullName VARCHAR(100) NOT NULL,
     shortName VARCHAR(50) NOT NULL,
-    establishedOn VARCHAR(50) NOT NULL,
+    establishedOn DATE NOT NULL,
     registrationNumber VARCHAR(50) NULL,
     contactNumber VARCHAR(50) NOT NULL,
     fullAddress VARCHAR(200) NOT NULL,
@@ -285,8 +285,8 @@ CREATE TABLE IF NOT EXISTS RollNumberConfiguration (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
     classId INT NOT NULL,
-    prefix VARCHAR(100) NOT NULL,
-    suffix VARCHAR(100) NOT NULL,
+    prefix VARCHAR(100) NULL,
+    suffix VARCHAR(100) NULL,
     startingNumber INT NOT NULL,
     lastUsedNumber INT NULL,
     createdBy INT NOT NULL,
@@ -298,11 +298,11 @@ CREATE TABLE IF NOT EXISTS RollNumberConfiguration (
 CREATE TABLE IF NOT EXISTS BillNumberConfiguration (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
-    prefix VARCHAR(100) NOT NULL,
-    suffix VARCHAR(100) NOT NULL,
+    prefix VARCHAR(100) NULL,
+    suffix VARCHAR(100) NULL,
     startingNumber INT NOT NULL,
     lastUsedNumber INT NULL,
-    resetsOn DATETIME NULL,
+    resetsOn DATE NULL,
     createdBy INT NOT NULL,
     createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL,
@@ -312,11 +312,11 @@ CREATE TABLE IF NOT EXISTS BillNumberConfiguration (
 CREATE TABLE IF NOT EXISTS ReceiptNumberConfiguration (
     id INT AUTO_INCREMENT PRIMARY KEY,
     tenantId VARCHAR(64) NOT NULL,
-    prefix VARCHAR(100) NOT NULL,
-    suffix VARCHAR(100) NOT NULL,
+    prefix VARCHAR(100) NULL,
+    suffix VARCHAR(100) NULL,
     startingNumber INT NOT NULL,
     lastUsedNumber INT NULL,
-    resetsOn DATETIME NULL,
+    resetsOn DATE NULL,
     createdBy INT NOT NULL,
     createdOn DATETIME NOT NULL DEFAULT NOW(),
     updatedBy INT NOT NULL,
@@ -723,6 +723,7 @@ AS
   O.shortName AS orgShortName,
   O.fullAddress AS orgFullAddress,
   O.currency,
+  O.calendarType,
   COALESCE(AD.weekends, '[]') AS weekends
 FROM Guardian G
 INNER JOIN Org O ON O.tenantId = G.tenantId
@@ -770,6 +771,7 @@ AS
   O.shortName AS orgShortName,
   O.fullAddress AS orgFullAddress,
   O.currency,
+  O.calendarType,
   AD.noOfPeriods,
   COALESCE(AD.weekends, '[]') AS weekends
 FROM User U
