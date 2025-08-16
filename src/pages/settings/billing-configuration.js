@@ -1,7 +1,7 @@
 import { NumberConfigurationService, OrgService } from "@/services";
+import { SmartDatePickerComponent } from "@/shared/components";
 import { useLoader, useToaster } from "@/shared/contexts";
 import { useEffect, useState } from "react";
-import { SmartDatePickerComponent } from "../../shared/components";
 
 export default function BillingConfigurationComponent() {
     return (
@@ -29,6 +29,7 @@ function FiscalYearConfigurationComponent() {
     const [fiscalYearDetail, setFiscalYearDetail] = useState({ name: "", startDate: "", endDate: "", status: "" });
     const [isEdit, setIsEdit] = useState(false);
     const [isDataLoading, setIsDataLoading] = useState(true);
+    const [isFormSubmitted, setIsFormSubmitted] = useState(false);
 
     const getFiscalYearDetail = () => {
         setIsDataLoading(true);
@@ -51,6 +52,11 @@ function FiscalYearConfigurationComponent() {
     }
 
     const saveOrUpdateFiscalYearDetail = async () => {
+        setIsFormSubmitted(true);
+        if (!fiscalYearDetail.name || !fiscalYearDetail.startDate || !fiscalYearDetail.endDate) {
+            return;
+        }
+
         showLoader();
         if (fiscalYearDetail.id) {
             OrgService.updateFiscalYearDetailAsync(fiscalYearDetail.id, fiscalYearDetail).then(data => {
@@ -115,11 +121,10 @@ function FiscalYearConfigurationComponent() {
                             <p className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Status</p>
                             {isDataLoading && <div className="h-4 bg-gray-300 rounded dark:bg-gray-600 w-32"></div>}
                             {!isDataLoading && (
-                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                                    fiscalYearDetail.status === 'ACTIVE' 
-                                        ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300'
-                                        : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'
-                                }`}>
+                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${fiscalYearDetail.status === 'ACTIVE'
+                                    ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300'
+                                    : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'
+                                    }`}>
                                     {fiscalYearDetail.status || 'Not configured'}
                                 </span>
                             )}
@@ -131,16 +136,16 @@ function FiscalYearConfigurationComponent() {
                         <div className="grid gap-6 mb-8 sm:grid-cols-2">
                             <div>
                                 <label htmlFor="name" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Name</label>
-                                <input type="text" name="name" id="name" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Fiscal year name" required="" value={fiscalYearDetail.name} onChange={handleInputChange} />
+                                <input type="text" name="name" id="name" className={`bg-white dark:bg-gray-800 border text-gray-900 text-sm rounded-lg block w-full p-3 dark:placeholder-gray-400 dark:text-white ${isFormSubmitted && !fiscalYearDetail.name ? 'border-red-300 focus:border-red-600 dark:border-red-600 dark:focus:border-red-500 focus:ring-red-600 dark:focus:ring-red-500' : 'border-gray-300 focus:border-primary-600 dark:border-gray-600 dark:focus:border-primary-500 focus:ring-primary-600 dark:focus:ring-primary-500'}`} placeholder="Fiscal year name" required="" value={fiscalYearDetail.name} onChange={handleInputChange} />
                             </div>
                             <div>
                                 <label htmlFor="startDate" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Start date</label>
-                                <SmartDatePickerComponent id="startDate" placeholder="Select start date" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                <SmartDatePickerComponent id="startDate" placeholder="Select start date" className={`bg-white dark:bg-gray-800 border text-gray-900 text-sm rounded-lg block w-full p-3 dark:placeholder-gray-400 dark:text-white ${isFormSubmitted && !fiscalYearDetail.startDate ? 'border-red-300 focus:ring-red-600 focus:border-red-600 dark:border-red-600 dark:focus:ring-red-500 dark:focus:border-red-500' : 'border-gray-300 focus:ring-primary-600 focus:border-primary-600 dark:border-gray-600 dark:focus:ring-primary-500 dark:focus:border-primary-500'}`}
                                     onChange={handleInputChange} value={fiscalYearDetail.startDate} />
                             </div>
                             <div>
                                 <label htmlFor="endDate" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">End date</label>
-                                <SmartDatePickerComponent id="endDate" placeholder="Select end date" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                <SmartDatePickerComponent id="endDate" placeholder="Select end date" className={`bg-white dark:bg-gray-800 border text-gray-900 text-sm rounded-lg block w-full p-3 dark:placeholder-gray-400 dark:text-white ${isFormSubmitted && !fiscalYearDetail.endDate ? 'border-red-300 focus:ring-red-600 focus:border-red-600 dark:border-red-600 dark:focus:ring-red-500 dark:focus:border-red-500' : 'border-gray-300 focus:ring-primary-600 focus:border-primary-600 dark:border-gray-600 dark:focus:ring-primary-500 dark:focus:border-primary-500'}`}
                                     onChange={handleInputChange} value={fiscalYearDetail.endDate} />
                             </div>
                         </div>
@@ -185,7 +190,8 @@ function BillNumberConfigurationComponent() {
         setBillNumberConfiguration((prev) => ({ ...prev, [name]: value }));
     }
 
-    const saveOrUpdateBillNumberConfiguration = async () => {
+    const saveOrUpdateBillNumberConfiguration = async (e) => {
+        e.preventDefault();
         showLoader();
         if (billNumberConfiguration.id) {
             NumberConfigurationService.updateBillNumberConfigurationAsync(billNumberConfiguration.id, billNumberConfiguration).then(data => {
@@ -252,37 +258,37 @@ function BillNumberConfigurationComponent() {
                     </div>
                 }
                 {isEdit &&
-                    <>
+                    <form onSubmit={saveOrUpdateBillNumberConfiguration}>
                         <div className="grid gap-6 mb-8 sm:grid-cols-2">
                             <div>
                                 <label htmlFor="prefix" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Prefix</label>
-                                <input type="text" name="prefix" id="prefix" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Bill number prefix" required="" value={billNumberConfiguration.prefix} onChange={handleInputChange} />
+                                <input type="text" name="prefix" id="prefix" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Bill number prefix" value={billNumberConfiguration.prefix} onChange={handleInputChange} />
                             </div>
                             <div>
                                 <label htmlFor="suffix" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Suffix</label>
-                                <input type="text" name="suffix" id="suffix" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Bill number suffix" required="" value={billNumberConfiguration.suffix} onChange={handleInputChange} />
+                                <input type="text" name="suffix" id="suffix" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Bill number suffix" value={billNumberConfiguration.suffix} onChange={handleInputChange} />
                             </div>
                             <div>
                                 <label htmlFor="startingNumber" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Starting Number</label>
-                                <input type="number" name="startingNumber" id="startingNumber" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Starting number" required="" value={billNumberConfiguration.startingNumber} onChange={handleInputChange} />
+                                <input type="number" name="startingNumber" id="startingNumber" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Starting number" required value={billNumberConfiguration.startingNumber} onChange={handleInputChange} />
                             </div>
                             <div>
                                 <label htmlFor="lastUsedNumber" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Last Used Number</label>
-                                <input type="text" name="lastUsedNumber" id="lastUsedNumber" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Last used number" required="" value={billNumberConfiguration.lastUsedNumber} readOnly />
+                                <input type="text" name="lastUsedNumber" id="lastUsedNumber" className="bg-gray-100 dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Last used number" value={billNumberConfiguration.lastUsedNumber} readOnly />
                             </div>
                         </div>
                         <div className="flex justify-end space-x-3">
                             <button onClick={() => setIsEdit(false)} className="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:ring-gray-300 rounded-lg border border-gray-200 hover:text-gray-900 focus:z-10 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-500 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-600">
                                 Cancel
                             </button>
-                            <button onClick={saveOrUpdateBillNumberConfiguration} className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 rounded-lg dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
+                            <button type="submit" className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 rounded-lg dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
                                 <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
                                     <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                 </svg>
                                 Save changes
                             </button>
                         </div>
-                    </>
+                    </form>
                 }
             </div>
         </>
@@ -312,7 +318,8 @@ function ReceiptNumberConfigurationComponent() {
         setReceiptNumberConfiguration((prev) => ({ ...prev, [name]: value }));
     }
 
-    const saveOrUpdateReceiptNumberConfiguration = async () => {
+    const saveOrUpdateReceiptNumberConfiguration = async (e) => {
+        e.preventDefault();
         showLoader();
         if (receiptNumberConfiguration.id) {
             NumberConfigurationService.updateReceiptNumberConfigurationAsync(receiptNumberConfiguration.id, receiptNumberConfiguration).then(data => {
@@ -379,37 +386,37 @@ function ReceiptNumberConfigurationComponent() {
                     </div>
                 }
                 {isEdit &&
-                    <>
+                    <form onSubmit={saveOrUpdateReceiptNumberConfiguration}>
                         <div className="grid gap-6 mb-8 sm:grid-cols-2">
                             <div>
                                 <label htmlFor="prefix" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Prefix</label>
-                                <input type="text" name="prefix" id="prefix" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Receipt number prefix" required="" value={receiptNumberConfiguration.prefix} onChange={handleInputChange} />
+                                <input type="text" name="prefix" id="prefix" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Receipt number prefix" value={receiptNumberConfiguration.prefix} onChange={handleInputChange} />
                             </div>
                             <div>
                                 <label htmlFor="suffix" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Suffix</label>
-                                <input type="text" name="suffix" id="suffix" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Receipt number suffix" required="" value={receiptNumberConfiguration.suffix} onChange={handleInputChange} />
+                                <input type="text" name="suffix" id="suffix" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Receipt number suffix" value={receiptNumberConfiguration.suffix} onChange={handleInputChange} />
                             </div>
                             <div>
                                 <label htmlFor="startingNumber" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Starting Number</label>
-                                <input type="number" name="startingNumber" id="startingNumber" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Starting number" required="" value={receiptNumberConfiguration.startingNumber} onChange={handleInputChange} />
+                                <input type="number" name="startingNumber" id="startingNumber" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Starting number" required value={receiptNumberConfiguration.startingNumber} onChange={handleInputChange} />
                             </div>
                             <div>
                                 <label htmlFor="lastUsedNumber" className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Last Used Number</label>
-                                <input type="text" name="lastUsedNumber" id="lastUsedNumber" className="bg-white dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Last used number" required="" value={receiptNumberConfiguration.lastUsedNumber} readOnly />
+                                <input type="text" name="lastUsedNumber" id="lastUsedNumber" className="bg-gray-100 dark:bg-gray-800 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-3 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Last used number" value={receiptNumberConfiguration.lastUsedNumber} readOnly />
                             </div>
                         </div>
                         <div className="flex justify-end space-x-3">
                             <button onClick={() => setIsEdit(false)} className="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:ring-gray-300 rounded-lg border border-gray-200 hover:text-gray-900 focus:z-10 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-500 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-600">
                                 Cancel
                             </button>
-                            <button onClick={saveOrUpdateReceiptNumberConfiguration} className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 rounded-lg dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
+                            <button type="submit" className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 rounded-lg dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
                                 <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
                                     <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                 </svg>
                                 Save changes
                             </button>
                         </div>
-                    </>
+                    </form>
                 }
             </div>
         </>

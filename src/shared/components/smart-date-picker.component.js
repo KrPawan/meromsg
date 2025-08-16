@@ -1,59 +1,28 @@
+import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
-import { OrgService } from '@/services';
 import DatePickerComponent from './date-picker.component';
-import NepaliDatePickerComponent from './nepali-date-picker.component';
 import EnglishDatePickerComponent from './english-date-picker.component';
+import NepaliDatePickerComponent from './nepali-date-picker.component';
 
-export default function SmartDatePickerComponent({ 
-    id, 
-    name, 
-    className, 
-    placeholder, 
-    onChange, 
-    value, 
-    format, 
+export default function SmartDatePickerComponent({
+    id,
+    name,
+    className,
+    placeholder,
+    onChange,
+    value,
+    format,
     nepaliValue,
     calendarType: propCalendarType = null // New prop for live preview
 }) {
     const [calendarType, setCalendarType] = useState('BOTH');
-    const [isLoading, setIsLoading] = useState(true);
+    const { data } = useSession();
 
     useEffect(() => {
-        // If calendarType prop is provided, use it (for live preview)
-        if (propCalendarType) {
-            setCalendarType(propCalendarType);
-            setIsLoading(false);
-        } else {
-            // Otherwise, load from org details (for normal usage)
-            loadOrgCalendarConfig();
-        }
-    }, [propCalendarType]);
-
-    const loadOrgCalendarConfig = async () => {
-        try {
-            await new Promise(resolve => setTimeout(resolve, 100)); // Small delay for service load
-            const orgDetails = await OrgService.getOrgAsync();
-            if (orgDetails && orgDetails.calendarType) {
-                setCalendarType(orgDetails.calendarType);
-            } else {
-                setCalendarType('BOTH'); // Default if no config
-            }
-        } catch (error) {
-            console.error('Failed to load org calendar config:', error);
-            setCalendarType('BOTH'); // Default on error
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    if (isLoading) {
-        return (
-            <div className={`${className} animate-pulse bg-gray-200 rounded`}>
-                <div className="h-10 bg-gray-300 rounded"></div>
-            </div>
-        );
-    }
-
+        if (data && data.org && data.org.calendarType)
+            setCalendarType(data.org.calendarType)
+    }, [data]);
+   
     // Create a wrapper function to maintain compatibility with existing handleInputChange functions
     const handleDateChange = (engDate, nepaliDate) => {
         if (onChange) {
@@ -66,7 +35,7 @@ export default function SmartDatePickerComponent({
                     if (calendarType === 'BS' && nepaliDate) {
                         dateValue = nepaliDate;
                     }
-                    
+
                     // Create a more robust synthetic event object
                     const event = {
                         target: {
@@ -80,8 +49,8 @@ export default function SmartDatePickerComponent({
                             value: dateValue || ''
                         },
                         type: 'change',
-                        preventDefault: () => {},
-                        stopPropagation: () => {}
+                        preventDefault: () => { },
+                        stopPropagation: () => { }
                     };
                     onChange(event);
                 } else {
