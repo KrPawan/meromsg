@@ -10,9 +10,11 @@ export default class OrgRepository {
         this.departmentTable = new Database(Department, user);
         this.locationTable = new Database(Location, user);
     }
-
     async getOrgAsync(tenantId) {
-        return await this.orgTable.singleOrDefault({ "tenantId": { [Database.Operators.EQUALS]: tenantId } });
+        console.log(tenantId);
+        let org = await this.orgTable.singleOrDefault({ "tenantId": { [Database.Operators.EQUALS]: tenantId } });
+        console.log(org);
+        return org;
     }
 
     async updateOrgAsync(orgId, org) {

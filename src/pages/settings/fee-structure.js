@@ -3,6 +3,7 @@ import { FeeStructureItemComponent, FeeStructureItemShimmer, NoResultFoundCompon
 import { FeeStructureHelper } from "@/shared/extensions";
 import { AddOrUpdateFeeStructureModal } from "@/shared/modals";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 
 export default function FeeStructureComponent() {
 
@@ -13,12 +14,14 @@ export default function FeeStructureComponent() {
     const [classFeeStructures, setClassFeeStructures] = useState([]);
     const [filteredClassFeeStructures, setFilteredClassFeeStructures] = useState([]);
     const [isPopupVisible, setIsPopupVisible] = useState(false);
+    const [hasClasses, setHasClasses] = useState(false);
 
     const [selectedClass, setSelectedClass] = useState();
 
     const getAllClassFeeStructures = () => {
         setIsDataLoading(true);
         ClassService.getOnlyClasses().then(classesData => {
+            setHasClasses(classesData && classesData.length > 0);
             Promise.all([FeesService.getAllFeeComponentsAsync(), FeesService.getAllFeeStructuresAsync()])
                 .then(([feeComponentsData, feeStructuresData]) => {
                     setIsDataLoading(false);
@@ -101,15 +104,43 @@ export default function FeeStructureComponent() {
                             </form>
                         </div>
                     </div>
-                    <div className="grid gap-4 mb-8 sm:grid-cols-2">
-                        {isDataLoading && Array.from(Array(2).keys()).map(key => <FeeStructureItemShimmer key={key} />)}
-                        {!isDataLoading && filteredClassFeeStructures.length > 0 && filteredClassFeeStructures.map((cls, index) =>
-                            <div key={`${index}`} className="mb-3">
-                                <FeeStructureItemComponent selectedClass={cls} showTitle={true} openModal={openModal} />
+                    
+                    {/* Show message when no classes exist */}
+                    {!isDataLoading && !hasClasses && (
+                        <div className="text-center flex flex-col items-center justify-center h-64 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+                            <svg className="w-16 h-16 mb-4 text-gray-400 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                            </svg>
+                            <h3 className="mb-2 text-xl font-semibold text-gray-700 dark:text-gray-300">No Classes Found</h3>
+                            <p className="mb-6 text-gray-500 dark:text-gray-400 max-w-md">
+                                You need to create classes first before you can set up fee structures.
+                            </p>
+                            <Link 
+                                href="/settings/classes" 
+                                className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-500"
+                            >
+                                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                </svg>
+                                Create Your First Class
+                            </Link>
+                        </div>
+                    )}
+
+                    {/* Show fee structures when classes exist */}
+                    {hasClasses && (
+                        <>
+                            <div className="grid gap-4 mb-8 sm:grid-cols-2">
+                                {isDataLoading && Array.from(Array(2).keys()).map(key => <FeeStructureItemShimmer key={key} />)}
+                                {!isDataLoading && filteredClassFeeStructures.length > 0 && filteredClassFeeStructures.map((cls, index) =>
+                                    <div key={`${index}`} className="mb-3">
+                                        <FeeStructureItemComponent selectedClass={cls} showTitle={true} openModal={openModal} />
+                                    </div>
+                                )}
                             </div>
-                        )}
-                    </div>
-                    {!isDataLoading && filteredClassFeeStructures.length == 0 && <NoResultFoundComponent />}
+                            {!isDataLoading && filteredClassFeeStructures.length == 0 && <NoResultFoundComponent />}
+                        </>
+                    )}
                 </div>
             </section>
 

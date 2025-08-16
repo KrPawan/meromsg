@@ -331,10 +331,22 @@ export default function StudentsComponent() {
                                             <td className="px-4 py-3">{student.classname + (student.sectionname && ` - ${student.sectionname}`)}</td>
                                             <td className="px-4 py-3">{student.regNo}</td>
                                             <td className="px-4 py-3">{student.emergencyContact}</td>
-                                            <td className="px-2 py-3 flex flex-col space-y-1 min-w-[140px]">
-                                                <Link href={`/students/${student.id}`} className="text-blue-600 hover:underline text-left">Detail</Link>
-                                                <button onClick={() => { setFeeModalStudent(student); showModal('addOrUpdateFeeStructureModal'); }} className="text-indigo-600 hover:underline text-left">Pay Fee</button>
-                                                <button onClick={() => handlePromoteSingle(student.id)} className="text-green-600 hover:underline text-left">Promote</button>
+                                            <td className="px-2 py-3 min-w-[140px]">
+                                                <div className="flex flex-row flex-wrap md:flex-nowrap gap-2 md:gap-4 items-center">
+                                                    <Link href={`/students/${student.id}`} className="text-blue-600 hover:underline text-left whitespace-nowrap">Detail</Link>
+                                                    <button
+                                                        onClick={() => { setFeeModalStudent(student); showModal('addOrUpdateFeeStructureModal'); }}
+                                                        className="text-indigo-600 hover:underline text-left whitespace-nowrap"
+                                                    >
+                                                        Pay Fee
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handlePromoteSingle(student.id)}
+                                                        className="text-green-600 hover:underline text-left whitespace-nowrap"
+                                                    >
+                                                        Promote
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     ))}

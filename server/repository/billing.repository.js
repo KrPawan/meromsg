@@ -4,6 +4,7 @@ import NumberConfigurationRepository from "./number-configuration.repository";
 import OrgRepository from "./org.repository";
 import StudentFeeRepository from "./student-fee.repository";
 import StudentRepository from "./student.repository";
+import WebhookService from "../services/webhook.service";
 
 export default class BillingRepository {
 
@@ -14,6 +15,7 @@ export default class BillingRepository {
         this.numberConfigurationRepository = new NumberConfigurationRepository(user);
         this.orgRepository = new OrgRepository(user);
         this.studentRepository = new StudentRepository(user);
+        this.webhookService = new WebhookService(user);
     }
 
     async getPendingBillsAsync(studentId) {
@@ -74,8 +76,25 @@ export default class BillingRepository {
 
     async getBillAsync(billId) {
         let billing = await this.billingTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: billId } });
+        
+        // Check if billing exists before accessing properties
+        if (!billing) {
+            throw new Error(`Billing record with ID ${billId} not found`);
+        }
         const billDetails = await this.billDetailsTable.fetchAsync({ "billId": { [Database.Operators.EQUALS]: billId } })
-        billing.feeComponents = billDetails || JSON.parse(billing.feeComponents);
+        // Safely parse feeComponents if it exists
+        if (billing.feeComponents) {
+            try {
+                billing.feeComponents = billDetails || JSON.parse(billing.feeComponents);
+
+            } catch (error) {
+                console.warn(`Failed to parse feeComponents for billing ${billId}:`, error);
+                billing.feeComponents = [];
+            }
+        } else {
+            billing.feeComponents = [];
+        }
+        
         billing.billId = billing.id;
         return billing;
     }
@@ -109,6 +128,18 @@ export default class BillingRepository {
         })
 
         await this.studentFeeRepository.updateStudentFeeEstimatesAsync(pendingFeeEstimates);
+
+        // Send webhook to PHP application
+        try {
+            const savedBill = await this.getBillAsync(billId);
+            const studentData = await this.getStudentDataAsync(studentId);
+            // Pass the original feeComponents array, not the parsed one
+            await this.webhookService.sendBillingCreated(savedBill, studentData, billDetails.feeComponents ? JSON.parse(billDetails.feeComponents) : []);
+        } catch (error) {
+            console.error('Failed to send billing creation webhook:', error);
+            // Don't throw error to avoid breaking the main flow
+        }
+
         return billId;
     }
 
@@ -129,7 +160,18 @@ export default class BillingRepository {
         this.numberConfigurationRepository.updateLastUsedBillNumberAsync(billNumberConfiguration.id, billNumberConfiguration);
         billDetails.feeComponents = JSON.stringify(billDetails.feeComponents);
         const billId = await this.billingTable.insertAsync(billDetails);
-
+        
+        // Send webhook to PHP application
+        try {
+            const savedBill = await this.getBillAsync(billId);
+            const studentData = await this.getStudentDataAsync(studentId);
+            // Pass the original feeComponents array, not the parsed one
+            await this.webhookService.sendBillingCreated(savedBill, studentData, billDetails.feeComponents ? JSON.parse(billDetails.feeComponents) : []);
+        } catch (error) {
+            console.error('Failed to send custom billing creation webhook:', error);
+            // Don't throw error to avoid breaking the main flow
+        }
+        
         return billId;
     }
 
@@ -149,5 +191,22 @@ export default class BillingRepository {
 
     async regenerateStudentEstimateAsync(studentId) {
         return await this.studentFeeRepository.reGenerateStudentFeeEstimateAsync(studentId);
+    }
+
+    /**
+     * Get student data for webhook
+     * @param {number} studentId - Student ID
+     * @returns {Object} Student data
+     */
+    async getStudentDataAsync(studentId) {
+        try {
+            // Import StudentRepository dynamically to avoid circular dependency
+            const { default: StudentRepository } = await import('./student.repository');
+            const studentRepository = new StudentRepository(this.user);
+            return await studentRepository.getStudentAsync(studentId);
+        } catch (error) {
+            console.error('Failed to get student data for webhook:', error);
+            return null;
+        }
     }
 }
