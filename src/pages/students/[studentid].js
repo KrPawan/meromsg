@@ -1,5 +1,5 @@
 import { ClassService, ExaminationService, FeesService, FileUploadService, IdCardConfigService, OrgService, PaymentService, StudentService } from '@/services';
-import { AddOrUpdateStudentModal, CustomFeePaymentModal, FeeComponentSelectorModal, StudentFeePaymentModal } from '@/shared/modals';
+import { AddOrUpdateStudentModal, CustomFeePaymentModal, FeeComponentSelectorModal, StudentFeePaymentModal, StudentFeeComponentManagerModal } from '@/shared/modals';
 import { FeePaymentReceiptsComponent } from '@/shared/components';
 import { Constants } from '@/shared/models';
 import { useRouter } from 'next/router';
@@ -32,8 +32,14 @@ export default function StudentDetails() {
     const [studentPayments, setStudentPayments] = useState([]);
     const [selectedBillId, setSelectedBillId] = useState(null);
 
+    // Student fee component management states
+    const [editingStudentFeeComponent, setEditingStudentFeeComponent] = useState(null);
+    const [editStudentFeeAmount, setEditStudentFeeAmount] = useState('');
+    const [studentFeeLoading, setStudentFeeLoading] = useState(false);
+    const [showStudentFeeModal, setShowStudentFeeModal] = useState(false);
+
     const fetchStudent = async () => {
-        StudentService.getStudentsAsync(studentid).then(data => {
+        StudentService.getStudentAsync(studentid).then(data => {
             setCurrentStudent(data);
         }).catch(err => { });
     };
@@ -106,10 +112,24 @@ export default function StudentDetails() {
     }
 
     const handlePromoteStudent = () => {
-        setShowPromoteModal(true);
-        setPromoteTargetClassId("");
-        setPromoteTargetSectionId("");
-    };
+        if (!promoteTargetClassId || !promoteTargetSectionId) {
+            alert('Please select both target class and section');
+            return;
+        }
+        setPromoteLoading(true);
+        StudentService.promoteStudentsAsync(currentStudent.classId, promoteTargetClassId, promoteTargetSectionId, [currentStudent.id])
+            .then(response => {
+                alert('Student promoted successfully');
+                setShowPromoteModal(false);
+                fetchStudent();
+            })
+            .catch(error => {
+                alert('Failed to promote student');
+            })
+            .finally(() => {
+                setPromoteLoading(false);
+            });
+    }
 
     const handlePromoteSubmit = async () => {
         setPromoteLoading(true);
@@ -126,9 +146,10 @@ export default function StudentDetails() {
         }
     };
 
-    const startClassFeeEdit = (component, override) => {
+    const startClassFeeEdit = (component, amount) => {
         setEditingClassComponent(component.id);
-        setEditClassAmount(override ? override.amount.toString() : component.amount.toString());
+        // If amount is provided (student override), use it; otherwise use class amount
+        setEditClassAmount(amount ? amount.toString() : component.amount.toString());
     };
 
     const cancelClassFeeEdit = () => {
@@ -136,32 +157,48 @@ export default function StudentDetails() {
         setEditClassAmount('');
     };
 
-    const saveClassFeeEdit = async (feeComponentId) => {
-        if (!editClassAmount || editClassAmount <= 0) return;
+    const saveClassFeeEdit = async (componentId) => {
+        if (!editClassAmount || parseFloat(editClassAmount) <= 0) {
+            alert('Please enter a valid amount');
+            return;
+        }
 
         setClassFeeLoading(true);
         try {
-            await StudentService.assignFeeComponent(studentid, feeComponentId, parseFloat(editClassAmount));
+            // Find the component to get feeComponentId
+            const component = feeTabData.classComponents.find(comp => comp.id === componentId);
+            if (!component) {
+                throw new Error('Component not found');
+            }
+
+            // Create or update student-specific fee component
+            await StudentService.assignFeeComponent(
+                studentid, 
+                component.feeComponentId, 
+                parseFloat(editClassAmount)
+            );
+            
+            // Update local state to reflect the change
+            setFeeTabData(prev => ({
+                ...prev,
+                studentComponents: [
+                    ...prev.studentComponents.filter(comp => comp.feeComponentId !== component.feeComponentId),
+                    {
+                        id: Date.now(), // Temporary ID for local state
+                        studentId: studentid,
+                        feeComponentId: component.feeComponentId,
+                        amount: parseFloat(editClassAmount),
+                        frequency: component.frequency
+                    }
+                ]
+            }));
+            
             setEditingClassComponent(null);
             setEditClassAmount('');
-
-            // Refresh fee components data
-            if (studentid && currentStudent) {
-                Promise.all([
-                    FeesService.getClassFeeStructuresAsync(currentStudent.classId),
-                    StudentService.getStudentFeeComponents(studentid)
-                ]).then(([classComponentsData, studentComponentsData]) => {
-                    setAllFeeComponents(classComponentsData.feeComponents);
-                    setFeeTabData(prev => ({
-                        classComponents: classComponentsData.feeStructures || [],
-                        studentComponents: studentComponentsData || []
-                    }));
-                });
-            }
-            alert('Class fee override updated successfully');
+            alert('Student fee amount updated successfully!');
         } catch (error) {
-            console.error('Failed to update class fee override:', error);
-            alert('Failed to update class fee override. Please try again.');
+            console.error('Failed to update fee component:', error);
+            alert('Failed to update fee component. Please try again.');
         } finally {
             setClassFeeLoading(false);
         }
@@ -172,89 +209,208 @@ export default function StudentDetails() {
         setIsPopupOpen(true);
     };
 
+    // Student fee component management functions
+    const handleEditStudentFeeComponent = (component) => {
+
+        setEditingStudentFeeComponent(component.feeComponentId);
+        setEditStudentFeeAmount(component.amount.toString());
+    };
+
+    const handleSaveStudentFeeEdit = async () => {
+        if (!editStudentFeeAmount || parseFloat(editStudentFeeAmount) <= 0) {
+            alert('Please enter a valid amount');
+            return;
+        }
+
+        setStudentFeeLoading(true);
+        try {
+            await StudentService.assignFeeComponent(
+                studentid, 
+                editingStudentFeeComponent, 
+                parseFloat(editStudentFeeAmount)
+            );
+            
+            // Update local state
+            setFeeTabData(prev => ({
+                ...prev,
+                studentComponents: prev.studentComponents.map(comp => 
+                    comp.feeComponentId === editingStudentFeeComponent 
+                        ? { ...comp, amount: parseFloat(editStudentFeeAmount) }
+                        : comp
+                )
+            }));
+            
+            setEditingStudentFeeComponent(null);
+            setEditStudentFeeAmount('');
+            alert('Fee component updated successfully!');
+
+        } catch (error) {
+            console.error('Failed to update fee component:', error);
+            alert('Failed to update fee component. Please try again.');
+        } finally {
+            setStudentFeeLoading(false);
+        }
+    };
+
+    const handleCancelStudentFeeEdit = () => {
+        setEditingStudentFeeComponent(null);
+        setEditStudentFeeAmount('');
+    };
+
+    const handleRemoveStudentFeeComponent = async (componentId) => {
+        if (!confirm('Are you sure you want to remove this fee component from the student?')) {
+            return;
+        }
+
+        try {
+            // Find the component to get feeComponentId
+            const component = feeTabData.studentComponents.find(comp => comp.id === componentId);
+            if (component) {
+                await StudentService.unassignFeeComponent(studentid, component.feeComponentId);
+                
+                // Update local state
+                setFeeTabData(prev => ({
+                    ...prev,
+                    studentComponents: prev.studentComponents.filter(comp => comp.id !== componentId)
+                }));
+                
+                alert('Fee component removed successfully!');
+            }
+        } catch (error) {
+            console.error('Failed to remove fee component:', error);
+            alert('Failed to remove fee component. Please try again.');
+        }
+    };
+
+    const openStudentFeeModal = () => {
+        setShowStudentFeeModal(true);
+    };
+
+    const refreshFeeComponents = () => {
+        if (studentid && currentStudent) {
+            Promise.all([
+                FeesService.getClassFeeStructuresAsync(currentStudent.classId),
+                StudentService.getStudentFeeComponents(studentid)
+            ]).then(([classComponentsData, studentComponentsData]) => {
+                setAllFeeComponents(classComponentsData.feeComponents);
+                setFeeTabData(prev => ({
+                    classComponents: classComponentsData.feeStructures || [],
+                    studentComponents: studentComponentsData || []
+                }));
+            });
+        }
+    };
+
     return (
-        <div>
-            <section className="bg-gray-50 dark:bg-gray-900 p-3 sm:p-5">
-                <div className="mx-auto max-w-screen-xl px-4 lg:px-4">
-                    <div className="bg-white dark:bg-gray-800 relative shadow-lg sm:rounded-lg overflow-hidden">
+        <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+            <section className="p-4 py-8 antialiased md:py-12">
+                <div className="mx-auto max-w-screen-xl px-4 2xl:px-0">
+                    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
                         {/* Tab Navigation */}
-                        <div className="border-b border-gray-200 dark:border-gray-700">
-                            <nav className="flex space-x-8 px-6" aria-label="Tabs">
+                        <div className="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+                            <nav className="flex flex-wrap justify-center sm:justify-start space-x-1 sm:space-x-8 px-4 sm:px-6" aria-label="Tabs">
                                 <button
                                     onClick={() => setActiveTab('profile')}
-                                    className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'profile'
+                                    className={`py-4 px-3 sm:px-1 border-b-2 font-medium text-sm transition-all duration-200 ${activeTab === 'profile'
                                         ? 'border-blue-500 text-blue-600 dark:text-blue-400'
                                         : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
                                         }`}
                                 >
-                                    Profile Details
+                                    <span className="hidden sm:inline">Profile Details</span>
+                                    <span className="sm:hidden">Profile</span>
                                 </button>
                                 <button
                                     onClick={() => setActiveTab('exams')}
-                                    className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'exams'
+                                    className={`py-4 px-3 sm:px-1 border-b-2 font-medium text-sm transition-all duration-200 ${activeTab === 'exams'
                                         ? 'border-blue-500 text-blue-600 dark:text-blue-400'
                                         : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
                                         }`}
                                 >
-                                    Exam Marks
+                                    <span className="hidden sm:inline">Exam Marks</span>
+                                    <span className="sm:hidden">Exams</span>
                                 </button>
                                 <button
                                     onClick={() => setActiveTab('idcard')}
-                                    className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'idcard'
+                                    className={`py-4 px-3 sm:px-1 border-b-2 font-medium text-sm transition-all duration-200 ${activeTab === 'idcard'
                                         ? 'border-blue-500 text-blue-600 dark:text-blue-400'
                                         : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
                                         }`}
                                 >
-                                    Identity Card
+                                    <span className="hidden sm:inline">Identity Card</span>
+                                    <span className="sm:hidden">ID Card</span>
                                 </button>
                                 <button
                                     onClick={() => setActiveTab('feecomponents')}
-                                    className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'feecomponents'
+                                    className={`py-4 px-3 sm:px-1 border-b-2 font-medium text-sm transition-all duration-200 ${activeTab === 'feecomponents'
                                         ? 'border-blue-500 text-blue-600 dark:text-blue-400'
                                         : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
                                         }`}
                                 >
-                                    Fees and Payments
+                                    <span className="hidden sm:inline">Fees and Payments</span>
+                                    <span className="sm:hidden">Fees</span>
                                 </button>
                             </nav>
                         </div>
-                        <div className="py-8 px-4 lg:px-8">
+                        
+                        <div className="py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
                             {activeTab === 'profile' && (
-                                <div className="lg:grid lg:grid-cols-2 lg:gap-8 xl:gap-16">
+                                <div className="space-y-6">
                                     {currentStudent && <StudentProfile currentStudent={currentStudent} showModal={showModal} setCurrentStudent={setCurrentStudent} />}
                                     {!currentStudent && <StudentProfileShimmer />}
                                     {currentStudent && (
-                                        <div className="mt-6 flex justify-end">
-                                            <button onClick={handlePromoteStudent} className="px-4 py-2 rounded bg-green-600 text-white font-semibold shadow hover:bg-green-700">Promote</button>
+                                        <div className="flex justify-center sm:justify-end pt-6 border-t border-gray-200 dark:border-gray-700">
+                                            <button 
+                                                onClick={handlePromoteStudent} 
+                                                className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105"
+                                            >
+                                                <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
+                                                </svg>
+                                                Promote Student
+                                            </button>
                                         </div>
                                     )}
                                     {showPromoteModal && (
-                                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-                                            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 w-full max-w-md">
-                                                <h2 className="text-lg font-bold mb-4 text-gray-900 dark:text-white">Promote Student to</h2>
-                                                <div className="mb-4">
-                                                    <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Target Class</label>
-                                                    <select className="w-full p-2 rounded border dark:bg-gray-700 dark:text-white" value={promoteTargetClassId} onChange={e => setPromoteTargetClassId(e.target.value)}>
-                                                        <option value="" disabled>Select class</option>
-                                                        {allClasses.filter(cls => cls.id !== currentStudent.classId).map(cls => (
-                                                            <option key={cls.id} value={cls.id}>{cls.name}</option>
-                                                        ))}
-                                                    </select>
-                                                </div>
-                                                {promoteTargetClassId && (
-                                                    <div className="mb-4">
-                                                        <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Target Section</label>
-                                                        <select className="w-full p-2 rounded border dark:bg-gray-700 dark:text-white" value={promoteTargetSectionId} onChange={e => setPromoteTargetSectionId(e.target.value)}>
-                                                            <option value="" disabled>Select section</option>
-                                                            {allClasses.find(cls => cls.id == promoteTargetClassId)?.sections.map(sec => (
-                                                                <option key={sec.id} value={sec.id}>{sec.name}</option>
+                                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm p-4">
+                                            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
+                                                <h2 className="text-xl font-bold mb-6 text-gray-900 dark:text-white">Promote Student to</h2>
+                                                <div className="space-y-4">
+                                                    <div>
+                                                        <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Target Class</label>
+                                                        <select className="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200" value={promoteTargetClassId} onChange={e => setPromoteTargetClassId(e.target.value)}>
+                                                            <option value="" disabled>Select class</option>
+                                                            {allClasses.filter(cls => cls.id !== currentStudent?.classId).map(cls => (
+                                                                <option key={cls.id} value={cls.id}>{cls.name}</option>
                                                             ))}
                                                         </select>
                                                     </div>
-                                                )}
-                                                <div className="flex justify-end space-x-2 mt-6">
-                                                    <button className="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200" onClick={() => setShowPromoteModal(false)} disabled={promoteLoading}>Cancel</button>
-                                                    <button className="px-4 py-2 rounded bg-green-600 text-white" onClick={handlePromoteSubmit} disabled={!promoteTargetClassId || !promoteTargetSectionId || promoteLoading}>{promoteLoading ? 'Promoting...' : 'Promote'}</button>
+                                                    {promoteTargetClassId && allClasses.find(cls => cls.id == promoteTargetClassId)?.sections?.length > 0 && (
+                                                        <div>
+                                                            <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Target Section</label>
+                                                            <select className="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200" value={promoteTargetSectionId} onChange={e => setPromoteTargetSectionId(e.target.value)}>
+                                                                <option value="" disabled>Select section</option>
+                                                                {allClasses.find(cls => cls.id == promoteTargetClassId)?.sections.map(sec => (
+                                                                    <option key={sec.id} value={sec.id}>{sec.name}</option>
+                                                                ))}
+                                                            </select>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <div className="flex justify-end space-x-3 mt-8">
+                                                    <button 
+                                                        className="px-6 py-3 rounded-xl bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors duration-200" 
+                                                        onClick={() => setShowPromoteModal(false)} 
+                                                        disabled={promoteLoading}
+                                                    >
+                                                        Cancel
+                                                    </button>
+                                                    <button 
+                                                        className="px-6 py-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-medium transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed" 
+                                                        onClick={handlePromoteSubmit} 
+                                                        disabled={!promoteTargetClassId || (allClasses.find(cls => cls.id == promoteTargetClassId)?.sections?.length > 0 && !promoteTargetSectionId) || promoteLoading}
+                                                    >
+                                                        {promoteLoading ? 'Promoting...' : 'Promote'}
+                                                    </button>
                                                 </div>
                                             </div>
                                         </div>
@@ -262,50 +418,61 @@ export default function StudentDetails() {
                                 </div>
                             )}
                             {activeTab === 'exams' && (
-                                <div className="mt-2">
-                                    <h2 className="text-lg font-bold mb-4 text-gray-900 dark:text-white">Exam-wise Marks</h2>
+                                <div className="space-y-6">
+                                    <div className="flex items-center justify-between">
+                                        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Exam Marks</h2>
+                                    </div>
                                     <ExamMarksTable examMarks={examMarks} />
                                 </div>
                             )}
                             {activeTab === 'idcard' && (
                                 idCardConfig && Object.keys(idCardConfig).length > 0 ? (
-                                    <div className="flex flex-col items-center mt-6">
-                                        <div className="mb-8">
-                                            <div className="flex space-x-1 bg-gray-100 dark:bg-gray-700 rounded-xl p-1">
-                                                <button
-                                                    onClick={() => setIdCardSide('front')}
-                                                    className={`px-8 py-3 rounded-lg font-medium text-sm transition-all duration-200 ${idCardSide === 'front'
-                                                        ? 'bg-white dark:bg-gray-600 text-primary-600 dark:text-primary-400 shadow-md'
-                                                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
-                                                        }`}
-                                                >
-                                                    <div className="flex items-center space-x-2">
-                                                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                                                            <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
-                                                        </svg>
-                                                        <span>Front View</span>
-                                                    </div>
-                                                </button>
-                                                <button
-                                                    onClick={() => setIdCardSide('back')}
-                                                    className={`px-8 py-3 rounded-lg font-medium text-sm transition-all duration-200 ${idCardSide === 'back'
-                                                        ? 'bg-white dark:bg-gray-600 text-primary-600 dark:text-primary-400 shadow-md'
-                                                        : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
-                                                        }`}
-                                                >
-                                                    <div className="flex items-center space-x-2">
-                                                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                                                            <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
-                                                        </svg>
-                                                        <span>Back View</span>
-                                                    </div>
-                                                </button>
+                                    <div className="space-y-8">
+                                        <div className="text-center">
+                                            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Student Identity Card</h2>
+                                            <p className="text-gray-600 dark:text-gray-400">View and print the student's ID card</p>
+                                        </div>
+                                        
+                                        <div className="flex flex-col items-center">
+                                            <div className="mb-8">
+                                                <div className="flex space-x-1 bg-gray-100 dark:bg-gray-700 rounded-xl p-1">
+                                                    <button
+                                                        onClick={() => setIdCardSide('front')}
+                                                        className={`px-6 sm:px-8 py-3 rounded-lg font-medium text-sm transition-all duration-200 ${idCardSide === 'front'
+                                                            ? 'bg-white dark:bg-gray-600 text-blue-600 dark:text-blue-400 shadow-md'
+                                                            : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
+                                                            }`}
+                                                    >
+                                                        <div className="flex items-center space-x-2">
+                                                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                                <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
+                                                            </svg>
+                                                            <span className="hidden sm:inline">Front View</span>
+                                                            <span className="sm:hidden">Front</span>
+                                                        </div>
+                                                    </button>
+                                                    <button
+                                                        onClick={() => setIdCardSide('back')}
+                                                        className={`px-6 sm:px-8 py-3 rounded-lg font-medium text-sm transition-all duration-200 ${idCardSide === 'back'
+                                                            ? 'bg-white dark:bg-gray-600 text-blue-600 dark:text-blue-400 shadow-md'
+                                                            : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
+                                                            }`}
+                                                    >
+                                                        <div className="flex items-center space-x-2">
+                                                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                                <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
+                                                            </svg>
+                                                            <span className="hidden sm:inline">Back View</span>
+                                                            <span className="sm:hidden">Back</span>
+                                                        </div>
+                                                    </button>
+                                                </div>
                                             </div>
 
                                             <div className="w-full flex justify-center">
                                                 <div
                                                     id="id-card-print"
-                                                    className="bg-white border rounded-lg shadow-lg p-0 my-8"
+                                                    className="bg-white border rounded-xl shadow-xl p-0 my-8"
                                                     style={idCardConfig.orientation === 'landscape'
                                                         ? { width: 336, height: 212, minWidth: 336, minHeight: 212, maxWidth: 336, maxHeight: 212, position: 'relative', overflow: 'hidden', fontFamily: 'sans-serif' }
                                                         : { width: 212, height: 336, minWidth: 212, minHeight: 336, maxWidth: 212, maxHeight: 336, position: 'relative', overflow: 'hidden', fontFamily: 'sans-serif' }
@@ -365,16 +532,26 @@ export default function StudentDetails() {
                                                 </div>
                                             </div>
 
-                                            <div className="w-full flex justify-center space-x-4">
-                                                <button onClick={() => printIdCard(idCardConfig.orientation)} className="px-4 py-2 bg-blue-600 text-white rounded shadow hover:bg-blue-700">Print</button>
-                                                <button onClick={() => downloadIdCard(idCardConfig.orientation)} className="px-4 py-2 bg-green-600 text-white rounded shadow hover:bg-green-700">Download</button>
+                                            <div className="w-full flex flex-col sm:flex-row justify-center space-y-3 sm:space-y-0 sm:space-x-4">
+                                                <button onClick={() => printIdCard(idCardConfig.orientation)} className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105">
+                                                    <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                                                    </svg>
+                                                    Print
+                                                </button>
+                                                <button onClick={() => downloadIdCard(idCardConfig.orientation)} className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105">
+                                                    <svg className="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                    </svg>
+                                                    Download
+                                                </button>
                                             </div>
                                         </div>
                                     </div>
                                 ) : (
                                     <div className="flex flex-col items-center mt-12">
-                                        <div className="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-6 rounded-lg shadow-md max-w-lg text-center">
-                                            <svg className="w-8 h-8 mx-auto mb-2 text-yellow-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                                        <div className="bg-yellow-100 dark:bg-yellow-900/20 border-l-4 border-yellow-500 text-yellow-700 dark:text-yellow-400 p-6 rounded-xl shadow-lg max-w-lg text-center">
+                                            <svg className="w-12 h-12 mx-auto mb-4 text-yellow-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20a8 8 0 100-16 8 8 0 000 16z" />
                                             </svg>
                                             <div className="font-semibold text-lg mb-2">ID Card Not Configured</div>
@@ -384,202 +561,318 @@ export default function StudentDetails() {
                                 )
                             )}
                             {activeTab === 'feecomponents' && (
-                                <div>
-                                    {/* Fee Components Section */}
-                                    <div className="mb-8">
-                                        <h2 className="text-lg font-bold mb-4 text-gray-900 dark:text-white">Fee Components</h2>
-                                        <div className="mb-6">
-                                            <h3 className="text-md font-semibold mb-3 text-gray-800 dark:text-gray-200">Class-level Fee Components</h3>
-                                            <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400 mb-6">
-                                                <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                                                    <tr>
-                                                        <th className="px-4 py-2">Component</th>
-                                                        <th className="px-4 py-2">Frequency</th>
-                                                        <th className="px-4 py-2">Class Amount</th>
-                                                        <th className="px-4 py-2">Student Amount</th>
-                                                        <th className="px-4 py-2">Actions</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {feeTabData.classComponents && feeTabData.classComponents.map((fc, idx) => {
-                                                        const override = feeTabData.studentComponents.find(o => o.feeComponentId === fc.feeComponentId);
-                                                        const isEditing = editingClassComponent === fc.id;
-                                                        return (
-                                                            <tr key={fc.id || idx}>
-                                                                <td className="px-4 py-2">{fc.name}</td>
-                                                                <td className="px-4 py-2">{Constants.PayFequency.find(pf => pf.id == fc.payFrequency).name}</td>
-                                                                <td className="px-4 py-2 text-gray-600 dark:text-gray-400">₹{fc.amount}</td>
-                                                                <td className="px-4 py-2">
-                                                                    {isEditing ? (
-                                                                        <input
-                                                                            type="number"
-                                                                            min="0"
-                                                                            step="0.01"
-                                                                            className="w-24 px-2 py-1 rounded border border-gray-300 dark:bg-gray-700 dark:text-white text-sm"
-                                                                            value={editClassAmount}
-                                                                            onChange={e => setEditClassAmount(e.target.value)}
-                                                                        />
-                                                                    ) : (
-                                                                        <span className={`${override ? 'text-blue-600 dark:text-blue-400 font-medium' : 'text-gray-900 dark:text-white'}`}>
-                                                                            ₹{override ? override.amount : fc.amount}
-                                                                        </span>
-                                                                    )}
-                                                                </td>
-                                                                <td className="px-4 py-2">
-                                                                    {isEditing ? (
-                                                                        <div className="flex space-x-1">
-                                                                            <button
-                                                                                onClick={() => saveClassFeeEdit(fc.feeComponentId)}
-                                                                                disabled={classFeeLoading}
-                                                                                className="px-2 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50"
-                                                                            >
-                                                                                {classFeeLoading ? 'Saving...' : 'Save'}
-                                                                            </button>
-                                                                            <button
-                                                                                onClick={cancelClassFeeEdit}
-                                                                                disabled={classFeeLoading}
-                                                                                className="px-2 py-1 text-xs bg-gray-500 text-white rounded hover:bg-gray-600 disabled:opacity-50"
-                                                                            >
-                                                                                Cancel
-                                                                            </button>
-                                                                        </div>
-                                                                    ) : (
-                                                                        <button
-                                                                            onClick={() => startClassFeeEdit(fc, override)}
-                                                                            className="px-2 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700"
-                                                                        >
-                                                                            {override ? 'Edit Override' : 'Set Override'}
-                                                                        </button>
-                                                                    )}
-                                                                </td>
-                                                            </tr>
-                                                        );
-                                                    })}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                        <div className="mb-6">
-                                            <h3 className="text-md font-semibold mb-3 text-gray-800 dark:text-gray-200">Additional Fee Components Assigned to Student</h3>
-                                            <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400 mb-6">
-                                                <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                                                    <tr>
-                                                        <th className="px-4 py-2">Component</th>
-                                                        <th className="px-4 py-2">Frequency</th>
-                                                        <th className="px-4 py-2">Amount</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {feeTabData.studentComponents.map((fc, idx) => {
-                                                        const comp = !feeTabData.classComponents.some(fs => fs.feeComponentId == fc.feeComponentId) ? allFeeComponents.find(c => c.id === fc.feeComponentId) : null;
-                                                        return comp ? (
-                                                            <tr key={fc.id || idx}>
-                                                                <td className="px-4 py-2">{comp.name}</td>
-                                                                <td className="px-4 py-2">{Constants.PayFequency.find(pf => pf.id == comp.payFrequency).name}</td>
-                                                                <td className="px-4 py-2">{fc.amount}</td>
-                                                            </tr>
-                                                        ) : null;
-                                                    })}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                        <div className="flex justify-end space-x-2">
-                                            <button
-                                                className="px-4 py-2 rounded bg-green-600 text-white font-semibold shadow hover:bg-green-700"
-                                                onClick={() => showModal('customFeePaymentModal')}
-                                            >
-                                                Custom Payment
-                                            </button>
-                                            <button
-                                                className="px-4 py-2 rounded bg-blue-600 text-white font-semibold shadow hover:bg-blue-700"
+                                <div className="space-y-6">
+                                    <div className="flex items-center justify-between">
+                                        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Fees and Payments</h2>
+                                        <div className="flex items-center space-x-3">
+                                            <button 
                                                 onClick={() => setShowFeeModal(true)}
+                                                className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors duration-200 shadow-lg hover:shadow-xl"
                                             >
+                                                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                                </svg>
+                                                Add Payment
+                                            </button>
+                                            <button 
+                                                onClick={() => openStudentFeeModal()}
+                                                className="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors duration-200 shadow-lg hover:shadow-xl"
+                                            >
+                                                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                                </svg>
                                                 Manage Fee Components
                                             </button>
                                         </div>
                                     </div>
-
-                                    {/* Payments Section */}
-                                    <div className="border-t border-gray-200 dark:border-gray-700 pt-8">
-                                        <h2 className="text-lg font-bold mb-4 text-gray-900 dark:text-white">Payments</h2>
-                                        {studentPayments.length > 0 ? (
-                                            <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-                                                <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                                                    <tr>
-                                                        <th className="px-4 py-2">Receipt No.</th>
-                                                        <th className="px-4 py-2">Amount</th>
-                                                        <th className="px-4 py-2">Paid On</th>
-                                                        <th className="px-4 py-2">Paid By</th>
-                                                        <th className="px-4 py-2">Payment Method</th>
-                                                        <th className="px-4 py-2">Actions</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {studentPayments.map((payment, idx) => (
-                                                        <tr key={payment.id || idx} className="border-b border-gray-200 dark:border-gray-700">
-                                                            <td className="px-4 py-2">{payment.receiptNumber}</td>
-                                                            <td className="px-4 py-2">₹{payment.amount}</td>
-                                                            <td className="px-4 py-2">{new Date(payment.paidOn).toLocaleDateString()}</td>
-                                                            <td className="px-4 py-2">{payment.paidBy}</td>
-                                                            <td className="px-4 py-2">{payment.paymentMethod}</td>
-                                                            <td className="px-4 py-2">
-                                                                <button
-                                                                    onClick={() => handleViewPaymentReceipt(payment.billId)}
-                                                                    className="px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700"
-                                                                >
-                                                                    View Receipt
-                                                                </button>
-                                                            </td>
+                                    
+                                    {/* Student-Specific Fee Components Section */}
+                                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                                        <div className="flex items-center justify-between mb-6">
+                                            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Student-Specific Fee Components</h3>
+                                            {/* <button 
+                                                onClick={() => openStudentFeeModal()}
+                                                className="inline-flex items-center px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors duration-200"
+                                            >
+                                                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                                </svg>
+                                                Add Component
+                                            </button> */}
+                                        </div>
+                                        
+                                        {feeTabData.studentComponents.length > 0 ? (
+                                            <div className="overflow-x-auto">
+                                                <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                                                    <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                                        <tr>
+                                                            <th className="px-4 py-3">Component</th>
+                                                            <th className="px-4 py-3">Frequency</th>
+                                                            <th className="px-4 py-3">Amount</th>
+                                                            <th className="px-4 py-3">Actions</th>
                                                         </tr>
-                                                    ))}
-                                                </tbody>
-                                            </table>
+                                                    </thead>
+                                                    <tbody>
+                                                        {feeTabData.studentComponents.map((component) => {
+                                                            const feeComponent = allFeeComponents.find(fc => fc.id === component.feeComponentId);
+                                                            return (
+                                                                <tr key={component.id} className="border-b border-gray-200 dark:border-gray-700">
+                                                                    <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">
+                                                                        {feeComponent?.name || 'Unknown Component'}
+                                                                    </td>
+                                                                    <td className="px-4 py-3">
+                                                                        {feeComponent?.payFrequency || 'N/A'}
+                                                                    </td>
+                                                                    <td className="px-4 py-3">
+                                                                        {editingStudentFeeComponent === component.feeComponentId ? (
+                                                                            <div className="flex items-center space-x-2">
+                                                                                <input
+                                                                                    type="number"
+                                                                                    value={editStudentFeeAmount}
+                                                                                    onChange={(e) => setEditStudentFeeAmount(e.target.value)}
+                                                                                    className="w-20 px-2 py-1 border border-gray-300 dark:border-gray-600 rounded dark:bg-gray-700 dark:text-white"
+                                                                                />
+                                                                                <button
+                                                                                    onClick={handleSaveStudentFeeEdit}
+                                                                                    disabled={studentFeeLoading}
+                                                                                    className="text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300 disabled:opacity-50"
+                                                                                    title="Save"
+                                                                                >
+                                                                                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                                                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                                                                    </svg>
+                                                                                </button>
+                                                                                <button
+                                                                                    onClick={handleCancelStudentFeeEdit}
+                                                                                    className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+                                                                                    title="Cancel"
+                                                                                >
+                                                                                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                                                        <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                                                                                    </svg>
+                                                                                </button>
+                                                                            </div>
+                                                                        ) : (
+                                                                            <span>₹{component.amount}</span>
+                                                                        )}
+                                                                    </td>
+                                                                    <td className="px-4 py-3">
+                                                                        <div className="flex items-center space-x-2">
+                                                                            <button
+                                                                                onClick={() => handleEditStudentFeeComponent(component)}
+                                                                                className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+                                                                                title="Edit Amount"
+                                                                            >
+                                                                                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                                                    <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.45 5.45A2 2 0 019.5 7.5l.793.793L11.45 7.5A2 2 0 0111.45 5.45zM9.5 7.5L7.5 9.5l.793.793L11.45 7.5 9.5 5.5l-.793.793L9.5 7.5z" />
+                                                                                    <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                                                                                </svg>
+                                                                            </button>
+                                                                            <button
+                                                                                onClick={() => handleRemoveStudentFeeComponent(component.id)}
+                                                                                className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+                                                                                title="Remove Component"
+                                                                            >
+                                                                                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                                                    <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                                                                                </svg>
+                                                                            </button>
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                            );
+                                                        })}
+                                                    </tbody>
+                                                </table>
+                                            </div>
                                         ) : (
                                             <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-                                                <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                                <svg className="w-16 h-16 mx-auto mb-4 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                                 </svg>
-                                                <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">No payments found</h3>
-                                                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">No payment records available for this student.</p>
+                                                <p className="text-lg font-medium">No student-specific fee components</p>
+                                                <p className="text-sm">Click "Add Component" to assign individual fee components to this student.</p>
                                             </div>
                                         )}
                                     </div>
-
-                                    <FeeComponentSelectorModal
-                                        studentId={studentid}
-                                        feeComponents={allFeeComponents}
-                                        studentFeeComponents={feeTabData.studentComponents}
-                                        isOpen={showFeeModal}
-                                        onClose={() => {
-                                            setShowFeeModal(false);
-                                            // Refresh fee components data when modal closes
-                                            if (studentid && currentStudent) {
-                                                Promise.all([
-                                                    FeesService.getClassFeeStructuresAsync(currentStudent.classId),
-                                                    StudentService.getStudentFeeComponents(studentid)
-                                                ]).then(([classComponentsData, studentComponentsData]) => {
-                                                    setAllFeeComponents(classComponentsData.feeComponents);
-                                                    setFeeTabData(prev => ({
-                                                        classComponents: classComponentsData.feeStructures || [],
-                                                        studentComponents: studentComponentsData || []
-                                                    }));
-                                                });
-                                            }
-                                        }}
-                                        excludedComponentIds={feeTabData.classComponents.map(fc => fc.feeComponentId || fc.id)}
-                                    />
+                                    
+                                    {/* Fee Components Section */}
+                                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                                        <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">
+                                            Class-level Fee Components
+                                            <span className="text-sm font-normal text-gray-500 dark:text-gray-400 ml-2">
+                                                (Click edit button to set student-specific amounts)
+                                            </span>
+                                        </h3>
+                                        <div className="space-y-6">
+                                            <div>
+                                                <div className="overflow-x-auto">
+                                                    <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                                                        <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                                            <tr>
+                                                                <th className="px-4 py-3">Component</th>
+                                                                <th className="px-4 py-3">Frequency</th>
+                                                                <th className="px-4 py-3">Class Amount</th>
+                                                                <th className="px-4 py-3">
+                                                                    <div className="flex items-center space-x-1">
+                                                                        <span>Student Amount</span>
+                                                                        <div className="relative group">
+                                                                            <svg className="w-4 h-4 text-gray-400 cursor-help" fill="currentColor" viewBox="0 0 20 20">
+                                                                                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+                                                                            </svg>
+                                                                            <div className="absolute  left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2  bg-gray-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap ">
+                                                                                Custom amount for this student (overrides class amount)
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </th>
+                                                                <th className="px-4 py-3">
+                                                                 <div className="flex items-center space-x-1">
+                                                                        <span>Actions</span>
+                                                                        <div className="relative group">
+                                                                            <svg className="w-4 h-4 text-gray-400 cursor-help" fill="currentColor" viewBox="0 0 20 20">
+                                                                                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+                                                                            </svg>
+                                                                            <div className="absolute  left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2  bg-gray-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap ">
+                                                                                Custom amount for this student (overrides class amount)
+                                                                            </div>
+                                                                        </div>
+                                                                    </div></th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {feeTabData.classComponents.map((component) => (
+                                                                <tr key={component.id} className="border-b border-gray-200 dark:border-gray-700">
+                                                                    <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">
+                                                                        {allFeeComponents.find(fc => fc.id === component.feeComponentId)?.name || 'Unknown'}
+                                                                    </td>
+                                                                    <td className="px-4 py-3">{component.frequency}</td>
+                                                                    <td className="px-4 py-3">₹{component.amount}</td>
+                                                                    <td className="px-4 py-3">
+                                                                        {editingClassComponent === component.id ? (
+                                                                            <div className="flex items-center space-x-2">
+                                                                                <input
+                                                                                    type="number"
+                                                                                    value={editClassAmount}
+                                                                                    onChange={(e) => setEditClassAmount(e.target.value)}
+                                                                                    className="w-20 px-2 py-1 border border-gray-300 dark:border-gray-600 rounded dark:bg-gray-700 dark:text-white"
+                                                                                />
+                                                                                <button
+                                                                                    onClick={() => saveClassFeeEdit(component.id)}
+                                                                                    disabled={classFeeLoading}
+                                                                                    className="text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300 disabled:opacity-50"
+                                                                                >
+                                                                                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                                                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                                                                    </svg>
+                                                                                </button>
+                                                                                <button
+                                                                                    onClick={cancelClassFeeEdit}
+                                                                                    className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+                                                                                >
+                                                                                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                                                        <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                                                                                    </svg>
+                                                                                </button>
+                                                                            </div>
+                                                                        ) : (
+                                                                            <div className="flex items-center space-x-2">
+                                                                                <span className={`${(() => {
+                                                                                    // Check if there's a student-specific override
+                                                                                    const studentOverride = feeTabData.studentComponents.find(
+                                                                                        sc => sc.feeComponentId === component.feeComponentId
+                                                                                    );
+                                                                                    return studentOverride;
+                                                                                })() ? 'text-blue-600 font-medium' : ''}`}>
+                                                                                    ₹{(() => {
+                                                                                        // Check if there's a student-specific override
+                                                                                        const studentOverride = feeTabData.studentComponents.find(
+                                                                                            sc => sc.feeComponentId === component.feeComponentId
+                                                                                        );
+                                                                                        return studentOverride ? studentOverride.amount : component.amount;
+                                                                                    })()}
+                                                                                    {(() => {
+                                                                                        // Check if there's a student-specific override
+                                                                                        const studentOverride = feeTabData.studentComponents.find(
+                                                                                            sc => sc.feeComponentId === component.feeComponentId
+                                                                                        );
+                                                                                        return studentOverride ? ' (Custom)' : '';
+                                                                                    })()}
+                                                                                </span>
+                                                                                <div className="flex items-center space-x-1">
+                                                                                    
+                                                                                    {(() => {
+                                                                                        // Check if there's a student-specific override
+                                                                                        const studentOverride = feeTabData.studentComponents.find(
+                                                                                            sc => sc.feeComponentId === component.feeComponentId
+                                                                                        );
+                                                                                        return studentOverride ? (
+                                                                                            <button
+                                                                                                onClick={async () => {
+                                                                                                    if (confirm('Remove custom amount and revert to class amount?')) {
+                                                                                                        try {
+                                                                                                            await StudentService.unassignFeeComponent(studentid, component.feeComponentId);
+                                                                                                            // Refresh the data
+                                                                                                            refreshFeeComponents();
+                                                                                                            alert('Reverted to class amount successfully!');
+                                                                                                        } catch (error) {
+                                                                                                            console.error('Failed to revert amount:', error);
+                                                                                                            alert('Failed to revert amount. Please try again.');
+                                                                                                        }
+                                                                                                    }
+                                                                                                }}
+                                                                                                disabled={classFeeLoading}
+                                                                                                className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                                                                                                title="Remove custom amount"
+                                                                                            >
+                                                                                                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                                                                    <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                                                                                                </svg>
+                                                                                            </button>
+                                                                                        ) : null;
+                                                                                    })()}
+                                                                                </div>
+                                                                            </div>
+                                                                        )}
+                                                                    </td>
+                                                                    <td className="px-4 py-3">
+                                                                        <button
+                                                                            onClick={() => {
+                                                                                // Check if there's a student-specific override
+                                                                                const studentOverride = feeTabData.studentComponents.find(
+                                                                                    sc => sc.feeComponentId === component.feeComponentId
+                                                                                );
+                                                                                startClassFeeEdit(component, studentOverride ? studentOverride.amount : null);
+                                                                            }}
+                                                                            disabled={classFeeLoading}
+                                                                            className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                                                                            title="Edit student amount"
+                                                                        >
+                                                                            {/* <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                                                <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.45 5.45A2 2 0 019.5 7.5l.793.793L11.45 7.5A2 2 0 0111.45 5.45zM9.5 7.5L7.5 9.5l.793.793L11.45 7.5 9.5 5.5l-.793.793L9.5 7.5z" />
+                                                                                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                                                                            </svg> */}
+                                                                             Update
+                                                                        </button>
+                                                                    </td>
+                                                                </tr>
+                                                            ))}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             )}
                         </div>
                     </div>
                 </div>
-            </section>
-            {currentStudent && <AddOrUpdateStudentModal closeModal={closeModal} selectedStudent={currentStudent} isModalOpen={isPopupOpen} />}
-            {currentStudent && <StudentFeePaymentModal classId={currentStudent.classId} studentId={studentid} closeModal={closeModal} isOpen={isPopupOpen} />}
-            {currentStudent && <CustomFeePaymentModal studentId={studentid} closeModal={closeModal} isOpen={isPopupOpen} />}
-            {selectedBillId && isPopupOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-                    <div className="relative p-4 w-full max-w-screen-md h-full">
-                        <div className="relative p-4 bg-white rounded-lg shadow dark:bg-gray-800 sm:p-5 max-h-[90vh] overflow-y-auto">
+                
+                {/* Modals */}
+                {selectedBillId && isPopupOpen && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm p-4">
+                        <div className="relative p-4 bg-white rounded-2xl shadow-2xl dark:bg-gray-800 sm:p-5 max-h-[90vh] overflow-y-auto">
                             <div className="flex justify-between items-center pb-4 mb-4 rounded-t border-b sm:mb-5 dark:border-gray-600">
                                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                                     Payment Receipts
@@ -592,8 +885,27 @@ export default function StudentDetails() {
                             <FeePaymentReceiptsComponent billId={selectedBillId} showReceipts={isPopupOpen} />
                         </div>
                     </div>
-                </div>
-            )}
+                )}
+                {currentStudent && <AddOrUpdateStudentModal closeModal={closeModal} selectedStudent={currentStudent} isModalOpen={isPopupOpen} />}
+                {currentStudent && <StudentFeePaymentModal classId={currentStudent.classId} studentId={studentid} closeModal={closeModal} isOpen={isPopupOpen} />}
+                {currentStudent && <CustomFeePaymentModal studentId={studentid} closeModal={closeModal} isOpen={isPopupOpen} />}
+                
+                {/* Student Fee Component Management Modal */}
+                {currentStudent && showStudentFeeModal && (
+                    <StudentFeeComponentManagerModal
+                        studentId={studentid}
+                        feeComponents={allFeeComponents}
+                        studentFeeComponents={feeTabData.studentComponents}
+                        isOpen={showStudentFeeModal}
+                        onClose={() => {
+                            setShowStudentFeeModal(false);
+                            refreshFeeComponents();
+                        }}
+                        onUpdate={refreshFeeComponents}
+                        excludedComponentIds={feeTabData.classComponents.map(fc => fc.feeComponentId)}
+                    />
+                )}
+            </section>
         </div>
     )
 }
@@ -614,310 +926,431 @@ function StudentProfile({ currentStudent, showModal, setCurrentStudent }) {
         })
     };
 
-    return (<>
-        <div className="shrink-0 max-w-md lg:max-w-lg mx-auto">
-            <div className="text-center text-gray-500 dark:text-gray-400">
-                {/*<svg className="mx-auto w-36 h-36 text-gray-400 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">*/}
-                {/*    <path fillRule="evenodd" d="M12 20a7.966 7.966 0 0 1-5.002-1.756l.002.001v-.683c0-1.794 1.492-3.25 3.333-3.25h3.334c1.84 0 3.333 1.456 3.333 3.25v.683A7.966 7.966 0 0 1 12 20ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10c0 5.5-4.44 9.963-9.932 10h-.138C6.438 21.962 2 17.5 2 12Zm10-5c-1.84 0-3.333 1.455-3.333 3.25S10.159 13.5 12 13.5c1.84 0 3.333-1.455 3.333-3.25S13.841 7 12 7Z" clipRule="evenodd" />*/}
-                {/*</svg>*/}
-                {/* <img className="mx-auto mb-4 w-36 h-36 rounded-full" src="https://flowbite.s3.amazonaws.com/blocks/marketing-ui/avatars/bonnie-green.png" alt="Bonnie Avatar" /> */}
-                {!currentStudent.imageUrl &&
-                    <label htmlFor="dropzone-file">
-                        <div className="mx-auto w-36 h-36 text-gray-400 dark:text-white group relative flex items-center justify-center">
-                            {/*<!-- Default SVG (Visible by default) -->*/}
-                            <svg className="absolute inset-0 w-36 h-36 text-gray-400 dark:text-white transition-opacity duration-300 group-hover:opacity-0"
-                                xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
-                                <path fillRule="evenodd"
-                                    d="M12 20a7.966 7.966 0 0 1-5.002-1.756l.002.001v-.683c0-1.794 1.492-3.25 3.333-3.25h3.334c1.84 0 3.333 1.456 3.333 3.25v.683A7.966 7.966 0 0 1 12 20ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10c0 5.5-4.44 9.963-9.932 10h-.138C6.438 21.962 2 17.5 2 12Zm10-5c-1.84 0-3.333 1.455-3.333 3.25S10.159 13.5 12 13.5c1.84 0 3.333-1.455 3.333-3.25S13.841 7 12 7Z"
-                                    clipRule="evenodd" />
-                            </svg>
+    const formatDate = (dateString) => {
+        if (!dateString) return 'Not specified';
+        return new Date(dateString).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+    };
 
-                            {/*<!-- Hover SVG (Visible only on hover) -->*/}
-                            <svg
-                                className="w-11 h-11 text-gray-500 dark:text-gray-400 absolute transition-opacity duration-300 opacity-0 group-hover:opacity-100 cursor-pointer"
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 20 16">
-                                <path
-                                    stroke="currentColor"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth="2"
-                                    d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2" />
+    const calculateAge = (dateOfBirth) => {
+        if (!dateOfBirth) return null;
+        const today = new Date();
+        const birthDate = new Date(dateOfBirth);
+        let age = today.getFullYear() - birthDate.getFullYear();
+        const monthDiff = today.getMonth() - birthDate.getMonth();
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+            age--;
+        }
+        return age;
+    };
+
+    return (
+        <div className="w-full">
+            {/* Profile Header Card */}
+            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 mb-8">
+                <div className="flex flex-col lg:flex-row items-center lg:items-start space-y-6 lg:space-y-0 lg:space-x-8">
+                    {/* Profile Image Section */}
+                    <div className="relative group">
+                        <div className="relative">
+                            {!currentStudent.imageUrl ? (
+                                <label htmlFor="dropzone-file" className="cursor-pointer">
+                                    <div className="w-32 h-32 lg:w-40 lg:h-40 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center border-4 border-gray-200 dark:border-gray-600 transition-all duration-300 group-hover:bg-gray-200 dark:group-hover:bg-gray-600 group-hover:border-gray-300 dark:group-hover:border-gray-500">
+                                        <svg className="w-16 h-16 lg:w-20 lg:h-20 text-gray-400 dark:text-gray-300" fill="currentColor" viewBox="0 0 24 24">
+                                            <path fillRule="evenodd" d="M12 20a7.966 7.966 0 0 1-5.002-1.756l.002.001v-.683c0-1.794 1.492-3.25 3.333-3.25h3.334c1.84 0 3.333 1.456 3.333 3.25v.683A7.966 7.966 0 0 1 12 20ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10c0 5.5-4.44 9.963-9.932 10h-.138C6.438 21.962 2 17.5 2 12Zm10-5c-1.84 0-3.333 1.455-3.333 3.25S10.159 13.5 12 13.5c1.84 0 3.333-1.455 3.333-3.25S13.841 7 12 7Z" clipRule="evenodd" />
+                                        </svg>
+                                    </div>
+                                    <div className="absolute inset-0 bg-black/20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                        <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                    </div>
+                                    <input id="dropzone-file" type="file" className="hidden" onChange={handleUpload} accept="image/*" />
+                                </label>
+                            ) : (
+                                <div className="relative">
+                                    <img 
+                                        className="w-32 h-32 lg:w-40 lg:h-40 rounded-full border-4 border-gray-200 dark:border-gray-600 object-cover shadow-lg" 
+                                        src={currentStudent.imageUrl} 
+                                        alt={`${currentStudent.firstName} ${currentStudent.lastName}`} 
+                                    />
+                                    <label htmlFor="dropzone-file" className="absolute inset-0 bg-black/20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center cursor-pointer">
+                                        <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                        <input id="dropzone-file" type="file" className="hidden" onChange={handleUpload} accept="image/*" />
+                                    </label>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Student Info Section */}
+                    <div className="flex-1 text-center lg:text-left">
+                        <h1 className="text-3xl lg:text-4xl font-bold mb-2 text-gray-900 dark:text-white">
+                            {currentStudent.firstName} {currentStudent.lastName}
+                        </h1>
+                        <div className="flex flex-wrap justify-center lg:justify-start gap-4 mb-4">
+                            <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200">
+                                <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                                </svg>
+                                Student
+                            </span>
+                            <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200">
+                                <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                Active
+                            </span>
+                        </div>
+                        
+                        {/* Quick Stats */}
+                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+                            <div className="text-center">
+                                <div className="text-2xl font-bold text-gray-900 dark:text-white">{currentStudent.regNo || 'N/A'}</div>
+                                <div className="text-sm text-gray-600 dark:text-gray-400">Roll Number</div>
+                            </div>
+                            <div className="text-center">
+                                <div className="text-2xl font-bold text-gray-900 dark:text-white">{currentStudent.admissionNumber || 'N/A'}</div>
+                                <div className="text-sm text-gray-600 dark:text-gray-400">Admission No</div>
+                            </div>
+                            <div className="text-center">
+                                <div className="text-2xl font-bold text-gray-900 dark:text-white">{currentStudent.className || 'N/A'}</div>
+                                <div className="text-sm text-gray-600 dark:text-gray-400">Class</div>
+                            </div>
+                            <div className="text-center">
+                                <div className="text-2xl font-bold text-gray-900 dark:text-white">{currentStudent.sectionName || 'N/A'}</div>
+                                <div className="text-sm text-gray-600 dark:text-gray-400">Section</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex flex-wrap justify-center lg:justify-start gap-3 mb-8">
+                <button 
+                    onClick={() => showModal("addOrUpdateStudentModal")}
+                    className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors duration-200 shadow-lg hover:shadow-xl"
+                >
+                    <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M5 8a4 4 0 1 1 7.796 1.263l-2.533 2.534A4 4 0 0 1 5 8Zm4.06 5H7a4 4 0 0 0-4 4v1a2 2 0 0 0 2 2h2.172a2.999 2.999 0 0 1-.114-1.588l.674-3.372a3 3 0 0 1 .82-1.533L9.06 13Zm9.032-5a2.907 2.907 0 0 0-2.056.852L9.967 14.92a1 1 0 0 0-.273.51l-.675 3.373a1 1 0 0 0 1.177 1.177l3.372-.675a1 1 0 0 0 .511-.273l6.07-6.07a2.91 2.91 0 0 0-.944-4.742A2.907 2.907 0 0 0 18.092 8Z" clipRule="evenodd" />
+                    </svg>
+                    Edit Profile
+                </button>
+                <button 
+                    onClick={() => showModal("addOrUpdateFeeStructureModal")}
+                    className="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors duration-200 shadow-lg hover:shadow-xl"
+                >
+                    <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 17.345a4.76 4.76 0 0 0 2.558 1.618c2.274.589 4.512-.446 4.999-2.31.487-1.866-1.273-3.9-3.546-4.49-2.273-.59-4.034-2.623-3.547-4.488.486-1.865 2.724-2.899 4.998-2.31.982.236 1.87.793 2.538 1.592m-3.879 12.171V21m0-18v2.2" />
+                    </svg>
+                    Manage Fees
+                </button>
+            </div>
+
+            {/* Detailed Information Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Personal Information */}
+                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div className="flex items-center mb-6">
+                        <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center mr-3">
+                            <svg className="w-5 h-5 text-blue-600 dark:text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
                             </svg>
                         </div>
-                        <input id="dropzone-file" type="file" className="hidden" onChange={handleUpload} />
-                    </label>
-                }
-                {currentStudent.imageUrl &&
-                    <img className="mx-auto object-contain mb-4 w-36 h-36 rounded-full" src={currentStudent.imageUrl} alt={currentStudent.firstName} />
-                }
-                <h3 className="mb-1 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-                    <span>{currentStudent.firstName} {currentStudent.lastName}</span>
-                </h3>
-                {/* <p>Roll no: {currentStudent.rollno ?? "NA"}</p>
-                <p>Class: {currentStudent.classid ?? "NA"} {currentStudent.sectionid ?? ""}</p> */}
-                <ul className="flex justify-center mt-4 space-x-4">
-                    <li>
-                        <span onClick={() => showModal("addOrUpdateStudentModal")} className="flex items-center p-2 text-base font-medium text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group cursor-pointer">
-                            {/* <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fillRule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" clipRule="evenodd" /></svg> */}
-                            <svg className="w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
-                                <path fillRule="evenodd" d="M5 8a4 4 0 1 1 7.796 1.263l-2.533 2.534A4 4 0 0 1 5 8Zm4.06 5H7a4 4 0 0 0-4 4v1a2 2 0 0 0 2 2h2.172a2.999 2.999 0 0 1-.114-1.588l.674-3.372a3 3 0 0 1 .82-1.533L9.06 13Zm9.032-5a2.907 2.907 0 0 0-2.056.852L9.967 14.92a1 1 0 0 0-.273.51l-.675 3.373a1 1 0 0 0 1.177 1.177l3.372-.675a1 1 0 0 0 .511-.273l6.07-6.07a2.91 2.91 0 0 0-.944-4.742A2.907 2.907 0 0 0 18.092 8Z" clipRule="evenodd" />
-                            </svg>
-
-                        </span>
-                    </li>
-                    <li>
-                        <span onClick={() => showModal("addOrUpdateFeeStructureModal")} className="flex items-center p-2 text-base font-medium text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group cursor-pointer">
-                            {/* <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" /></svg> */}
-                            <svg className="w-6 h-6 text-gray-500 transition duration-75 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                                <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 17.345a4.76 4.76 0 0 0 2.558 1.618c2.274.589 4.512-.446 4.999-2.31.487-1.866-1.273-3.9-3.546-4.49-2.273-.59-4.034-2.623-3.547-4.488.486-1.865 2.724-2.899 4.998-2.31.982.236 1.87.793 2.538 1.592m-3.879 12.171V21m0-18v2.2" />
-                            </svg>
-
-                        </span>
-                    </li>
-                    {/* <li>
-                    <a href="#" className="text-gray-900 hover:text-gray-900 dark:hover:text-white dark:text-gray-300">
-                      <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fillRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clipRule="evenodd" /></svg>
-                    </a>
-                  </li>
-                  <li>
-                    <a href="#" className="text-[#ea4c89] hover:text-gray-900 dark:hover:text-white">
-                      <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fillRule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c5.51 0 10-4.48 10-10S17.51 2 12 2zm6.605 4.61a8.502 8.502 0 011.93 5.314c-.281-.054-3.101-.629-5.943-.271-.065-.141-.12-.293-.184-.445a25.416 25.416 0 00-.564-1.236c3.145-1.28 4.577-3.124 4.761-3.362zM12 3.475c2.17 0 4.154.813 5.662 2.148-.152.216-1.443 1.941-4.48 3.08-1.399-2.57-2.95-4.675-3.189-5A8.687 8.687 0 0112 3.475zm-3.633.803a53.896 53.896 0 013.167 4.935c-3.992 1.063-7.517 1.04-7.896 1.04a8.581 8.581 0 014.729-5.975zM3.453 12.01v-.26c.37.01 4.512.065 8.775-1.215.25.477.477.965.694 1.453-.109.033-.228.065-.336.098-4.404 1.42-6.747 5.303-6.942 5.629a8.522 8.522 0 01-2.19-5.705zM12 20.547a8.482 8.482 0 01-5.239-1.8c.152-.315 1.888-3.656 6.703-5.337.022-.01.033-.01.054-.022a35.318 35.318 0 011.823 6.475 8.4 8.4 0 01-3.341.684zm4.761-1.465c-.086-.52-.542-3.015-1.659-6.084 2.679-.423 5.022.271 5.314.369a8.468 8.468 0 01-3.655 5.715z" clipRule="evenodd" /></svg>
-                    </a>
-                  </li> */}
-                </ul>
-            </div>
-        </div>
-
-        <div className="mt-6 sm:mt-8 lg:mt-0 flex justify-center p-6">
-            <div>
-                {/* <h1
-                className="text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white"
-              >
-                Apple iMac 24" All-In-One Computer, Apple M1, 8GB RAM, 256GB SSD,
-                Mac OS, Pink
-              </h1>
-              <div className="mt-4 sm:items-center sm:gap-4 sm:flex">
-                <p
-                  className="text-2xl font-extrabold text-gray-900 sm:text-3xl dark:text-white"
-                >
-                  $1,249.99
-                </p>
-
-                <div className="flex items-center gap-2 mt-2 sm:mt-0">
-                  <div className="flex items-center gap-1">
-                    <svg
-                      className="w-4 h-4 text-yellow-300"
-                      aria-hidden="true"
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      fill="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        d="M13.849 4.22c-.684-1.626-3.014-1.626-3.698 0L8.397 8.387l-4.552.361c-1.775.14-2.495 2.331-1.142 3.477l3.468 2.937-1.06 4.392c-.413 1.713 1.472 3.067 2.992 2.149L12 19.35l3.897 2.354c1.52.918 3.405-.436 2.992-2.15l-1.06-4.39 3.468-2.938c1.353-1.146.633-3.336-1.142-3.477l-4.552-.36-1.754-4.17Z"
-                      />
-                    </svg>
-                    <svg
-                      className="w-4 h-4 text-yellow-300"
-                      aria-hidden="true"
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      fill="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        d="M13.849 4.22c-.684-1.626-3.014-1.626-3.698 0L8.397 8.387l-4.552.361c-1.775.14-2.495 2.331-1.142 3.477l3.468 2.937-1.06 4.392c-.413 1.713 1.472 3.067 2.992 2.149L12 19.35l3.897 2.354c1.52.918 3.405-.436 2.992-2.15l-1.06-4.39 3.468-2.938c1.353-1.146.633-3.336-1.142-3.477l-4.552-.36-1.754-4.17Z"
-                      />
-                    </svg>
-                    <svg
-                      className="w-4 h-4 text-yellow-300"
-                      aria-hidden="true"
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      fill="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        d="M13.849 4.22c-.684-1.626-3.014-1.626-3.698 0L8.397 8.387l-4.552.361c-1.775.14-2.495 2.331-1.142 3.477l3.468 2.937-1.06 4.392c-.413 1.713 1.472 3.067 2.992 2.149L12 19.35l3.897 2.354c1.52.918 3.405-.436 2.992-2.15l-1.06-4.39 3.468-2.938c1.353-1.146.633-3.336-1.142-3.477l-4.552-.36-1.754-4.17Z"
-                      />
-                    </svg>
-                    <svg
-                      className="w-4 h-4 text-yellow-300"
-                      aria-hidden="true"
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      fill="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        d="M13.849 4.22c-.684-1.626-3.014-1.626-3.698 0L8.397 8.387l-4.552.361c-1.775.14-2.495 2.331-1.142 3.477l3.468 2.937-1.06 4.392c-.413 1.713 1.472 3.067 2.992 2.149L12 19.35l3.897 2.354c1.52.918 3.405-.436 2.992-2.15l-1.06-4.39 3.468-2.938c1.353-1.146.633-3.336-1.142-3.477l-4.552-.36-1.754-4.17Z"
-                      />
-                    </svg>
-                    <svg
-                      className="w-4 h-4 text-yellow-300"
-                      aria-hidden="true"
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      fill="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        d="M13.849 4.22c-.684-1.626-3.014-1.626-3.698 0L8.397 8.387l-4.552.361c-1.775.14-2.495 2.331-1.142 3.477l3.468 2.937-1.06 4.392c-.413 1.713 1.472 3.067 2.992 2.149L12 19.35l3.897 2.354c1.52.918 3.405-.436 2.992-2.15l-1.06-4.39 3.468-2.938c1.353-1.146.633-3.336-1.142-3.477l-4.552-.36-1.754-4.17Z"
-                      />
-                    </svg>
-                  </div>
-                  <p
-                    className="text-sm font-medium leading-none text-gray-500 dark:text-gray-400"
-                  >
-                    (5.0)
-                  </p>
-                  <a
-                    href="#"
-                    className="text-sm font-medium leading-none text-gray-900 underline hover:no-underline dark:text-white"
-                  >
-                    345 Reviews
-                  </a>
+                        <h3 className="text-xl font-semibold text-gray-900 dark:text-white">Personal Information</h3>
+                    </div>
+                    
+                    <div className="space-y-4">
+                        <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                            <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Full Name</span>
+                            <span className="text-sm text-gray-900 dark:text-white font-medium">
+                                {currentStudent.firstName} {currentStudent.lastName}
+                            </span>
+                        </div>
+                        
+                        {currentStudent.dateOfBirth && (
+                            <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                                <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Date of Birth</span>
+                                <span className="text-sm text-gray-900 dark:text-white">
+                                    {formatDate(currentStudent.dateOfBirth)}
+                                    {calculateAge(currentStudent.dateOfBirth) && (
+                                        <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">
+                                            ({calculateAge(currentStudent.dateOfBirth)} years)
+                                        </span>
+                                    )}
+                                </span>
+                            </div>
+                        )}
+                        
+                        {currentStudent.emergencyContact && (
+                            <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                                <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Emergency Contact</span>
+                                <span className="text-sm text-gray-900 dark:text-white font-medium">
+                                    {currentStudent.emergencyContact}
+                                </span>
+                            </div>
+                        )}
+                        
+                        {currentStudent.currentAddress && (
+                            <div className="flex items-start justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                                <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Current Address</span>
+                                <span className="text-sm text-gray-900 dark:text-white text-right max-w-xs">
+                                    {currentStudent.currentAddress}
+                                </span>
+                            </div>
+                        )}
+                        
+                        {currentStudent.permanentAddress && (
+                            <div className="flex items-start justify-between py-3">
+                                <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Permanent Address</span>
+                                <span className="text-sm text-gray-900 dark:text-white text-right max-w-xs">
+                                    {currentStudent.permanentAddress}
+                                </span>
+                            </div>
+                        )}
+                    </div>
                 </div>
-              </div>
 
-              <div className="mt-6 sm:gap-4 sm:items-center sm:flex sm:mt-8">
-                <a
-                  href="#"
-                  title=""
-                  className="flex items-center justify-center py-2.5 px-5 text-sm font-medium text-gray-900 focus:outline-none bg-white rounded-lg border border-gray-200 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700"
-                  role="button"
-                >
-                  <svg
-                    className="w-5 h-5 -ms-2 me-2"
-                    aria-hidden="true"
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M12.01 6.001C6.5 1 1 8 5.782 13.001L12.011 20l6.23-7C23 8 17.5 1 12.01 6.002Z"
-                    />
-                  </svg>
-                  Add to favorites
-                </a>
+                {/* Academic Information */}
+                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div className="flex items-center mb-6">
+                        <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center mr-3">
+                            <svg className="w-5 h-5 text-purple-600 dark:text-purple-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838l-2.727 1.17 1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z" />
+                            </svg>
+                        </div>
+                        <h3 className="text-xl font-semibold text-gray-900 dark:text-white">Academic Information</h3>
+                    </div>
+                    
+                    <div className="space-y-4">
+                        <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                            <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Roll Number</span>
+                            <span className="text-sm text-gray-900 dark:text-white font-medium">
+                                {currentStudent.regNo || 'Not assigned'}
+                            </span>
+                        </div>
+                        
+                        <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                            <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Admission Number</span>
+                            <span className="text-sm text-gray-900 dark:text-white font-medium">
+                                {currentStudent.admissionNumber || 'Not assigned'}
+                            </span>
+                        </div>
+                        
+                        <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                            <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Class</span>
+                            <span className="text-sm text-gray-900 dark:text-white font-medium">
+                                {currentStudent.className || 'Not assigned'}
+                            </span>
+                        </div>
+                        
+                        <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                            <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Section</span>
+                            <span className="text-sm text-gray-900 dark:text-white font-medium">
+                                {currentStudent.sectionName || 'Not assigned'}
+                            </span>
+                        </div>
+                        
+                        {currentStudent.billingStartDate && (
+                            <div className="flex items-center justify-between py-3">
+                                <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Billing Start Date</span>
+                                <span className="text-sm text-gray-900 dark:text-white">
+                                    {formatDate(currentStudent.billingStartDate)}
+                                </span>
+                            </div>
+                        )}
+                    </div>
+                </div>
 
-                <a
-                  href="#"
-                  title=""
-                  className="text-white mt-4 sm:mt-0 bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800 flex items-center justify-center"
-                  role="button"
-                >
-                  <svg
-                    className="w-5 h-5 -ms-2 me-2"
-                    aria-hidden="true"
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M4 4h1.5L8 16m0 0h8m-8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm.75-3H7.5M11 7H6.312M17 4v6m-3-3h6"
-                    />
-                  </svg>
+                {/* Family Information */}
+                {currentStudent.parent && (
+                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                        <div className="flex items-center mb-6">
+                            <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center mr-3">
+                                <svg className="w-5 h-5 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clipRule="evenodd" />
+                                </svg>
+                            </div>
+                            <h3 className="text-xl font-semibold text-gray-900 dark:text-white">Family Information</h3>
+                        </div>
+                        
+                        <div className="space-y-4">
+                            <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                                <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Parent/Guardian</span>
+                                <span className="text-sm text-gray-900 dark:text-white font-medium">
+                                    {currentStudent.parent.firstName} {currentStudent.parent.lastName}
+                                </span>
+                            </div>
+                            
+                            {currentStudent.parent.phone && (
+                                <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                                    <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Contact Number</span>
+                                    <span className="text-sm text-gray-900 dark:text-white">
+                                        {currentStudent.parent.phone}
+                                    </span>
+                                </div>
+                            )}
+                            
+                            {currentStudent.parent.email && (
+                                <div className="flex items-center justify-between py-3">
+                                    <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Email</span>
+                                    <span className="text-sm text-gray-900 dark:text-white">
+                                        {currentStudent.parent.email}
+                                    </span>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                )}
 
-                  Add to cart
-                </a>
-              </div>
-
-              <hr className="my-6 md:my-8 border-gray-200 dark:border-gray-800" /> */}
-
-                <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Roll no: {currentStudent.regNo}
-                </p>
-                <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Admission no: {currentStudent.admissionNumber}
-                </p>
-                <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Class: {currentStudent.className}
-                </p>
-                <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Section: {currentStudent.sectionName}
-                </p>
-                {currentStudent.parent &&
-                    <p className="mb-6 text-gray-500 dark:text-gray-400">
-                        Parent name: {currentStudent.parent.firstName} {currentStudent.parent.lastName}
-                    </p>
-                }
-                <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Emergency contact: {currentStudent.emergencyContact}
-                </p>
-                <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Current address: {currentStudent.currentAddress}
-                </p>
-                <p className="mb-6 text-gray-500 dark:text-gray-400">
-                    Permanent address: {currentStudent.permanentAddress}
-                </p>
+                {/* Financial Information */}
+                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div className="flex items-center mb-6">
+                        <div className="w-10 h-10 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg flex items-center justify-center mr-3">
+                            <svg className="w-5 h-5 text-yellow-600 dark:text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
+                                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 12a1 1 0 000 2h6a1 1 0 100-2H9z" clipRule="evenodd" />
+                            </svg>
+                        </div>
+                        <h3 className="text-xl font-semibold text-gray-900 dark:text-white">Financial Information</h3>
+                    </div>
+                    
+                    <div className="space-y-4">
+                        <div className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                            <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Due Amount</span>
+                            <span className={`text-sm font-medium ${currentStudent.dueAmount > 0 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
+                                ₹{currentStudent.dueAmount || 0}
+                            </span>
+                        </div>
+                        
+                        {currentStudent.billingStartDate && (
+                            <div className="flex items-center justify-between py-3">
+                                <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Billing Start Date</span>
+                                <span className="text-sm text-gray-900 dark:text-white">
+                                    {formatDate(currentStudent.billingStartDate)}
+                                </span>
+                            </div>
+                        )}
+                    </div>
+                </div>
             </div>
         </div>
-    </>)
+    );
 }
 
 function StudentProfileShimmer() {
-    return (<>
-        <div className="shrink-0 max-w-md lg:max-w-lg mx-auto animate-pulse">
-            <div className="text-center text-gray-500 dark:text-gray-400">
-                <svg className="mx-auto w-36 h-36 text-gray-400 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
-                    <path fillRule="evenodd" d="M12 20a7.966 7.966 0 0 1-5.002-1.756l.002.001v-.683c0-1.794 1.492-3.25 3.333-3.25h3.334c1.84 0 3.333 1.456 3.333 3.25v.683A7.966 7.966 0 0 1 12 20ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10c0 5.5-4.44 9.963-9.932 10h-.138C6.438 21.962 2 17.5 2 12Zm10-5c-1.84 0-3.333 1.455-3.333 3.25S10.159 13.5 12 13.5c1.84 0 3.333-1.455 3.333-3.25S13.841 7 12 7Z" clipRule="evenodd" />
-                </svg>
+    return (
+        <div className="w-full animate-pulse">
+            {/* Profile Header Card Shimmer */}
+            <div className="bg-gradient-to-r from-gray-300 to-gray-400 dark:from-gray-600 dark:to-gray-700 rounded-2xl shadow-2xl p-6 mb-8">
+                <div className="flex flex-col lg:flex-row items-center lg:items-start space-y-6 lg:space-y-0 lg:space-x-8">
+                    {/* Profile Image Shimmer */}
+                    <div className="w-32 h-32 lg:w-40 lg:h-40 bg-gray-400 dark:bg-gray-600 rounded-full"></div>
 
-                <div className="mt-3 flex justify-center">
-                    <div className="mb-1 h-4 bg-gray-400 rounded-full dark:bg-gray-700 w-36"></div>
+                    {/* Student Info Shimmer */}
+                    <div className="flex-1 text-center lg:text-left">
+                        <div className="h-8 bg-gray-400 dark:bg-gray-600 rounded-lg w-64 mx-auto lg:mx-0 mb-4"></div>
+                        <div className="flex flex-wrap justify-center lg:justify-start gap-4 mb-4">
+                            <div className="h-6 bg-gray-400 dark:bg-gray-600 rounded-full w-20"></div>
+                            <div className="h-6 bg-gray-400 dark:bg-gray-600 rounded-full w-16"></div>
+                        </div>
+                        
+                        {/* Quick Stats Shimmer */}
+                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+                            {[1, 2, 3, 4].map((i) => (
+                                <div key={i} className="text-center">
+                                    <div className="h-8 bg-gray-400 dark:bg-gray-600 rounded w-16 mx-auto mb-2"></div>
+                                    <div className="h-4 bg-gray-400 dark:bg-gray-600 rounded w-20 mx-auto"></div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Action Buttons Shimmer */}
+            <div className="flex flex-wrap justify-center lg:justify-start gap-3 mb-8">
+                <div className="h-10 bg-gray-300 dark:bg-gray-600 rounded-lg w-32"></div>
+                <div className="h-10 bg-gray-300 dark:bg-gray-600 rounded-lg w-32"></div>
+            </div>
+
+            {/* Detailed Information Grid Shimmer */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Personal Information Shimmer */}
+                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div className="flex items-center mb-6">
+                        <div className="w-10 h-10 bg-gray-300 dark:bg-gray-600 rounded-lg mr-3"></div>
+                        <div className="h-6 bg-gray-300 dark:bg-gray-600 rounded w-40"></div>
+                    </div>
+                    
+                    <div className="space-y-4">
+                        {[1, 2, 3, 4, 5].map((i) => (
+                            <div key={i} className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                                <div className="h-4 bg-gray-300 dark:bg-gray-600 rounded w-24"></div>
+                                <div className="h-4 bg-gray-300 dark:bg-gray-600 rounded w-32"></div>
+                            </div>
+                        ))}
+                    </div>
                 </div>
 
-                <ul className="flex justify-center mt-4 space-x-4">
-                    <li>
-                        <span className="flex items-center p-2">
-                            <svg className="w-6 h-6 text-gray-400 transition duration-75 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
-                                <path fillRule="evenodd" d="M5 8a4 4 0 1 1 7.796 1.263l-2.533 2.534A4 4 0 0 1 5 8Zm4.06 5H7a4 4 0 0 0-4 4v1a2 2 0 0 0 2 2h2.172a2.999 2.999 0 0 1-.114-1.588l.674-3.372a3 3 0 0 1 .82-1.533L9.06 13Zm9.032-5a2.907 2.907 0 0 0-2.056.852L9.967 14.92a1 1 0 0 0-.273.51l-.675 3.373a1 1 0 0 0 1.177 1.177l3.372-.675a1 1 0 0 0 .511-.273l6.07-6.07a2.91 2.91 0 0 0-.944-4.742A2.907 2.907 0 0 0 18.092 8Z" clipRule="evenodd" />
-                            </svg>
-                        </span>
-                    </li>
-                    <li>
-                        <a className="flex items-center p-2">
-                            <svg className="w-6 h-6 text-gray-400 transition duration-75 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-                                <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 17.345a4.76 4.76 0 0 0 2.558 1.618c2.274.589 4.512-.446 4.999-2.31.487-1.866-1.273-3.9-3.546-4.49-2.273-.59-4.034-2.623-3.547-4.488.486-1.865 2.724-2.899 4.998-2.31.982.236 1.87.793 2.538 1.592m-3.879 12.171V21m0-18v2.2" />
-                            </svg>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
+                {/* Academic Information Shimmer */}
+                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div className="flex items-center mb-6">
+                        <div className="w-10 h-10 bg-gray-300 dark:bg-gray-600 rounded-lg mr-3"></div>
+                        <div className="h-6 bg-gray-300 dark:bg-gray-600 rounded w-44"></div>
+                    </div>
+                    
+                    <div className="space-y-4">
+                        {[1, 2, 3, 4, 5].map((i) => (
+                            <div key={i} className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                                <div className="h-4 bg-gray-300 dark:bg-gray-600 rounded w-28"></div>
+                                <div className="h-4 bg-gray-300 dark:bg-gray-600 rounded w-32"></div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
 
-        <div className="mt-6 sm:mt-8 lg:mt-0 flex justify-center">
-            <div className="animate-pulse">
-                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
-                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
-                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
-                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
-                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
-                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
-                <div className="h-2 mb-6 bg-gray-400 rounded-full dark:bg-gray-700 w-44"></div>
+                {/* Family Information Shimmer */}
+                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div className="flex items-center mb-6">
+                        <div className="w-10 h-10 bg-gray-300 dark:bg-gray-600 rounded-lg mr-3"></div>
+                        <div className="h-6 bg-gray-300 dark:bg-gray-600 rounded w-40"></div>
+                    </div>
+                    
+                    <div className="space-y-4">
+                        {[1, 2, 3].map((i) => (
+                            <div key={i} className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                                <div className="h-4 bg-gray-300 dark:bg-gray-600 rounded w-28"></div>
+                                <div className="h-4 bg-gray-300 dark:bg-gray-600 rounded w-32"></div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Financial Information Shimmer */}
+                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+                    <div className="flex items-center mb-6">
+                        <div className="w-10 h-10 bg-gray-300 dark:bg-gray-600 rounded-lg mr-3"></div>
+                        <div className="h-6 bg-gray-300 dark:bg-gray-600 rounded w-44"></div>
+                    </div>
+                    
+                    <div className="space-y-4">
+                        {[1, 2].map((i) => (
+                            <div key={i} className="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-700">
+                                <div className="h-4 bg-gray-300 dark:bg-gray-600 rounded w-28"></div>
+                                <div className="h-4 bg-gray-300 dark:bg-gray-600 rounded w-24"></div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
             </div>
         </div>
-    </>)
+    );
 }
 
 function ExamMarksTable({ examMarks }) {

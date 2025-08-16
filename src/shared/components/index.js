@@ -2,6 +2,7 @@ export { default as BreadcrumbComponent, generateBreadcrumbs } from './breadcrum
 export { default as CustomDropdownComponent } from './custom-dropdown.component.js';
 export { default as DatePickerComponent } from "./date-picker.component";
 export { default as EnglishDatePickerComponent } from "./english-date-picker.component";
+export { default as EstimateBillReceiptsComponent } from "./estimate-bill-receipts.component";
 export { default as NepaliDatePickerComponent } from "./nepali-date-picker.component";
 export { default as SmartDatePickerComponent } from "./smart-date-picker.component";
 export { default as FeePaymentReceiptsComponent } from "./fee-payment-receipts.component";

@@ -43,12 +43,28 @@ export default class StudentFeeRepository {
             // 2. Get class-level fee components
             const classFees = await this.feeRepository.getClassFeeStructuresAsync(student.classId);
 
-            let classFeeStructures = classFees.feeStructures.length > 0 ? classFees.feeStructures.filter(fs => !studentFeeComponents.some(fc => fc.feeComponentId == fs.feeComponentId)) : classFees.feeComponents.filter(fs => fs.isApplicableForAll && !studentFeeComponents.some(fc => fc.feeComponentId == fs.feeComponentId))
-            classFeeStructures = classFeeStructures.filter(fs =>
-                (fs.payFrequency != "quaterly" && fs.payFrequency != "halfyearly") ||
-                ((fs.payFrequency == "quaterly" || fs.payFrequency == "halfyearly") && fs.occurances.includes(String((new Date()).getMonth() + 1)))
-            );
+            // 3. Process class-level fee structures - only include those that don't have student-specific overrides
+            let classFeeStructures = [];
+            if (classFees.feeStructures && classFees.feeStructures.length > 0) {
+                classFeeStructures = classFees.feeStructures.filter(fs => 
+                    !studentFeeComponents.some(sfc => sfc.feeComponentId == fs.feeComponentId)
+                );
+            } else if (classFees.feeComponents && classFees.feeComponents.length > 0) {
+                // Fallback to fee components marked as applicable for all
+                classFeeStructures = classFees.feeComponents.filter(fc => 
+                    fc.isApplicableForAll && !studentFeeComponents.some(sfc => sfc.feeComponentId == fc.id)
+                );
+            }
 
+            // 4. Filter class fee structures based on payment frequency and current month
+            classFeeStructures = classFeeStructures.filter(fs => {
+                if (fs.payFrequency === "quaterly" || fs.payFrequency === "halfyearly") {
+                    return fs.occurances && fs.occurances.includes(String((new Date()).getMonth() + 1));
+                }
+                return true; // Monthly, yearly, or one-time fees
+            });
+
+            // 5. Enhance student fee components with additional information
             studentFeeComponents.forEach(sfc => {
                 const feeComponent = classFees.feeComponents.find(fc => fc.id == sfc.feeComponentId);
                 if (feeComponent) {
@@ -56,21 +72,29 @@ export default class StudentFeeRepository {
                     sfc.occurances = feeComponent.occurances;
                     sfc.payFrequency = feeComponent.payFrequency;
                 }
-            })
+            });
 
-            // 3. Combine both lists
+            // 6. Filter student fee components based on payment frequency and current month
+            const applicableStudentComponents = studentFeeComponents.filter(sfc => {
+                if (sfc.payFrequency === "quaterly" || sfc.payFrequency === "halfyearly") {
+                    return sfc.occurances && sfc.occurances.includes(String((new Date()).getMonth() + 1));
+                }
+                return true; // Monthly, yearly, or one-time fees
+            });
+
+            // 7. Combine both lists - student-specific components take precedence
             const allFeeComponents = [
                 ...classFeeStructures,
-                ...studentFeeComponents
+                ...applicableStudentComponents
             ];
 
-            // 4. Calculate total amount
+            // 8. Calculate total amount
             let totalAmount = 0;
             allFeeComponents.forEach(fc => {
                 totalAmount += +(fc.amount ?? 0);
             });
 
-            // 5. Store the combined list in the fee estimate
+            // 9. Store the combined list in the fee estimate
             const feeEstimate = {
                 studentId: studentId,
                 year: currentDate.year,
@@ -88,25 +112,59 @@ export default class StudentFeeRepository {
 
     async reGenerateStudentFeeEstimateAsync(studentId) {
         const currentDate = this.feeEstimateTable.currentDate();
-        let currentMonthFeeEstimate = await this.feeEstimateTable.singleOrDefault({ [Database.Operators.AND]: [{ "year": { [Database.Operators.EQUALS]: currentDate.year } }, { "month": { [Database.Operators.EQUALS]: currentDate.month } }, { "studentId": { [Database.Operators.EQUALS]: studentId } }] });
+        let currentMonthFeeEstimate = await this.getStudentCurrentMonthFeeEstimatesAsync(studentId);
         if (currentMonthFeeEstimate != null) {
             let student = await this.studentRepository.getOnlyStudentAsync(studentId);
             const classFees = await this.feeRepository.getClassFeeStructuresAsync(student.classId);
-            let classFeeStructures = classFees.feeStructures.length > 0 ? classFees.feeStructures : classFees.feeComponents;
-            classFeeStructures = classFeeStructures.filter(fs =>
-                (fs.payFrequency != "quaterly" && fs.payFrequency != "halfyearly") ||
-                ((fs.payFrequency == "quaterly" || fs.payFrequency == "halfyearly") && fs.occurances.includes(String((new Date()).getMonth() + 1)))
-            );
-
+            
             // Get student-level fee components
             const studentFeeComponents = await this.studentFeeComponentTable.fetchAsync({
                 studentId: { [Database.Operators.EQUALS]: studentId }
             });
 
-            // Combine all lists
+            // Process class-level fee structures - only include those that don't have student-specific overrides
+            let classFeeStructures = [];
+            if (classFees.feeStructures && classFees.feeStructures.length > 0) {
+                classFeeStructures = classFees.feeStructures.filter(fs => 
+                    !studentFeeComponents.some(sfc => sfc.feeComponentId == fs.feeComponentId)
+                );
+            } else if (classFees.feeComponents && classFees.feeComponents.length > 0) {
+                // Fallback to fee components marked as applicable for all
+                classFeeStructures = classFees.feeComponents.filter(fc => 
+                    fc.isApplicableForAll && !studentFeeComponents.some(sfc => sfc.feeComponentId == fc.id)
+                );
+            }
+
+            // Filter class fee structures based on payment frequency and current month
+            classFeeStructures = classFeeStructures.filter(fs => {
+                if (fs.payFrequency === "quaterly" || fs.payFrequency === "halfyearly") {
+                    return fs.occurances && fs.occurances.includes(String((new Date()).getMonth() + 1));
+                }
+                return true; // Monthly, yearly, or one-time fees
+            });
+
+            // Enhance student fee components with additional information
+            studentFeeComponents.forEach(sfc => {
+                const feeComponent = classFees.feeComponents.find(fc => fc.id == sfc.feeComponentId);
+                if (feeComponent) {
+                    sfc.name = feeComponent.name;
+                    sfc.occurances = feeComponent.occurances;
+                    sfc.payFrequency = feeComponent.payFrequency;
+                }
+            });
+
+            // Filter student fee components based on payment frequency and current month
+            const applicableStudentComponents = studentFeeComponents.filter(sfc => {
+                if (sfc.payFrequency === "quaterly" || sfc.payFrequency === "halfyearly") {
+                    return sfc.occurances && sfc.occurances.includes(String((new Date()).getMonth() + 1));
+                }
+                return true; // Monthly, yearly, or one-time fees
+            });
+
+            // Combine all lists - student-specific components take precedence
             const allFeeComponents = [
                 ...classFeeStructures,
-                ...studentFeeComponents
+                ...applicableStudentComponents
             ];
 
             // Calculate total amount
@@ -117,7 +175,7 @@ export default class StudentFeeRepository {
 
             currentMonthFeeEstimate.feeComponents = JSON.stringify(allFeeComponents);
             currentMonthFeeEstimate.totalAmount = totalAmount;
-            await this.feeEstimateTable.updateAsync(currentMonthFeeEstimate);
+            await this.feeEstimateTable.updateAsync(currentMonthFeeEstimate.id, currentMonthFeeEstimate);
             return true;
         }
 
@@ -139,17 +197,22 @@ export default class StudentFeeRepository {
             if (studentFeeComponent.amount !== undefined && existing[0].amount !== studentFeeComponent.amount) {
                 await this.studentFeeComponentTable.updateAsync(existing[0].id, { amount: studentFeeComponent.amount });
             }
+            await this.reGenerateStudentFeeEstimateAsync(studentFeeComponent.studentId);
             return existing[0];
         }
 
-        return await this.studentFeeComponentTable.insertAsync(studentFeeComponent);
+        let result = await this.studentFeeComponentTable.insertAsync(studentFeeComponent);
+        await this.reGenerateStudentFeeEstimateAsync(studentFeeComponent.studentId);
+        return result;
     }
 
     async unassignComponent(studentId, feeComponentId) {
-        return await this.studentFeeComponentTable.deleteBulkByFilterAsync({
+         await this.studentFeeComponentTable.deleteBulkByFilterAsync({
             studentId: { [Database.Operators.EQUALS]: studentId },
             feeComponentId: { [Database.Operators.EQUALS]: feeComponentId }
         });
+        await this.reGenerateStudentFeeEstimateAsync(studentId);
+        return true;
     }
 
     async getStudentComponents(studentId) {
@@ -162,5 +225,35 @@ export default class StudentFeeRepository {
         return await this.studentFeeComponentTable.fetchAsync({
             feeComponentId: { [Database.Operators.EQUALS]: feeComponentId }
         });
+    }
+
+    async regenerateClassFeeEstimatesAsync(classId) {
+        const currentDate = this.feeEstimateTable.currentDate();
+        
+        // Get all students in the class
+        const studentRepository = new StudentRepository(this.user);
+        // const students = await studentRepository.getStudentsByClassAsync(classId);
+        const students = await studentRepository.getAllStudentAsync({classId: classId});
+        
+        let successCount = 0;
+        let errorCount = 0;
+        
+        for (const student of students) {
+            try {
+                const result = await this.reGenerateStudentFeeEstimateAsync(student.id);
+                if (result) {
+                    successCount++;
+                }
+            } catch (error) {
+                console.error(`Error regenerating fee estimate for student ${student.id}:`, error);
+                errorCount++;
+            }
+        }
+        
+        return {
+            totalStudents: students.length,
+            successCount,
+            errorCount
+        };
     }
 }

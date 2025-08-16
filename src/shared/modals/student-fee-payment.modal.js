@@ -1,9 +1,9 @@
-import { BillingService, PaymentService } from "@/services";
+import { BillingService, PaymentService, StudentService } from "@/services";
 import { useEffect, useRef, useState } from "react";
 import { useLoader, useToaster } from "../contexts";
 import { Constants } from "../models";
 import FeePaymentReceiptsModal from "./fee-payment-receipts.modal";
-import { FeePaymentReceiptsComponent } from "../components";
+import { FeePaymentReceiptsComponent, EstimateBillReceiptsComponent } from "../components";
 
 export default function StudentFeePaymentModal({ classId, studentId, closeModal, isOpen }) {
 
@@ -18,23 +18,56 @@ export default function StudentFeePaymentModal({ classId, studentId, closeModal,
     const [isFormSubmitted, setIsFormSubmitted] = useState(false);
     const [billDetails, setBillDetails] = useState({ billId: "", subTotal: 0, totalAmount: 0, discountAmount: 0, discountPercentage: 0, previousBillDues: 0, amountReceived: 0 });
     const [isReceiptOpen, setIisReceiptOpen] = useState(false);
+    const [showEstimatePrint, setShowEstimatePrint] = useState(true);
+    const [studentInfo, setStudentInfo] = useState(null);
+
+
 
     const getFeeComponentsAndStructure = () => {
         setFeeComponents([]);
         setIsFormSubmitted(false);
         setCurrentStep(1);
+        
+        // Fetch student information
+        StudentService.getStudentAsync(studentId).then(studentData => {
+            if (studentData && studentData.firstName && studentData.lastName) {
+                const newStudentInfo = {
+                    studentName: `${studentData.firstName} ${studentData.lastName}`,
+                    className: studentData.className || 'Class Name',
+                    rollNo: studentData.regNo || 'Roll Number'
+                };
+                setStudentInfo(newStudentInfo);
+            } else {
+                setStudentInfo({
+                    studentName: 'Student Name',
+                    className: 'Class Name',
+                    rollNo: 'Roll Number'
+                });
+            }
+        }).catch(error => { 
+            setStudentInfo({
+                studentName: 'Student Name',
+                className: 'Class Name',
+                rollNo: 'Roll Number'
+            });
+        });
+
         BillingService.getEstimatedBillingAsync(studentId).then(data => {
-            if (data.billId > 0)
+            if (data.billId > 0) {
                 setCurrentStep(3);
+            }
 
             calculateBillDetails(data);
-            setFeeComponents(data.feeComponents);
-        }).catch(error => { });
+            setFeeComponents(data.feeComponents || []);
+        }).catch(error => { 
+            // Handle error silently
+        });
     }
 
     useEffect(() => {
-        if (isOpen && classId)
+        if (isOpen && classId) {
             getFeeComponentsAndStructure();
+        }
     }, [isOpen, classId])
 
     const calculateBillDetails = (billDetail) => {
@@ -80,32 +113,11 @@ export default function StudentFeePaymentModal({ classId, studentId, closeModal,
     }
 
     const openPaymentReceiptsModal = () => {
-        const modalElement = document.querySelector(`#feePaymentReceiptsModal`);
-        const modalOptions = {
-            onHide: () => {
-                modalRef.current = null;
-                setIisReceiptOpen(false);
-            },
-            onShow: () => {
-                setIisReceiptOpen(true);
-            },
-            onToggle: () => {
-            }
-        }
-
-        if (!modalRef.current) {
-            modalRef.current = new Modal(modalElement, modalOptions);
-        }
-
-        closeModal();
-        modalRef.current.show();
+        setIisReceiptOpen(true);
     }
 
     const closePaymentReceiptsModal = () => {
-        if (modalRef.current) {
-            modalRef.current.hide();
-            modalRef.current = null;
-        }
+        setIisReceiptOpen(false);
     }
 
     return (
@@ -142,7 +154,7 @@ export default function StudentFeePaymentModal({ classId, studentId, closeModal,
                                             2
                                         </span>
                                         <span>
-                                            <h3 className="font-medium">Generate Bill</h3>
+                                            <h3 className="font-medium">Proceed Bill</h3>
                                         </span>
                                     </li>
                                     <li className={`flex items-center space-x-2.5 rtl:space-x-reverse ${currentStep == 3 ? 'text-blue-600 dark:text-blue-500' : 'text-gray-500 dark:text-gray-400'}`}>
@@ -157,12 +169,38 @@ export default function StudentFeePaymentModal({ classId, studentId, closeModal,
                             }
 
                             <div className="px-6 ms-2 me-2">
-                                {!billDetails.isBillGenerated && currentStep == 1 &&
-                                    <PreviewBillEstimateComponent feeComponents={feeComponents} billDetails={billDetails} />
+                                {!billDetails.isBillGenerated && currentStep == 1 && !studentInfo &&
+                                    <div className="text-center py-8">
+                                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                                        <p className="mt-2 text-gray-600">Loading student information...</p>
+                                    </div>
                                 }
 
-                                {!billDetails.isBillGenerated && currentStep == 2 &&
-                                    <GenerateBillComponent feeComponents={feeComponents} billDetails={billDetails} setBillDetails={setBillDetails} />
+                                {!billDetails.isBillGenerated && currentStep == 1 && studentInfo &&
+                                    <PreviewBillEstimateComponent 
+                                        feeComponents={feeComponents} 
+                                        billDetails={billDetails} 
+                                        studentInfo={studentInfo}
+                                        showEstimatePrint={showEstimatePrint}
+                                        setShowEstimatePrint={setShowEstimatePrint}
+                                    />
+                                }
+
+
+
+
+
+
+
+                                {!billDetails.isBillGenerated && currentStep == 2 && !studentInfo &&
+                                    <div className="text-center py-8">
+                                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                                        <p className="mt-2 text-gray-600">Loading student information...</p>
+                                    </div>
+                                }
+
+                                {!billDetails.isBillGenerated && currentStep == 2 && studentInfo &&
+                                    <GenerateBillComponent feeComponents={feeComponents} billDetails={billDetails} setBillDetails={setBillDetails} studentInfo={studentInfo} />
                                 }
 
                                 {currentStep == 3 &&
@@ -172,11 +210,22 @@ export default function StudentFeePaymentModal({ classId, studentId, closeModal,
 
                             <div className="flex justify-end sm:mt-8 mt-6">
                                 {currentStep == 1 &&
+                                    <>   
+                                    <button
+                                        onClick={() => setShowEstimatePrint(!showEstimatePrint)}
+                                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 mr-2 rounded-lg flex items-center gap-2"
+                                    >
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                                        </svg>
+                                        {showEstimatePrint ? 'Hide Print' : 'Show Print'}
+                                    </button>
                                     <button type="button"
                                         className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-semibold rounded-lg text-base px-6 py-2.5 shadow-md transition-all duration-150 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800"
                                         onClick={() => setCurrentStep(2)}>
-                                        Generate bill
+                                        Proceed bill
                                     </button>
+                                    </>
                                 }
                                 {currentStep == 2 &&
                                     <button type="button"
@@ -202,12 +251,14 @@ export default function StudentFeePaymentModal({ classId, studentId, closeModal,
     )
 }
 
-function PreviewBillEstimateComponent({ feeComponents, billDetails }) {
+function PreviewBillEstimateComponent({ feeComponents, billDetails, studentInfo, showEstimatePrint, setShowEstimatePrint }) {
 
     const [billDetail, setBillDetail] = useState({});
 
+
+
     useEffect(() => {
-        if (billDetails.totalAmount) {
+        if (feeComponents && feeComponents.length > 0) {
             let subTotal = 0;
             feeComponents.forEach(fs => {
                 subTotal += (+fs.amount || 0);
@@ -217,66 +268,92 @@ function PreviewBillEstimateComponent({ feeComponents, billDetails }) {
 
             setBillDetail({ subTotal: subTotal, totalAmount: total, previousBillDues: billDetails.previousBillDues });
         }
-    }, [billDetails.totalAmount]);
+    }, [feeComponents, billDetails.previousBillDues]);
 
     return (
         <>
-            <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-                <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                    <tr>
-                        <th scope="col" className="ps-3 py-3">S.No.</th>
-                        <th scope="col" className="px-6 py-3">Name</th>
-                        <th scope="col" className="px-6 py-3 text-right">Amount</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {feeComponents.map((feeComponent, index) =>
-                        <tr key={index}>
-                            <td className="ps-3">{index + 1}</td>
-                            <td className="px-6 py-2">
-                                <p className="font-medium text-gray-900 whitespace-nowrap dark:text-white">{feeComponent.name}</p>
-                            </td>
-                            <td className="px-6 py-2 text-right">
-                                <p className="text-gray-900 whitespace-nowrap dark:text-white">{feeComponent.amount}</p>
-                            </td>
+            <div className="flex justify-between items-center mb-4">
+                <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Fee Estimate Preview</h4>
+               
+            </div>
+
+            {showEstimatePrint && (
+                <EstimateBillReceiptsComponent 
+                    billDetails={billDetails}
+                    feeComponents={feeComponents}
+                    showReceipts={true}
+                    isEstimate={true}
+                    studentInfo={studentInfo}
+                />
+            )}
+
+            {feeComponents && feeComponents.length > 0 ? (
+                <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+                    <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                        <tr>
+                            <th scope="col" className="ps-3 py-3">S.No.</th>
+                            <th scope="col" className="px-6 py-3">Name</th>
+                            <th scope="col" className="px-6 py-3 text-right">Amount</th>
                         </tr>
-                    )}
-                    <tr className="border-t">
-                        <td className="ps-3 py-3"></td>
-                        <td className="px-6 py-3">
-                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Sub Total:</p>
-                        </td>
-                        <td className="px-6 py-3 text-right">
-                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {billDetail.subTotal}</p>
-                        </td>
-                    </tr>
-                    {billDetail.previousBillDues > 0 &&
+                    </thead>
+                    <tbody>
+                        {feeComponents.map((feeComponent, index) =>
+                            <tr key={index}>
+                                <td className="ps-3">{index + 1}</td>
+                                <td className="px-6 py-2">
+                                    <p className="font-medium text-gray-900 whitespace-nowrap dark:text-white">{feeComponent.name}</p>
+                                </td>
+                                <td className="px-6 py-2 text-right">
+                                    <p className="text-gray-900 whitespace-nowrap dark:text-white">{feeComponent.amount}</p>
+                                </td>
+                            </tr>
+                        )}
                         <tr className="border-t">
                             <td className="ps-3 py-3"></td>
                             <td className="px-6 py-3">
-                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Previous bill dues:</p>
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Sub Total:</p>
                             </td>
                             <td className="px-6 py-3 text-right">
-                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {billDetail.previousBillDues}</p>
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {billDetail.subTotal}</p>
                             </td>
                         </tr>
-                    }
-                    <tr className="border-t">
-                        <td className="ps-3 py-3"></td>
-                        <td className="px-6 py-3">
-                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Total:</p>
-                        </td>
-                        <td className="px-6 py-3 text-right">
-                            <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {billDetail.totalAmount}</p>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+                        {billDetail.previousBillDues > 0 &&
+                            <tr className="border-t">
+                                <td className="ps-3 py-3"></td>
+                                <td className="px-6 py-3">
+                                    <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Previous bill dues:</p>
+                                </td>
+                                <td className="px-6 py-3 text-right">
+                                    <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {billDetail.previousBillDues}</p>
+                                </td>
+                            </tr>
+                        }
+                        <tr className="border-t">
+                            <td className="ps-3 py-3"></td>
+                            <td className="px-6 py-3">
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Total:</p>
+                            </td>
+                            <td className="px-6 py-3 text-right">
+                                <p className="font-bold text-gray-900 whitespace-nowrap dark:text-white">Rs. {billDetail.totalAmount}</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            ) : (
+                <div className="text-center py-8">
+                    <p className="text-gray-600">No fee components available</p>
+                    <p className="text-sm text-gray-500 mt-2">Please check if the student has any fee structure assigned.</p>
+                </div>
+            )}
         </>
     );
 }
 
-function GenerateBillComponent({ feeComponents, billDetails, setBillDetails }) {
+function GenerateBillComponent({ feeComponents, billDetails, setBillDetails, studentInfo }) {
+
+    const [showBillPrint, setShowBillPrint] = useState(false);
+
+
 
     const handleDiscountAmountChange = (e) => {
         const { value } = e.target;
@@ -311,6 +388,29 @@ function GenerateBillComponent({ feeComponents, billDetails, setBillDetails }) {
 
     return (
         <>
+            <div className="flex justify-between items-center mb-4">
+                <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Bill Generation Preview</h4>
+                {/* <button
+                    onClick={() => setShowBillPrint(!showBillPrint)}
+                    className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center gap-2"
+                >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    {showBillPrint ? 'Hide Print' : 'Print Bill'}
+                </button> */}
+            </div>
+
+            {showBillPrint && (
+                <EstimateBillReceiptsComponent 
+                    billDetails={billDetails}
+                    feeComponents={feeComponents}
+                    showReceipts={true}
+                    isEstimate={false}
+                    studentInfo={studentInfo}
+                />
+            )}
+
             <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
                 <thead className="text-xs text-gray-700 bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                     <tr>

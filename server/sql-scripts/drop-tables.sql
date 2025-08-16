@@ -49,6 +49,7 @@ DROP TABLE IF EXISTS BiometricDevice;
 DROP TABLE IF EXISTS ClassShiftOverride;
 DROP TABLE IF EXISTS EmployeeShift;
 DROP TABLE IF EXISTS PaymentReceiptConfig;
+
 DROP TABLE IF EXISTS StudentAttendance;
 DROP TABLE IF EXISTS StudentAttendanceConfig;
 DROP TABLE IF EXISTS StudentBiometricRegistration;

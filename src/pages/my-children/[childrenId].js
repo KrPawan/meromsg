@@ -20,7 +20,7 @@ export default function MyChildrenDetails() {
     const [assignmentsLoading, setAssignmentsLoading] = useState(false);
 
     const fetchStudent = async () => {
-        StudentService.getStudentsAsync(childrenId).then(data => {
+        StudentService.getStudentAsync(childrenId).then(data => {
             setCurrentStudent(data);
             getClassTimeTables(data.classId);
             loadAssignments(data.classId, data.sectionId);

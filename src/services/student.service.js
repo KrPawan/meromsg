@@ -6,7 +6,11 @@ class StudentService extends BaseService {
         this.baseUrl = '/api/student';
     }
 
-    async getStudentsAsync(id) {
+    async getStudentsByClassAsync(classId) {
+        return await this.getAsync(this.baseUrl + `?classid=${classId}`);
+    }
+
+    async getStudentAsync(id) {
         return await this.getAsync(this.baseUrl + `?id=${id}`);
     }
 
@@ -63,4 +67,4 @@ class StudentService extends BaseService {
     }
 }
 
-export default StudentService = new StudentService();
+export default new StudentService();

@@ -51,24 +51,25 @@ export default function AttendanceComponent() {
     const selectPeriod = (periodId) => {
         if (periodId) {
             const timeTable = classTimeTable.find(tt => tt.id == periodId);
+            let subjectId = null;
             if (timeTable.subjectId) {
+                subjectId = timeTable.subjectId;
                 setAttendanceDetails((prev) => ({ ...prev, periodId: periodId, subjectId: timeTable.subjectId }));
             } else {
                 setAttendanceDetails((prev) => ({ ...prev, periodId: periodId }));
             }
-            // Load existing attendance data for this period
-            loadExistingAttendance(periodId);
+            // Load existing attendance data for this period with subjectId
+            loadExistingAttendance(periodId, subjectId);
         } else {
             setAttendanceDetails({ periodId: "", subjectId: "" });
             resetStudentsData();
         }
     }
 
-    const loadExistingAttendance = async (periodId) => {
+    const loadExistingAttendance = async (periodId, subjectId = null) => {
         if (!classId || !periodId) return;
         
         if (!session || !session.user) {
-            console.error('❌ No session found - user not authenticated');
             showToaster("error", "Please log in to view attendance data");
             return;
         }
@@ -76,7 +77,16 @@ export default function AttendanceComponent() {
         try {
             const attendanceDate = new Date(selectedDate);
             
-            const existingAttendance = await AttendanceService.getAttendanceLogs(classId, sectionId, periodId, attendanceDate);
+            // Use the passed subjectId parameter or fall back to attendanceDetails.subjectId
+            const currentSubjectId = subjectId || attendanceDetails.subjectId;
+            
+            const existingAttendance = await AttendanceService.getAttendanceLogs(
+                classId, 
+                sectionId, 
+                periodId, 
+                currentSubjectId, // Use the subjectId parameter
+                attendanceDate
+            );
             
             if (existingAttendance && existingAttendance.data && existingAttendance.data.length > 0) {
                 // Update student status based on existing attendance
@@ -104,7 +114,6 @@ export default function AttendanceComponent() {
                 showToaster("info", "No existing attendance data found - all students set to Absent");
             }
         } catch (error) {
-            console.error('❌ Error loading existing attendance:', error);
             showToaster("error", "Failed to load existing attendance: " + error.message);
         }
     }
@@ -121,7 +130,6 @@ export default function AttendanceComponent() {
             setFilteredStudents(studentsWithDefaultStatus);
             setIsDataLoading(false);
         }).catch(error => { 
-            console.error('❌ Error fetching students:', error);
             setIsDataLoading(false);
         });
     }
@@ -143,7 +151,6 @@ export default function AttendanceComponent() {
 
     const markAttendance = (e) => {
         const { id, checked } = e.target;
-        console.log(`🎯 Marking attendance for student ${id}: ${checked ? 'P' : 'A'}`);
         
         setAllStudents(prevStudents => {
             const updatedStudents = prevStudents.map(student => {
@@ -153,7 +160,6 @@ export default function AttendanceComponent() {
                 return student;
             });
             
-            console.log('📊 Updated students after marking:', updatedStudents.map(s => ({ name: `${s.firstName} ${s.lastName}`, status: s.status })));
             return updatedStudents;
         });
         
@@ -201,7 +207,7 @@ export default function AttendanceComponent() {
                 // Try to handle different response formats
                 if (response.success) {
                     showToaster("success", response.message || "Attendance saved successfully");
-                    loadExistingAttendance(attendanceDetails.periodId);
+                    loadExistingAttendance(attendanceDetails.periodId, attendanceDetails.subjectId);
                     return;
                 } else {
                     showToaster("error", "Unexpected response format from server");
@@ -224,10 +230,9 @@ export default function AttendanceComponent() {
             
             showToaster("success", message);
             // Reload the attendance data to show the updated status
-            loadExistingAttendance(attendanceDetails.periodId);
+            loadExistingAttendance(attendanceDetails.periodId, attendanceDetails.subjectId);
         }).catch(error => { 
             hideLoader();
-            console.error('❌ Save attendance error:', error);
             showToaster("error", "Failed to save attendance: " + (error.message || "Unknown error"));
         });
     }
@@ -245,7 +250,7 @@ export default function AttendanceComponent() {
                                 onChange={(e) => {
                                     setSelectedDate(e.target.value);
                                     if (attendanceDetails.periodId) {
-                                        loadExistingAttendance(attendanceDetails.periodId);
+                                        loadExistingAttendance(attendanceDetails.periodId, attendanceDetails.subjectId);
                                     }
                                 }}
                                 className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 w-40"
@@ -259,7 +264,14 @@ export default function AttendanceComponent() {
                             }
                             {classDetails.subjects.length > 0 &&
                                 <select id="classId" className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 w-36"
-                                    onChange={(e) => setAttendanceDetails((prev) => ({ ...prev, subjectId: e.target.value }))} value={attendanceDetails.subjectId}>
+                                    onChange={(e) => {
+                                        const newSubjectId = e.target.value;
+                                        setAttendanceDetails((prev) => ({ ...prev, subjectId: newSubjectId }));
+                                        // Reload attendance when subject changes
+                                        if (attendanceDetails.periodId) {
+                                            loadExistingAttendance(attendanceDetails.periodId, newSubjectId);
+                                        }
+                                    }} value={attendanceDetails.subjectId}>
                                     <option value="" disabled>Select subject</option>
                                     {classDetails.subjects.map(sub => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
                                 </select>

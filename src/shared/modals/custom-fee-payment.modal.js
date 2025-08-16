@@ -172,7 +172,7 @@ export default function CustomFeePaymentModal({ studentId, closeModal, isOpen })
                                         2
                                     </span>
                                     <span>
-                                        <h3 className="font-medium">Generate Bill</h3>
+                                        <h3 className="font-medium">Proceed Bill</h3>
                                     </span>
                                 </li>
                                 <li className={`flex items-center space-x-2.5 rtl:space-x-reverse ${currentStep == 3 ? 'text-blue-600 dark:text-blue-500' : 'text-gray-500 dark:text-gray-400'}`}>
@@ -220,11 +220,12 @@ export default function CustomFeePaymentModal({ studentId, closeModal, isOpen })
 
                             <div className="flex justify-end sm:mt-8 mt-6">
                                 {currentStep == 1 &&
+                                
                                     <button type="button"
                                         className="text-white inline-flex items-center bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-semibold rounded-lg text-base px-6 py-2.5 shadow-md transition-all duration-150 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800"
                                         onClick={() => setCurrentStep(2)}
                                         disabled={selectedComponents.length === 0}>
-                                        Generate bill
+                                        Proceed bill
                                     </button>
                                 }
                                 {currentStep == 2 &&

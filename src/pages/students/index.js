@@ -5,16 +5,19 @@ import { AddOrUpdateStudentModal, StudentFeePaymentModal, StudentImportModal } f
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "flowbite";
+import { useRouter } from "next/router";
 
 export default function StudentsComponent() {
     const modalRef = useRef();
     const { hasPrivilege } = useRoleGuard();
     const { showToaster } = useToaster();
+    const router = useRouter();
 
     const [allStudents, setAllStudents] = useState([]);
     const [filteredStudents, setFilteredStudents] = useState([]);
     const [allClasses, setAllClasses] = useState([]);
     const [selectedClassId, setSelectedClassId] = useState("");
+    const [showAllStudents, setShowAllStudents] = useState(false);
     const [isDataLoading, setIsDataLoading] = useState(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [showPromoteModal, setShowPromoteModal] = useState(false);
@@ -23,7 +26,7 @@ export default function StudentsComponent() {
     const [promoteLoading, setPromoteLoading] = useState(false);
     const [selectedStudentIds, setSelectedStudentIds] = useState([]);
     const [feeModalStudent, setFeeModalStudent] = useState(null);
-
+    
     const fetchAllClasses = async () => {
         setIsDataLoading(true);
         ClassService.getAllClasses().then(data => {
@@ -35,6 +38,17 @@ export default function StudentsComponent() {
     useEffect(() => {
         fetchAllClasses();
     }, []);
+
+    // Handle classId from URL query parameter
+    useEffect(() => {
+        if (router.query.classId && allClasses.length > 0) {
+            const classId = router.query.classId;
+            const classExists = allClasses.find(cls => cls.id == classId);
+            if (classExists) {
+                selectClass(classId);
+            }
+        }
+    }, [router.query.classId, allClasses]);
 
     const showModal = (id) => {
         const modalElement = document.querySelector(`#${id}`);
@@ -97,19 +111,31 @@ export default function StudentsComponent() {
         setIsDataLoading(true);
         setAllStudents([]);
         setFilteredStudents([]);
-        StudentService.getAllStudentsAsync(classId).then(data => {
+        
+        try {
+            let data;
+            if (showAllStudents) {
+                // Fetch all students without class filtering
+                data = await StudentService.getAllStudentsAsync();
+            } else {
+                // Fetch students for specific class
+                data = await StudentService.getAllStudentsAsync(classId);
+            }
+            
+            // Process class and section names
             data.forEach(st => {
                 const cls = allClasses.find(c => c.id == st.classId);
-                st.classname = cls.name;
-                st.sectionname = cls.sections.find(s => s.id == st.sectionId)?.name ?? "";
+                st.classname = cls?.name || 'Unknown Class';
+                st.sectionname = cls?.sections?.find(s => s.id == st.sectionId)?.name ?? "";
             });
 
             setAllStudents(data);
             setFilteredStudents(data);
-            setIsDataLoading(false);
-        }).catch(err => {
+        } catch (err) {
             showToaster("error", "Error in fetching students");
-        });
+        } finally {
+            setIsDataLoading(false);
+        }
     }
 
     const filterCandidates = (searchKey) => {
@@ -124,7 +150,19 @@ export default function StudentsComponent() {
 
     const selectClass = (classId) => {
         setSelectedClassId(classId);
+        setShowAllStudents(false);
         fetchAllStudents(classId);
+    }
+
+    const toggleShowAllStudents = () => {
+        setShowAllStudents(!showAllStudents);
+        setSelectedClassId("");
+        if (!showAllStudents) {
+            fetchAllStudents();
+        } else {
+            setAllStudents([]);
+            setFilteredStudents([]);
+        }
     }
 
     const handleStudentCheckbox = (id) => {
@@ -179,11 +217,49 @@ export default function StudentsComponent() {
                                 placeholder="Select class"
                                 onSelect={selectClass}
                                 width="w-44"
+                                disabled={showAllStudents}
                             >
                             </CustomDropdownComponent>
+                            
+                            {selectedClassId && (
+                                <Link href={`/settings/classes/${selectedClassId}`} passHref>
+                                    <button className="px-6 py-2.5 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors duration-200 font-medium min-w-[180px] flex items-center justify-center gap-2">
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        </svg>
+                                        Class  {allClasses.find(cls => cls.id == selectedClassId)?.name} Settings
+                                    </button>
+                                </Link>
+                            )}
+                            
+                            <button
+                                onClick={toggleShowAllStudents}
+                                className={`px-6 py-2.5 rounded-lg font-medium transition-all duration-200 min-w-[180px] flex items-center justify-center gap-2 ${
+                                    showAllStudents
+                                        ? 'bg-indigo-600 text-white shadow-lg'
+                                        : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                                }`}
+                            >
+                                {showAllStudents ? (
+                                    <>
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                        All Students
+                                    </>
+                                ) : (
+                                    <>
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                                        </svg>
+                                        Show All Students
+                                    </>
+                                )}
+                            </button>
                         </div>
 
-                        {selectedClassId && hasPrivilege(["STUDENTS.MANAGE"]) &&
+                        {(selectedClassId || showAllStudents) && hasPrivilege(["STUDENTS.MANAGE"]) &&
                             <div className="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-6 border-t border-gray-200 dark:border-gray-700">
                                 <div className="w-full md:w-1/2">
                                     <form className="flex items-center">
@@ -211,7 +287,7 @@ export default function StudentsComponent() {
                                                 <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 5v9m-5 0H5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-2M8 9l4-5 4 5m1 8h.01" />
                                             </svg>
                                         </a>
-                                        <a className="group cursor-pointer" title="Export students" href={`/api/file-upload?classId=${selectedClassId}`}>
+                                        <a className="group cursor-pointer" title="Export students" href={`/api/file-upload?classId=${selectedClassId || 'all'}`}>
                                             <svg className="w-7 h-7 text-indigo-400 group-hover:text-indigo-600 transition duration-150" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                                                 <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 13V4M7 14H5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-2m-1-5-4 5-4-5m9 8h.01" />
                                             </svg>
@@ -240,8 +316,8 @@ export default function StudentsComponent() {
                                         <th className="px-2 py-4">Action</th>
                                     </tr>
                                 </thead>
-                                <tbody className={selectedClassId && isDataLoading ? "animate-pulse" : ""}>
-                                    {selectedClassId && !isDataLoading && (filteredStudents.length > 0) && filteredStudents.map(student => (
+                                <tbody className={(selectedClassId || showAllStudents) && isDataLoading ? "animate-pulse" : ""}>
+                                    {(selectedClassId || showAllStudents) && !isDataLoading && (filteredStudents.length > 0) && filteredStudents.map(student => (
                                         <tr key={student.id} className="border-b dark:border-gray-700">
                                             <td className="px-4 py-3">
                                                 <input type="checkbox" className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded-sm focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
@@ -255,23 +331,24 @@ export default function StudentsComponent() {
                                             <td className="px-4 py-3">{student.classname + (student.sectionname && ` - ${student.sectionname}`)}</td>
                                             <td className="px-4 py-3">{student.regNo}</td>
                                             <td className="px-4 py-3">{student.emergencyContact}</td>
-                                            <td className="px-2 py-3 flex flex-col space-y-1 min-w-[110px]">
+                                            <td className="px-2 py-3 flex flex-col space-y-1 min-w-[140px]">
+                                                <Link href={`/students/${student.id}`} className="text-blue-600 hover:underline text-left">Detail</Link>
                                                 <button onClick={() => { setFeeModalStudent(student); showModal('addOrUpdateFeeStructureModal'); }} className="text-indigo-600 hover:underline text-left">Pay Fee</button>
                                                 <button onClick={() => handlePromoteSingle(student.id)} className="text-green-600 hover:underline text-left">Promote</button>
                                             </td>
                                         </tr>
                                     ))}
-                                    {selectedClassId && isDataLoading && Array.from(Array(20).keys()).map(key => <StudentRowItemShimmer key={key} />)}
+                                    {(selectedClassId || showAllStudents) && isDataLoading && Array.from(Array(20).keys()).map(key => <StudentRowItemShimmer key={key} />)}
                                 </tbody>
                             </table>
-                            {!isDataLoading && allClasses.length > 0 && !selectedClassId && <StartSearching />}
-                            {!isDataLoading && allClasses.length == 0 && !selectedClassId && <NoClassFound />}
-                            {selectedClassId && !isDataLoading && (filteredStudents.length === 0) && <NoResultFoundComponent />}
+                            {!isDataLoading && allClasses.length > 0 && !selectedClassId && !showAllStudents && <StartSearching />}
+                            {!isDataLoading && allClasses.length == 0 && !selectedClassId && !showAllStudents && <NoClassFound />}
+                            {(selectedClassId || showAllStudents) && !isDataLoading && (filteredStudents.length === 0) && <NoResultFoundComponent />}
                         </div>
                     </div>
                 </div>
-                {selectedClassId && <AddOrUpdateStudentModal closeModal={closeModal} classId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} isModalOpen={isModalOpen} />}
-                {selectedClassId && <StudentImportModal headerTitle="Import Students" closeModal={closeModal} selectedClassId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} allClasses={allClasses} isModalOpen={isModalOpen} />}
+                {(selectedClassId || showAllStudents) && <AddOrUpdateStudentModal closeModal={closeModal} classId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} isModalOpen={isModalOpen} />}
+                {(selectedClassId || showAllStudents) && <StudentImportModal headerTitle="Import Students" closeModal={closeModal} selectedClassId={selectedClassId} fetchData={() => fetchAllStudents(selectedClassId)} allClasses={allClasses} isModalOpen={isModalOpen} />}
                 {showPromoteModal && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
                         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 w-full max-w-md">
@@ -303,7 +380,7 @@ export default function StudentsComponent() {
                         </div>
                     </div>
                 )}
-                {selectedClassId && (
+                {(selectedClassId || showAllStudents) && (
                     <StudentFeePaymentModal
                         classId={feeModalStudent?.classId}
                         studentId={feeModalStudent?.id}
