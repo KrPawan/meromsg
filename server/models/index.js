@@ -1,7 +1,7 @@
 export { AcademicDetails, AcademicYear } from "./academic-details.model";
 export { Assignment } from "./assignment.model";
 export { AttendanceLogs } from "./attendance.model";
-export { Billing } from "./billing.model";
+export { Billing, BillDetails } from "./billing.model";
 export { BiometricAttendanceLog, BiometricDevice, DailyAttendance, StudentAttendance, StudentAttendanceConfig, StudentAttendanceSummary, StudentBiometricRegistration } from "./biometric-attendance.model";
 export { Class, ClassShiftOverride, Section, StudentShiftConfig, Subject } from "./class.model";
 export { AccountStatus, AccountVerificationActionType, InvitationStatus, OAuthUserStatus, UserType } from "./constants.model";

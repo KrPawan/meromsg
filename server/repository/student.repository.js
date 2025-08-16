@@ -64,12 +64,12 @@ export default class StudentRepository {
 
         student.regNo = this.numberConfigurationRepository.getNextRollNumberFromConfiguration(rollNumberConfiguration);
         student.admissionNumber = (new Date()).getFullYear() + '' + student.regNo;
-        
+
         // Only set default billingStartDate if not provided by user
         if (!student.billingStartDate) {
             student.billingStartDate = this.studentTable.getDateTimeString(currentDate.year, currentDate.month + 1, 1);
         }
-        
+
         rollNumberConfiguration.lastUsedNumber += 1;
 
         if (!student.parentId && student.parent) {
@@ -88,7 +88,7 @@ export default class StudentRepository {
 
         student.id = await this.studentTable.insertAsync(student);
         await this.saveStudentClassMapping([student], student.classId, student.sectionId);
-        
+
         // Send webhook to PHP application
         try {
             const savedStudent = await this.getStudentAsync(student.id);
@@ -98,7 +98,7 @@ export default class StudentRepository {
             console.error('Failed to send student creation webhook:', error);
             // Don't throw error to avoid breaking the main flow
         }
-        
+
         return student.id;
     }
 
@@ -119,9 +119,9 @@ export default class StudentRepository {
                 await this.emailSenderService.sendEmailAsync(student.parent.email, "Invitation", Templates.INVITATION, replacableTokens);
             }
         }
-        
+
         const result = await this.studentTable.updateAsync(id, student);
-        
+
         // Send webhook to PHP application
         try {
             const updatedStudent = await this.getStudentAsync(id);
@@ -131,8 +131,12 @@ export default class StudentRepository {
             console.error('Failed to send student update webhook:', error);
             // Don't throw error to avoid breaking the main flow
         }
-        
+
         return result;
+    }
+
+    async updateStudentPropertiesAsync(id, properties) {
+        await this.studentTable.updateAsync(id, properties);
     }
 
     async deleteStudentAsync(id) {
@@ -143,7 +147,7 @@ export default class StudentRepository {
             console.error('Failed to send student deletion webhook:', error);
             // Don't throw error to avoid breaking the main flow
         }
-        
+
         return await this.studentTable.deleteAsync(id);
     }
 
@@ -185,7 +189,7 @@ export default class StudentRepository {
         await this.studentTable.insertBulkAsync(students);
         const studentData = await this.studentTable.fetchAsync({ "importBatchId": { [Database.Operators.EQUALS]: batchId } }, ["id"]);
         await this.saveStudentClassMapping(studentData, classId, sectionId);
-        await this.excelImportRequestTable.updateAsync(batchId, { status: 'completed'});
+        await this.excelImportRequestTable.updateAsync(batchId, { status: 'completed' });
         return true;
     }
 
@@ -207,7 +211,7 @@ export default class StudentRepository {
 
             headers.forEach(headerName => {
                 const mapping = Student.ImportMapping.find(mapping => mapping.headerName == headerName);
-                    student[mapping.columnName] = record[mapping.index];
+                student[mapping.columnName] = record[mapping.index];
             });
 
             students.push(student);

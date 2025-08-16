@@ -22,7 +22,7 @@ export default function CustomDropdownComponent({ options = [], placeholder = "S
     }, []);
 
     return (
-        <div className="relative w-64" ref={dropdownRef}>
+        <div className="relative" ref={dropdownRef}>
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 className={`flex justify-between items-center bg-white/60 dark:bg-gray-700/60 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-sm rounded-xl focus:ring-indigo-500 focus:border-indigo-500 block p-3 shadow-md transition-all duration-300 ${width}`}

@@ -42,3 +42,10 @@ next-env.d.ts
 
 # Visual studio
 .vs
+
+# Environment files
+.env.local
+
+# Exclude local file uploads
+/public/org-logo
+/public/profile-images

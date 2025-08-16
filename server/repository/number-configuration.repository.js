@@ -44,14 +44,14 @@ export default class NumberConfigurationRepository {
         if (!rollNumberConfiguration.lastUsedNumber)
             rollNumberConfiguration.lastUsedNumber = rollNumberConfiguration.startingNumber - 1;
 
-        return `${rollNumberConfiguration.prefix}${rollNumberConfiguration.lastUsedNumber + 1}${rollNumberConfiguration.suffix}`;
+        return `${rollNumberConfiguration.prefix || ''}${rollNumberConfiguration.lastUsedNumber + 1}${rollNumberConfiguration.suffix || ''}`;
     }
 
     // Bill Number Configuration
     async getBillNumberConfigurationAsync() {
         const config = await this.billNumberConfigurationTable.singleOrDefault();
         if (!config)
-            return {  prefix: '', suffix: '', startingNumber: 1, lastUsedNumber: '' };
+            return { prefix: '', suffix: '', startingNumber: 1, lastUsedNumber: '' };
 
         return config
     }
@@ -82,7 +82,7 @@ export default class NumberConfigurationRepository {
         if (!billNumberConfiguration.lastUsedNumber)
             billNumberConfiguration.lastUsedNumber = billNumberConfiguration.startingNumber - 1;
 
-        return `${billNumberConfiguration.prefix}${billNumberConfiguration.lastUsedNumber + 1}${billNumberConfiguration.suffix}`;
+        return `${billNumberConfiguration.prefix || ''}${billNumberConfiguration.lastUsedNumber + 1}${billNumberConfiguration.suffix || ''}`;
     }
 
     // Receipt Number Configuration
@@ -120,6 +120,6 @@ export default class NumberConfigurationRepository {
         if (!receiptNumberConfiguration.lastUsedNumber)
             receiptNumberConfiguration.lastUsedNumber = receiptNumberConfiguration.startingNumber - 1;
 
-        return `${receiptNumberConfiguration.prefix}${receiptNumberConfiguration.lastUsedNumber + 1}${receiptNumberConfiguration.suffix}`;
+        return `${receiptNumberConfiguration.prefix || ''}${receiptNumberConfiguration.lastUsedNumber + 1}${receiptNumberConfiguration.suffix || ''}`;
     }
 }

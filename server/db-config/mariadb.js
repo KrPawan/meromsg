@@ -21,9 +21,9 @@ export default class MariaDB {
     }
 
     async singleOrDefault(filters, columns = []) {
-            const { columnsToFetch, whereClause, values } = this.getWhereClauseWithColumns(filters, columns);
-            const result = await dbPool.query(`SELECT ${columnsToFetch} FROM ${this.schema.TableName} ${whereClause} LIMIT 1`, values);
-            return result[0];
+        const { columnsToFetch, whereClause, values } = this.getWhereClauseWithColumns(filters, columns);
+        const result = await dbPool.query(`SELECT ${columnsToFetch} FROM ${this.schema.TableName} ${whereClause} LIMIT 1`, values);
+        return result[0];
     }
 
     async fetchAsync(filters = {}, columns = []) {
@@ -258,6 +258,11 @@ export default class MariaDB {
         return `${year}-${month}-${day}`;
     }
 
+    getCurrentDateOnlyString() {
+        const now = new Date();
+        return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+    }
+
     currentDate() {
         const now = new Date();
         return { year: now.getFullYear(), month: now.getMonth() + 1, date: now.getDate(), day: now.getDay() };
@@ -282,6 +287,21 @@ export default class MariaDB {
         const d1 = Date.UTC(date1.getFullYear(), date1.getMonth(), date1.getDate());
         const d2 = Date.UTC(date2.getFullYear(), date2.getMonth(), date2.getDate());
         return d1 == d2 ? 0 : (d1 > d2 ? 1 : -1);
+    }
+
+    compareYearMonth(date1, date2) {
+        const year1 = date1.getFullYear();
+        const month1 = date1.getMonth(); // 0 = Jan, 11 = Dec
+        const year2 = date2.getFullYear();
+        const month2 = date2.getMonth();
+
+        if (year1 === year2 && month1 === month2) {
+            return 0;  // same year & month
+        } else if (year1 > year2 || (year1 === year2 && month1 > month2)) {
+            return 1;  // date1 is later
+        } else {
+            return -1; // date1 is earlier
+        }
     }
 
     static Operators = {

@@ -18,7 +18,7 @@ export default function StudentFeePaymentModal({ classId, studentId, closeModal,
     const [isFormSubmitted, setIsFormSubmitted] = useState(false);
     const [billDetails, setBillDetails] = useState({ billId: "", subTotal: 0, totalAmount: 0, discountAmount: 0, discountPercentage: 0, previousBillDues: 0, amountReceived: 0 });
     const [isReceiptOpen, setIisReceiptOpen] = useState(false);
-    const [showEstimatePrint, setShowEstimatePrint] = useState(true);
+    const [showEstimatePrint, setShowEstimatePrint] = useState(false);
     const [studentInfo, setStudentInfo] = useState(null);
 
 

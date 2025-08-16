@@ -1,16 +1,19 @@
 import Database from "../db-config/database";
-import { Billing } from "../models";
-import StudentFeeRepository from "./student-fee.repository";
+import { BillDetails, Billing } from "../models";
 import NumberConfigurationRepository from "./number-configuration.repository";
 import OrgRepository from "./org.repository";
+import StudentFeeRepository from "./student-fee.repository";
+import StudentRepository from "./student.repository";
 
 export default class BillingRepository {
 
     constructor(user) {
         this.billingTable = new Database(Billing, user);
+        this.billDetailsTable = new Database(BillDetails, user);
         this.studentFeeRepository = new StudentFeeRepository(user);
         this.numberConfigurationRepository = new NumberConfigurationRepository(user);
         this.orgRepository = new OrgRepository(user);
+        this.studentRepository = new StudentRepository(user);
     }
 
     async getPendingBillsAsync(studentId) {
@@ -52,11 +55,18 @@ export default class BillingRepository {
                 })
 
                 currentMonthEstimate.previousBillDues = previousBillDues;
+                let dueAmount = previousBillDues;
+                currentMonthEstimate.feeComponents.forEach(fc => {
+                    dueAmount += (+fc.amount);
+                });
 
+                await this.studentRepository.updateStudentPropertiesAsync(studentId, { dueAmount: dueAmount })
                 return currentMonthEstimate;
             }
         } else if (currentMonthFeeEstimate.billId) {
-            return await this.getBillAsync(currentMonthFeeEstimate.billId);
+            const bill = await this.getBillAsync(currentMonthFeeEstimate.billId);
+            await this.studentRepository.updateStudentPropertiesAsync(studentId, { dueAmount: bill.totalAmount - bill.amountReceived })
+            return bill;
         }
 
         return { feeComponents: [] };
@@ -64,7 +74,8 @@ export default class BillingRepository {
 
     async getBillAsync(billId) {
         let billing = await this.billingTable.singleOrDefault({ "id": { [Database.Operators.EQUALS]: billId } });
-        billing.feeComponents = JSON.parse(billing.feeComponents);
+        const billDetails = await this.billDetailsTable.fetchAsync({ "billId": { [Database.Operators.EQUALS]: billId } })
+        billing.feeComponents = billDetails || JSON.parse(billing.feeComponents);
         billing.billId = billing.id;
         return billing;
     }
@@ -84,8 +95,14 @@ export default class BillingRepository {
         billDetails.billNumber = this.numberConfigurationRepository.getNextBillNumberFromConfiguration(billNumberConfiguration);
         billNumberConfiguration.lastUsedNumber += 1;
         this.numberConfigurationRepository.updateLastUsedBillNumberAsync(billNumberConfiguration.id, billNumberConfiguration);
-        billDetails.feeComponents = JSON.stringify(billDetails.feeComponents);
+        let feeComponents = billDetails.feeComponents
+        billDetails.feeComponents = JSON.stringify(feeComponents);
         const billId = await this.billingTable.insertAsync(billDetails);
+        feeComponents.forEach(fc => {
+            fc.billId = billId;
+        });
+
+        await this.billDetailsTable.insertBulkAsync(feeComponents);
         let pendingFeeEstimates = await this.studentFeeRepository.getStudentPendingFeeEstimatesAsync(studentId);
         pendingFeeEstimates.forEach(feeEstimate => {
             feeEstimate.billId = billId;
@@ -112,7 +129,7 @@ export default class BillingRepository {
         this.numberConfigurationRepository.updateLastUsedBillNumberAsync(billNumberConfiguration.id, billNumberConfiguration);
         billDetails.feeComponents = JSON.stringify(billDetails.feeComponents);
         const billId = await this.billingTable.insertAsync(billDetails);
-        
+
         return billId;
     }
 

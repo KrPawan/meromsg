@@ -68,6 +68,12 @@ export default function StudentDetails() {
                 PaymentService.getStudentPaymentsAsync(studentid)
             ])
                 .then(([classComponentsData, studentComponentsData, paymentsData]) => {
+                    classComponentsData.feeComponents.forEach(d => {
+                        d.payFrequencyName = Constants.PayFequency.find(f => f.id == d.payFrequency).name;
+                    });
+                    classComponentsData.feeStructures.forEach(d => {
+                        d.payFrequencyName = Constants.PayFequency.find(f => f.id == d.payFrequency).name;
+                    });
                     setAllFeeComponents(classComponentsData.feeComponents);
                     setFeeTabData(prev => ({
                         classComponents: classComponentsData.feeStructures || [],
@@ -292,6 +298,13 @@ export default function StudentDetails() {
                 FeesService.getClassFeeStructuresAsync(currentStudent.classId),
                 StudentService.getStudentFeeComponents(studentid)
             ]).then(([classComponentsData, studentComponentsData]) => {
+                classComponentsData.feeComponents.forEach(d => {
+                    d.payFrequencyName = Constants.PayFequency.find(f => f.id == d.payFrequency).name;
+                });
+                classComponentsData.feeStructures.forEach(d => {
+                    d.payFrequencyName = Constants.PayFequency.find(f => f.id == d.payFrequency).name;
+                });
+
                 setAllFeeComponents(classComponentsData.feeComponents);
                 setFeeTabData(prev => ({
                     classComponents: classComponentsData.feeStructures || [],
@@ -746,7 +759,7 @@ export default function StudentDetails() {
                                                                     <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">
                                                                         {allFeeComponents.find(fc => fc.id === component.feeComponentId)?.name || 'Unknown'}
                                                                     </td>
-                                                                    <td className="px-4 py-3">{component.frequency}</td>
+                                                                    <td className="px-4 py-3">{component.payFrequencyName}</td>
                                                                     <td className="px-4 py-3">₹{component.amount}</td>
                                                                     <td className="px-4 py-3">
                                                                         {editingClassComponent === component.id ? (
