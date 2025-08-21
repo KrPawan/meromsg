@@ -1,98 +1,119 @@
-import { signIn } from "next-auth/react";
-import { useState } from "react";
+import { useState } from 'react';
+import { signIn, getSession } from 'next-auth/react';
+import { useRouter } from 'next/router';
+import { useEffect } from 'react';
 
-export default function SignInComponent() {
+export default function SignIn() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const router = useRouter();
 
-    const [userCredentials, setUserCredentials] = useState({ email: "", password: "" });
-    const [errors, setErrors] = useState({});
+  useEffect(() => {
+    // Check if user is already signed in
+    getSession().then((session) => {
+      if (session) {
+        router.push('/dashboard');
+      }
+    });
+  }, [router]);
 
-    const handleInputChange = (e) => {
-        const { name, value, required } = e.target;
-        if (required) {
-            setErrors((prev) => ({
-                ...prev,
-                [name]: value ? "" : `${name.toCamelCase()} is required`
-            }))
-        }
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
 
-        setUserCredentials((prev) => ({
-            ...prev,
-            [name]: value
-        }));
+    try {
+      const result = await signIn('credentials', {
+        email,
+        password,
+        redirect: false,
+      });
+
+      if (result?.error) {
+        setError('Invalid credentials');
+      } else {
+        router.push('/dashboard');
+      }
+    } catch (error) {
+      setError('An error occurred. Please try again.');
+    } finally {
+      setLoading(false);
     }
+  };
 
-    const isFormValid = () => {
-        let tempErrors = {};
-        if (!userCredentials.email) tempErrors.email = "Email is required";
-        if (!userCredentials.password) tempErrors.password = "Password is required";
-
-        setErrors(tempErrors);
-        return Object.keys(tempErrors).length == 0;
-    }
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        if (!isFormValid()) return;
-
-        signIn("credentials", { ...userCredentials, "redirect": false }).then(data => {
-            if (data.status != 200) {
-                setErrors((prev) => ({ ...prev, invalidCredentials: data.error }));
-            }
-        }).catch(error => { });
-    };
-
-    return (
-        <section className="bg-gray-50 dark:bg-gray-900 h-screen overflow-hidden">
-            <div className="flex items-center justify-center md:h-screen lg:py-0">
-                <div className="md:w-1/2 xl:w-2/3 h-screen hidden lg:block">
-                    <img src="/images/singin-background.jpg" alt="" className="w-full h-full object-cover" />
-                </div>
-                <div className="md:w-1/2 xl:w-1/3 px-6 py-8">
-                    <div className="p-6 sm:p-8">
-                        <div className="mb-8">
-                            <div className="flex items-center justify-center">
-                                <img src="/images/logo.png" alt="" width="200" />
-                            </div>
-
-                            {/*<h1 className="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white text-center mb-2">*/}
-                            {/*    SMS*/}
-                            {/*</h1>*/}
-                            <div className="text-xs text-center">Powered by <strong className="text-primary-700 text-sm">Nidhi Labs</strong></div>
-                        </div>
-                        <form className="space-y-4 md:space-y-6">
-                            <div>
-                                <label htmlFor="email" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Your email</label>
-                                <input type="email" name="email" id="email" placeholder="name@company.com" onChange={handleInputChange}
-                                    className={`bg-gray-50 border text-gray-900 rounded-lg block w-full p-2.5 dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white ${errors.email ? "border-red-300 dark:border-red-600 focus:ring-red-300 focus:border-red-600 dark:focus:ring-red-900 dark:focus:border-red-600" : "border-gray-300 dark:border-gray-600 focus:ring-primary-600 focus:border-primary-600 dark:focus:ring-blue-500 dark:focus:border-blue-500"}`} required />
-                                {errors.email && <p className="text-red-500 text-xs">{errors.email}</p>}
-                            </div>
-                            <div>
-                                <label htmlFor="password" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Password</label>
-                                <input type="password" name="password" id="password" placeholder="••••••••" onChange={handleInputChange}
-                                    className={`bg-gray-50 border text-gray-900 rounded-lg block w-full p-2.5 dark:bg-gray-700 dark:placeholder-gray-400 dark:text-white ${errors.password ? "border-red-300 dark:border-red-600 focus:ring-red-300 focus:border-red-600 dark:focus:ring-red-900 dark:focus:border-red-600" : "border-gray-300 dark:border-gray-600 focus:ring-primary-600 focus:border-primary-600 dark:focus:ring-blue-500 dark:focus:border-blue-500"}`} required />
-                                {errors.password && <p className="text-red-500 text-xs">{errors.password}</p>}
-                            </div>
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-start">
-                                    <div className="flex items-center h-5">
-                                        <input id="remember" aria-describedby="remember" type="checkbox" className="w-4 h-4 border border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-primary-300 dark:bg-gray-700 dark:border-gray-600 dark:focus:ring-primary-600 dark:ring-offset-gray-800" required="" />
-                                    </div>
-                                    <div className="ml-3 text-sm">
-                                        <label htmlFor="remember" className="text-gray-500 dark:text-gray-300">Remember me</label>
-                                    </div>
-                                </div>
-                                <a href="/forgot-password" className="text-sm font-medium text-primary-600 hover:underline dark:text-primary-500">Forgot password?</a>
-                            </div>
-                            {errors.invalidCredentials && <p className="text-red-500 text-xs">{errors.invalidCredentials}</p>}
-                            <button type="submit" onClick={handleSubmit}
-                                className="w-full text-white bg-primary-600 hover:bg-primary-700 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">Sign in</button>
-                            {/* <p className="text-sm font-light text-gray-500 dark:text-gray-400">
-                                      Don’t have an account yet? <a href="#" className="font-medium text-primary-600 hover:underline dark:text-primary-500">Sign up</a>
-                                    </p> */}
-                        </form>
-                    </div>
-                </div>
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-8">
+        <div>
+          <div className="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-green-100">
+            <span className="text-2xl">📱</span>
+          </div>
+          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+            WhatsApp Bulk Messenger
+          </h2>
+          <p className="mt-2 text-center text-sm text-gray-600">
+            Sign in to your account
+          </p>
+        </div>
+        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+          <div className="rounded-md shadow-sm -space-y-px">
+            <div>
+              <label htmlFor="email" className="sr-only">
+                Email address
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-green-500 focus:border-green-500 focus:z-10 sm:text-sm"
+                placeholder="Email address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
             </div>
-        </section>
-    );
+            <div>
+              <label htmlFor="password" className="sr-only">
+                Password
+              </label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                required
+                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-green-500 focus:border-green-500 focus:z-10 sm:text-sm"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {error && (
+            <div className="text-red-600 text-sm text-center">{error}</div>
+          )}
+
+          <div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:bg-gray-400"
+            >
+              {loading ? 'Signing in...' : 'Sign in'}
+            </button>
+          </div>
+
+          <div className="text-center text-sm text-gray-600">
+            <p>Demo Credentials:</p>
+            <p>Email: admin@whatsapp.com</p>
+            <p>Password: admin123</p>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
 }

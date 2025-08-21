@@ -1,121 +1,52 @@
-import MariaDB from "./mariadb";
+import { Sequelize } from 'sequelize';
 
-class Database extends MariaDB {
-    constructor(schema, user) {
-        super(schema, user?.tenantId);
-        if (!schema.TableName) throw new Error("Schema does not have TableName property");
-        this.user = user;
+// Database configuration
+const sequelize = new Sequelize(
+  process.env.DB_NAME || 'whatsapp_messenger',
+  process.env.DB_USER || 'root',
+  process.env.DB_PASSWORD || '',
+  {
+    host: process.env.DB_HOST || 'localhost',
+    port: process.env.DB_PORT || 3306,
+    dialect: 'mysql',
+    logging: false, // Disable SQL query logging
+    pool: {
+      max: 5,
+      min: 0,
+      acquire: 30000,
+      idle: 10000
+    },
+    define: {
+      timestamps: true,
+      underscored: false
     }
+  }
+);
 
-    async singleOrDefault(filters, columns = []) {
-        const result = await super.singleOrDefault(filters, columns);
-        return result && result.length > 0 ? result[0] : null;
-    }
+// Test the connection
+const testConnection = async () => {
+  try {
+    await sequelize.authenticate();
+    console.log('Database connection established successfully.');
+  } catch (error) {
+    console.error('Unable to connect to the database:', error);
+  }
+};
 
-    async fetchAsync(filters = {}, columns = []) {
-        return await super.fetchAsync(filters, columns);
-    }
+// Initialize database
+const initDatabase = async () => {
+  try {
+    await sequelize.sync({ alter: true });
+    console.log('Database synchronized successfully.');
+  } catch (error) {
+    console.error('Error synchronizing database:', error);
+  }
+};
 
-    async fetchByQuery(query, params) {
-        return await super.fetchByQuery(query, params);
-    }
+export {
+  sequelize,
+  testConnection,
+  initDatabase
+};
 
-    async countAsync() {
-        return await super.countAsync();
-    }
-
-    async insertAsync(model) {
-        if (!model) throw new Error("Unable to insert null");
-
-        this.setAuditFieldOnInsert(model);
-        return await super.insertAsync(this.getCleanData(model));
-    }
-
-    async insertBulkAsync(models) {
-        if (models && models.length == 0) return;
-        if (!models || !Array.isArray(models)) throw new Error("Invalid data: Expected a non-empty array.");
-
-        models.forEach(model => {
-            this.setAuditFieldOnInsert(model);
-        });
-
-        return await super.insertBulkAsync(this.getCleanDatas(models));
-    }
-
-    async updateAsync(id, model, filters) {
-        if (!id || !model) throw new Error("Unable to update null");
-        this.setAuditFieldOnUpdate(model);
-        return await super.updateAsync(id, this.getCleanData(model), filters);
-    }
-
-    async updateBulkAsync(models, filters) {
-        if (models && models.length == 0) return;
-        if (!models || !Array.isArray(models)) throw new Error("Invalid data: Expected a non-empty array.");
-
-        models.forEach(model => {
-            this.setAuditFieldOnUpdate(model);
-        });
-
-        return await super.updateBulkAsync(this.getCleanDatas(models), filters);
-    }
-
-    async deleteAsync(id) {
-        if (!id) throw new Error("Unable to delete null");
-
-        return await super.deleteAsync(id);
-    }
-
-    async deleteBulkByIdsAsync(ids) {
-        if (ids && ids.length == 0) return;
-        if (!ids || !Array.isArray(ids)) throw new Error("Invalid data: Expected a non-empty array.");
-
-        return await super.deleteBulkByIdsAsync(ids);
-    }
-
-    async deleteBulkByFilterAsync(filters) {
-        if (!filters) throw new Error("Invalid data");
-
-        return await super.deleteBulkByFilterAsync(filters);
-    }
-
-    getCleanData(data) {
-        Object.keys(data).forEach(key => {
-            if (typeof (data[key]) == 'string' && data[key] != "0" && (data[key] == "" || data[key] == 'undefined' || data[key] == 'null')) {
-                delete (data[key]);
-            }
-        })
-
-        return data;
-    }
-
-    getCleanDatas(datas) {
-        datas.forEach(data => {
-            Object.keys(data).forEach(key => {
-                if (data[key] == "" || data[key] == 'undefined' || data[key] == 'null') {
-                    delete (data[key]);
-                }
-            })
-        })
-
-        return datas;
-    }
-
-    setAuditFieldOnInsert(model) {
-        model.createdOn = super.currentDateTimeString();
-        model.updatedOn = super.currentDateTimeString();
-        if (this.user) {
-            model.tenantId = this.user.tenantId;
-            model.createdBy = this.user.id;
-            model.updatedBy = this.user.id;
-        }
-    }
-
-    setAuditFieldOnUpdate(model) {
-        model.updatedOn = super.currentDateTimeString();
-        if (this.user) {
-            model.updatedBy = this.user.id;
-        }
-    }
-}
-
-export default Database;
+export default sequelize;

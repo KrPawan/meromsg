@@ -1,27 +1,19 @@
-import { useSession } from "next-auth/react";
-import { useRouter } from "next/router";
-import { UserType } from "@/shared/models";
+import { useEffect } from 'react';
+import { useRouter } from 'next/router';
 
 export default function Home() {
+  const router = useRouter();
 
-    const { status, data } = useSession();
-    const router = useRouter();
+  useEffect(() => {
+    router.push('/sign-in');
+  }, [router]);
 
-    const guardianAccessableUrls = ['/my-children'];
-
-    if (status == 'authenticated') {
-        if (data.user.userType == UserType.GUARDIAN) {
-            if (!guardianAccessableUrls.includes(router.pathname)) {
-                router.push("/my-children");
-            }
-        } else {
-            router.push('/dashboard');
-        }
-    } else if (status == 'unauthenticated') {
-        router.push('/sign-in');
-    } else {
-        return <div className="flex items-center justify-center min-h-screen text-lg text-gray-500 dark:text-gray-300">Loading...</div>;
-    }
-
-    return <></>;
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="text-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+        <p className="text-gray-600">Redirecting to WhatsApp Bulk Messenger...</p>
+      </div>
+    </div>
+  );
 }

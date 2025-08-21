@@ -1,24 +1,39 @@
-export { AcademicDetails, AcademicYear } from "./academic-details.model";
-export { Assignment } from "./assignment.model";
-export { AttendanceLogs } from "./attendance.model";
-export { Billing, BillDetails } from "./billing.model";
-export { BiometricAttendanceLog, BiometricDevice, DailyAttendance, StudentAttendance, StudentAttendanceConfig, StudentAttendanceSummary, StudentBiometricRegistration } from "./biometric-attendance.model";
-export { Class, ClassShiftOverride, Section, StudentShiftConfig, Subject } from "./class.model";
-export { AccountStatus, AccountVerificationActionType, InvitationStatus, OAuthUserStatus, UserType } from "./constants.model";
-export { DutySheet } from "./duty-sheet.model";
-export { Examination, StudentExamMark, StudentExamMarkView } from "./examination.model";
+import User from './user.model.js';
+import Contact from './contact.model.js';
+import Group from './group.model.js';
+import ContactGroup from './contact-group.model.js';
+import WhatsAppDevice from './whatsapp-device.model.js';
+import MessageCampaign from './message-campaign.model.js';
+import CampaignRecipient from './campaign-recipient.model.js';
 
-export { FeeComponent, FeeStructure } from "./fees.model";
-export { ExcelImportRequest } from "./file-import-request";
-export { Guardian, GuardianBasicDetailsView } from "./guardian.model";
-export { AttendanceConfiguration, EmployeeAttendance, EmployeeShift, LeaveApplication, LeaveType } from "./hrms.model";
-export { ErrorLogs } from "./logs.model";
-export { BillNumberConfiguration, ReceiptNumberConfiguration, RollNumberConfiguration } from "./number-configuration.model";
-export { OAuthUser } from "./oauth-user.model";
-export { Department, Designation, FiscalYearDetail, Location, Org } from "./org.model";
-export { Payment, PaymentView } from "./payment.model";
-export { EmployeeSalary, SalaryComponent, SalarySheet, SalarySheetItem } from "./payroll.model";
-export { FeeEstimate, StudentFeeComponent } from './student-fee.model';
-export { ClassStudentView, Student, StudentClassMapping } from "./student.model";
-export { TimeTable } from "./time-table.model";
-export { AccountVerificationRequest, User, UserBasicDetailsView, UserRole, UserRoleMapping } from "./user.model";
+// Define associations
+Contact.belongsToMany(Group, { through: ContactGroup, foreignKey: 'contactId' });
+Group.belongsToMany(Contact, { through: ContactGroup, foreignKey: 'groupId' });
+
+Contact.hasMany(CampaignRecipient, { foreignKey: 'contactId' });
+CampaignRecipient.belongsTo(Contact, { foreignKey: 'contactId' });
+
+MessageCampaign.hasMany(CampaignRecipient, { foreignKey: 'campaignId' });
+CampaignRecipient.belongsTo(MessageCampaign, { foreignKey: 'campaignId' });
+
+User.hasMany(Contact, { foreignKey: 'userId' });
+Contact.belongsTo(User, { foreignKey: 'userId' });
+
+User.hasMany(Group, { foreignKey: 'userId' });
+Group.belongsTo(User, { foreignKey: 'userId' });
+
+User.hasMany(WhatsAppDevice, { foreignKey: 'userId' });
+WhatsAppDevice.belongsTo(User, { foreignKey: 'userId' });
+
+User.hasMany(MessageCampaign, { foreignKey: 'userId' });
+MessageCampaign.belongsTo(User, { foreignKey: 'userId' });
+
+export {
+  User,
+  Contact,
+  Group,
+  ContactGroup,
+  WhatsAppDevice,
+  MessageCampaign,
+  CampaignRecipient
+};
