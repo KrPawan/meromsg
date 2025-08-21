@@ -1,8 +1,8 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../lib/auth-options';
-import { MessageCampaign, CampaignRecipient, Contact, Group, ContactGroup } from '../../../../server/models';
-import whatsappService from '../../../../server/services/whatsapp.service';
-import whatsappMockService from '../../../../server/services/whatsapp-mock.service';
+import { MessageCampaign, CampaignRecipient, Contact, Group, ContactGroup } from '@server/models';
+import whatsappService from '@server/services/whatsapp.service';
+import whatsappMockService from '@server/services/whatsapp-mock.service';
 
 export default async function handler(req, res) {
   const session = await getServerSession(req, res, authOptions);

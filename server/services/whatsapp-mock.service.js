@@ -22,29 +22,31 @@ class WhatsAppMockService {
 
       console.log(`Mock: Initializing WhatsApp device: ${deviceName}`);
 
-      // Simulate QR code generation after a short delay
-      setTimeout(async () => {
-        try {
-          // Generate a mock QR code
-          const mockQRData = `mock-whatsapp-${deviceId}-${Date.now()}`;
-          const qrCodeDataUrl = await qrcode.toDataURL(mockQRData);
-          
-          await WhatsAppDevice.update(
-            { 
-              qrCode: qrCodeDataUrl, 
-              status: 'qr_ready' 
-            },
-            { where: { deviceId } }
-          );
-          
-          this.deviceStatuses.set(deviceId, 'qr_ready');
-          console.log(`Mock: QR Code generated for device: ${deviceName}`);
-        } catch (error) {
-          console.error('Mock: Error generating QR code:', error);
-        }
-      }, 2000);
+      // Generate QR code immediately (no delay)
+      try {
+        // Generate a proper WhatsApp Web QR code format
+        const mockQRData = `https://web.whatsapp.com/device/${deviceId}`;
+        const qrCodeDataUrl = await qrcode.toDataURL(mockQRData, {
+          errorCorrectionLevel: 'M',
+          margin: 2,
+          width: 300
+        });
+        
+        await WhatsAppDevice.update(
+          { 
+            qrCode: qrCodeDataUrl, 
+            status: 'qr_ready' 
+          },
+          { where: { deviceId } }
+        );
+        
+        this.deviceStatuses.set(deviceId, 'qr_ready');
+        console.log(`Mock: QR Code generated for device: ${deviceName}`);
+      } catch (error) {
+        console.error('Mock: Error generating QR code:', error);
+      }
 
-      // Simulate device connection after QR scan (for demo purposes)
+      // Simulate device connection after a shorter delay (3 seconds)
       setTimeout(async () => {
         try {
           await WhatsAppDevice.update(
@@ -62,7 +64,7 @@ class WhatsAppMockService {
         } catch (error) {
           console.error('Mock: Error updating device status:', error);
         }
-      }, 10000); // 10 seconds delay to simulate QR scan
+      }, 3000); // Reduced from 10 seconds to 3 seconds
 
       this.deviceStatuses.set(deviceId, 'connecting');
       return device;

@@ -2,7 +2,7 @@ import { Sequelize } from 'sequelize';
 
 // Database configuration
 const sequelize = new Sequelize(
-  process.env.DB_NAME || 'whatsapp_messenger',
+  process.env.DB_NAME || 'whatsms',
   process.env.DB_USER || 'root',
   process.env.DB_PASSWORD || '',
   {

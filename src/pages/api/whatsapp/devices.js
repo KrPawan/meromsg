@@ -1,8 +1,8 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../lib/auth-options';
-import whatsappService from '../../../../server/services/whatsapp.service';
-import whatsappMockService from '../../../../server/services/whatsapp-mock.service';
-import { WhatsAppDevice } from '../../../../server/models';
+import whatsappService from '@server/services/whatsapp.service';
+import whatsappMockService from '@server/services/whatsapp-mock.service';
+import { WhatsAppDevice } from '@server/models';
 
 export default async function handler(req, res) {
   const session = await getServerSession(req, res, authOptions);
@@ -42,19 +42,31 @@ export default async function handler(req, res) {
         }
 
         let result;
-        try {
-          // Try to use the real WhatsApp service first
-          result = await whatsappService.initializeDevice(userId, deviceName);
-        } catch (error) {
-          console.log('Real WhatsApp service failed, falling back to mock service:', error.message);
-          
-          // Fallback to mock service for development/testing
+        
+        // Check if we're in development mode and should skip real service
+        const useMockOnly = process.env.NODE_ENV === 'development' && process.env.USE_MOCK_WHATSAPP === 'true';
+        
+        if (useMockOnly) {
+          console.log('Development mode: Using mock service directly');
+          result = await whatsappMockService.initializeDevice(userId, deviceName);
+        } else {
           try {
-            result = await whatsappMockService.initializeDevice(userId, deviceName);
-            console.log('Mock service initialized successfully');
-          } catch (mockError) {
-            console.error('Mock service also failed:', mockError);
-            throw new Error('Failed to initialize device with both real and mock services');
+            // Try to use the real WhatsApp service first
+            console.log('Attempting to use real WhatsApp service...');
+            result = await whatsappService.initializeDevice(userId, deviceName);
+            console.log('Real WhatsApp service succeeded');
+          } catch (error) {
+            console.log('Real WhatsApp service failed, falling back to mock service:', error.message);
+            
+            // Fallback to mock service for development/testing
+            try {
+              console.log('Initializing mock WhatsApp service...');
+              result = await whatsappMockService.initializeDevice(userId, deviceName);
+              console.log('Mock service initialized successfully');
+            } catch (mockError) {
+              console.error('Mock service also failed:', mockError);
+              throw new Error('Failed to initialize device with both real and mock services');
+            }
           }
         }
 
@@ -73,18 +85,31 @@ export default async function handler(req, res) {
           return res.status(400).json({ error: 'Device ID is required' });
         }
 
-        // Try both services for disconnection
+        // First, try to disconnect the device from WhatsApp
         try {
           await whatsappService.disconnectDevice(deviceId);
         } catch (error) {
           console.log('Real service disconnect failed, trying mock service');
-          await whatsappMockService.disconnectDevice(deviceId);
+          try {
+            await whatsappMockService.disconnectDevice(deviceId);
+          } catch (mockError) {
+            console.log('Mock service disconnect also failed, continuing with deletion');
+          }
         }
 
-        res.status(200).json({ message: 'Device disconnected successfully' });
+        // Now delete the device record from database
+        const deletedCount = await WhatsAppDevice.destroy({
+          where: { deviceId, userId }
+        });
+
+        if (deletedCount === 0) {
+          return res.status(404).json({ error: 'Device not found or already deleted' });
+        }
+
+        res.status(200).json({ message: 'Device deleted successfully' });
       } catch (error) {
-        console.error('Error disconnecting device:', error);
-        res.status(500).json({ error: 'Failed to disconnect device' });
+        console.error('Error deleting device:', error);
+        res.status(500).json({ error: 'Failed to delete device' });
       }
       break;
 

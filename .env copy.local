@@ -1,0 +1,17 @@
+# Database Configuration
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=whatsms
+DB_PORT=3306
+
+# NextAuth Configuration
+NEXTAUTH_SECRET=your_nextauth_secret_key_here
+NEXTAUTH_URL=http://localhost:3000
+
+# WhatsApp Web.js Configuration
+PUPPETEER_EXECUTABLE_PATH=/usr/bin/google-chrome
+
+# Optional: Customize these settings
+NODE_ENV=development
+PORT=3000

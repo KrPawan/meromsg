@@ -1,6 +1,6 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../lib/auth-options';
-import { Contact, Group, ContactGroup } from '../../../../server/models';
+import { Contact, Group, ContactGroup } from '@server/models';
 import { Op } from 'sequelize';
 
 export default async function handler(req, res) {

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import MediaUpload from './media-upload.component';
 
 export default function CampaignManager({ onStatsUpdate }) {
   const [campaigns, setCampaigns] = useState([]);
@@ -80,6 +81,39 @@ export default function CampaignManager({ onStatsUpdate }) {
     }
   };
 
+  const sendCampaignNow = async (campaignId) => {
+    if (!confirm('Are you sure you want to send this campaign now? This action cannot be undone.')) return;
+
+    try {
+      const response = await fetch('/api/whatsapp/send', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          type: 'campaign',
+          campaignId,
+          deviceId: campaigns.find(c => c.id === campaignId)?.deviceId,
+          message: campaigns.find(c => c.id === campaignId)?.message,
+          mediaUrl: campaigns.find(c => c.id === campaignId)?.mediaUrl
+        }),
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        alert(`Campaign sent successfully! ${result.summary.successful} messages sent, ${result.summary.failed} failed.`);
+        fetchData(); // Refresh data to show updated status
+        onStatsUpdate?.();
+      } else {
+        const error = await response.json();
+        alert(error.error || 'Failed to send campaign');
+      }
+    } catch (error) {
+      console.error('Error sending campaign:', error);
+      alert('Failed to send campaign');
+    }
+  };
+
   const deleteCampaign = async (id) => {
     if (!confirm('Are you sure you want to delete this campaign?')) return;
 
@@ -101,7 +135,7 @@ export default function CampaignManager({ onStatsUpdate }) {
       }
     } catch (error) {
       console.error('Error deleting campaign:', error);
-      alert('Failed to delete campaign');
+        alert('Failed to delete campaign');
     }
   };
 
@@ -229,6 +263,14 @@ export default function CampaignManager({ onStatsUpdate }) {
                   <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(campaign.status)}`}>
                     {getStatusIcon(campaign.status)} {campaign.status}
                   </span>
+                  {campaign.status === 'draft' && (
+                    <button
+                      onClick={() => sendCampaignNow(campaign.id)}
+                      className="px-2 py-1 text-xs text-green-600 hover:bg-green-50 rounded-md transition-colors"
+                    >
+                      Send Now
+                    </button>
+                  )}
                   <button
                     onClick={() => editCampaign(campaign)}
                     className="px-2 py-1 text-xs text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
@@ -337,15 +379,12 @@ export default function CampaignManager({ onStatsUpdate }) {
               
               {formData.type === 'media' && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Media URL
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Media
                   </label>
-                  <input
-                    type="url"
-                    value={formData.mediaUrl}
-                    onChange={(e) => setFormData({...formData, mediaUrl: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="https://example.com/image.jpg"
+                  <MediaUpload
+                    onMediaSelect={(url) => setFormData({...formData, mediaUrl: url})}
+                    currentMediaUrl={formData.mediaUrl}
                   />
                 </div>
               )}
@@ -368,6 +407,11 @@ export default function CampaignManager({ onStatsUpdate }) {
                       </option>
                     ))}
                   </select>
+                  {devices.filter(d => d.status === 'connected').length === 0 && (
+                    <p className="text-xs text-red-600 mt-1">
+                      ⚠️ No connected devices found. Please go to "WhatsApp Devices" tab to connect a device first.
+                    </p>
+                  )}
                 </div>
                 
                 <div>

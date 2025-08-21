@@ -49,3 +49,4 @@ next-env.d.ts
 # Exclude local file uploads
 /public/org-logo
 /public/profile-images
+/public/uploads

@@ -6,6 +6,7 @@ import ContactsManager from '../../shared/components/contacts-manager.component'
 import GroupsManager from '../../shared/components/groups-manager.component';
 import CampaignManager from '../../shared/components/campaign-manager.component';
 import DashboardStats from '../../shared/components/dashboard-stats.component';
+import QuickMessage from '../../shared/components/quick-message.component';
 
 export default function Dashboard() {
   const { data: session, status } = useSession();
@@ -87,6 +88,7 @@ export default function Dashboard() {
 
   const tabs = [
     { id: 'overview', name: 'Overview', icon: '📊' },
+    { id: 'quick-send', name: 'Quick Send', icon: '⚡' },
     { id: 'devices', name: 'WhatsApp Devices', icon: '📱' },
     { id: 'contacts', name: 'Contacts', icon: '👥' },
     { id: 'groups', name: 'Groups', icon: '🏷️' },
@@ -97,6 +99,8 @@ export default function Dashboard() {
     switch (activeTab) {
       case 'overview':
         return <DashboardStats stats={stats} />;
+      case 'quick-send':
+        return <QuickMessage onMessageSent={fetchDashboardStats} />;
       case 'devices':
         return <WhatsAppDevices onStatsUpdate={fetchDashboardStats} />;
       case 'contacts':
@@ -133,20 +137,20 @@ export default function Dashboard() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="bg-white border-b">
+        <div className="bg-white/80 backdrop-blur-sm border-b border-gray-100 sticky top-20 z-30">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <nav className="flex space-x-8">
+            <nav className="flex space-x-1 overflow-x-auto pb-2">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                  className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium text-sm transition-all duration-200 whitespace-nowrap ${
                     activeTab === tab.id
-                      ? 'border-blue-500 text-blue-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                      ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg transform scale-105'
+                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                   }`}
                 >
-                  <span className="mr-2">{tab.icon}</span>
+                  <span className="text-lg">{tab.icon}</span>
                   {tab.name}
                 </button>
               ))}
