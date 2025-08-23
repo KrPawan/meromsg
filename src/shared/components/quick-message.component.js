@@ -29,7 +29,7 @@ export default function QuickMessage({ onMessageSent }) {
     try {
       const [contactsRes, groupsRes, campaignsRes, devicesRes] = await Promise.all([
         fetch('/api/whatsapp/contacts'),
-        fetch('/api/whatsapp/groups'),
+        fetch('/api/whatsapp/groups?withContacts=true'),
         fetch('/api/whatsapp/campaigns'),
         fetch('/api/whatsapp/devices')
       ]);
@@ -123,13 +123,15 @@ export default function QuickMessage({ onMessageSent }) {
             phoneNumbers: []
           });
         }
+
+        // Show success message
+        alert(`Message sent successfully! ${result.summary?.successful || 1} message(s) delivered.`);
       } else {
         const error = await response.json();
-        alert(error.error || 'Failed to send message');
+        alert(`Failed to send message: ${error.error || 'Unknown error'}`);
       }
     } catch (error) {
-      console.error('Error sending message:', error);
-      alert('Failed to send message');
+      alert(`Failed to send message: ${error.message}`);
     } finally {
       setLoading(false);
     }
@@ -151,285 +153,366 @@ export default function QuickMessage({ onMessageSent }) {
   const connectedDevices = devices.filter(d => d.status === 'connected');
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-6">
-      <div className="mb-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">Quick Message Sender</h3>
-        <p className="text-sm text-gray-600">Send messages to individuals, groups, or run campaigns</p>
-      </div>
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Message Type Selection */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Message Type
-          </label>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-            {[
-              { value: 'individual', label: 'Individual', icon: '📱' },
-              { value: 'contacts', label: 'Contacts', icon: '👥' },
-              { value: 'group', label: 'Groups', icon: '👨‍👩‍👧‍👦' },
-              { value: 'campaign', label: 'Campaign', icon: '📢' }
-            ].map(type => (
-              <button
-                key={type.value}
-                type="button"
-                onClick={() => setMessageType(type.value)}
-                className={`p-3 text-center rounded-lg border transition-colors ${
-                  messageType === type.value
-                    ? 'border-blue-500 bg-blue-50 text-blue-700'
-                    : 'border-gray-300 hover:border-gray-400'
-                }`}
-              >
-                <div className="text-2xl mb-1">{type.icon}</div>
-                <div className="text-xs font-medium">{type.label}</div>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Device Selection */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            WhatsApp Device *
-          </label>
-          <select
-            required
-            value={formData.deviceId}
-            onChange={(e) => setFormData({...formData, deviceId: e.target.value})}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="">Select a device</option>
-            {connectedDevices.map(device => (
-              <option key={device.deviceId} value={device.deviceId}>
-                {device.deviceName} ({device.phoneNumber || 'No phone'})
-              </option>
-            ))}
-          </select>
-          {connectedDevices.length === 0 && (
-            <p className="text-xs text-red-600 mt-1">
-              ⚠️ No connected devices found. Please go to "WhatsApp Devices" tab to connect a device first.
-            </p>
-          )}
-        </div>
-
-        {/* Message Content */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Message *
-          </label>
-          <div className="space-y-3">
-            <textarea
-              required
-              value={formData.message}
-              onChange={(e) => setFormData({...formData, message: e.target.value})}
-              rows="4"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Enter your message here..."
-            />
-            <MessageTemplates
-              onTemplateSelect={(content) => setFormData({...formData, message: content})}
-              currentMessage={formData.message}
-            />
-          </div>
-        </div>
-
-        {/* Media Upload */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Media (Optional)
-          </label>
-          <MediaUpload
-            onMediaSelect={(url) => setFormData({...formData, mediaUrl: url})}
-            currentMediaUrl={formData.mediaUrl}
-          />
-        </div>
-
-        {/* Dynamic Fields Based on Message Type */}
-        {messageType === 'individual' && (
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Phone Numbers *
-            </label>
-            <div className="flex gap-2 mb-2">
-              <input
-                type="tel"
-                value={phoneInput}
-                onChange={(e) => setPhoneInput(e.target.value)}
-                placeholder="Enter phone number"
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <button
-                type="button"
-                onClick={addPhoneNumber}
-                className="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors"
-              >
-                Add
-              </button>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 p-6">
+      <div className="max-w-6xl mx-auto">
+        {/* Header - Premium Glassmorphism */}
+        <div className="backdrop-blur-xl bg-white/20 border border-white/30 rounded-3xl shadow-2xl mb-8 overflow-hidden">
+          <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 p-8">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-4">
+                <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center border border-white/30 shadow-lg">
+                  <span className="text-3xl">💬</span>
+                </div>
+                <div>
+                  <h1 className="text-3xl font-bold text-white mb-2">Quick Message Sender</h1>
+                  <p className="text-blue-100 text-lg">Send messages to individuals, groups, or run campaigns</p>
+                </div>
+              </div>
+              <div className="flex items-center space-x-3">
+                <button className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center hover:bg-white/30 transition-all duration-300 border border-white/30 shadow-lg hover:scale-105">
+                  <span className="text-xl">⚙️</span>
+                </button>
+              </div>
             </div>
-            {formData.phoneNumbers.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {formData.phoneNumbers.map((phone, index) => (
-                  <span
-                    key={index}
-                    className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm"
+          </div>
+        </div>
+
+        <div className="space-y-8">
+          <form onSubmit={handleSubmit} className="space-y-8">
+            {/* Message Type Selection - Premium Tabs */}
+            <div className="backdrop-blur-xl bg-white/20 border border-white/30 rounded-3xl p-8 shadow-2xl">
+              <label className="block text-lg font-semibold text-gray-800 mb-6">
+                Message Type
+              </label>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {[
+                  { value: 'individual', label: 'Individual', icon: '📱', color: 'from-blue-500 to-blue-600' },
+                  { value: 'contacts', label: 'Contacts', icon: '👥', color: 'from-purple-500 to-purple-600' },
+                  { value: 'group', label: 'Groups', icon: '👨‍👩‍👧‍👦', color: 'from-indigo-500 to-indigo-600' },
+                  { value: 'campaign', label: 'Campaign', icon: '📢', color: 'from-pink-500 to-pink-600' }
+                ].map(type => (
+                  <button
+                    key={type.value}
+                    type="button"
+                    onClick={() => setMessageType(type.value)}
+                    className={`group relative overflow-hidden rounded-2xl p-6 transition-all duration-500 transform hover:scale-105 ${
+                      messageType === type.value
+                        ? 'bg-gradient-to-br ' + type.color + ' text-white shadow-xl'
+                        : 'bg-white/60 backdrop-blur-sm text-gray-700 hover:bg-white/80 border border-white/40'
+                    }`}
                   >
-                    {phone}
+                    <div className="text-center space-y-3">
+                      <div className={`text-4xl transition-transform duration-300 group-hover:scale-110 ${
+                        messageType === type.value ? 'animate-pulse' : ''
+                      }`}>
+                        {type.icon}
+                      </div>
+                      <div className="font-semibold text-sm">{type.label}</div>
+                    </div>
+                    {messageType === type.value && (
+                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse"></div>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Device & Phone Selection Row */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Device Selection - Premium Glassmorphism */}
+              <div className="backdrop-blur-xl bg-white/20 border border-white/30 rounded-3xl p-8 shadow-2xl">
+                <label className="block text-lg font-semibold text-gray-800 mb-4">
+                  WhatsApp Device *
+                </label>
+                <select
+                  required
+                  value={formData.deviceId}
+                  onChange={(e) => setFormData({...formData, deviceId: e.target.value})}
+                  className="w-full px-6 py-4 border border-white/40 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-500/30 focus:border-blue-500 bg-white/60 backdrop-blur-sm text-gray-800 font-medium transition-all duration-300 hover:bg-white/80"
+                >
+                  <option value="">Select a device</option>
+                  {connectedDevices.map(device => (
+                    <option key={device.deviceId} value={device.deviceId}>
+                      {device.deviceName} ({device.phoneNumber || 'No phone'})
+                    </option>
+                  ))}
+                </select>
+                {connectedDevices.length === 0 && (
+                  <div className="mt-4 p-4 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl">
+                    <div className="flex items-center space-x-3">
+                      <span className="text-amber-600 text-xl">⚠️</span>
+                      <p className="text-amber-800 font-medium">
+                        No connected devices found. Please go to "WhatsApp Devices" tab to connect a device first.
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Phone Numbers - Premium Glassmorphism */}
+              {messageType === 'individual' && (
+                <div className="backdrop-blur-xl bg-white/20 border border-white/30 rounded-2xl p-6 shadow-xl">
+                  <label className="block text-base font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                    <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                    </svg>
+                    Phone Numbers *
+                  </label>
+                  <div className="flex gap-3 mb-3">
+                    <input
+                      type="tel"
+                      value={phoneInput}
+                      onChange={(e) => setPhoneInput(e.target.value)}
+                      placeholder="Enter phone number"
+                      className="flex-1 px-4 py-3 border border-white/40 rounded-xl focus:outline-none focus:ring-3 focus:ring-green-500/30 focus:border-green-500 bg-white/60 backdrop-blur-sm text-gray-800 font-medium transition-all duration-300 hover:bg-white/80 text-sm"
+                    />
                     <button
                       type="button"
-                      onClick={() => removePhoneNumber(phone)}
-                      className="text-blue-600 hover:text-blue-800"
+                      onClick={addPhoneNumber}
+                      className="px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl hover:from-green-600 hover:to-emerald-700 transition-all duration-300 font-semibold shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center gap-2"
                     >
-                      ×
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                      </svg>
+                      Add
                     </button>
-                  </span>
-                ))}
+                  </div>
+                  {formData.phoneNumbers.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {formData.phoneNumbers.map((phone, index) => (
+                        <span
+                          key={index}
+                          className="inline-flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 rounded-xl text-sm font-medium border border-green-200 shadow-sm"
+                        >
+                          <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                          </svg>
+                          {phone}
+                          <button
+                            type="button"
+                            onClick={() => removePhoneNumber(phone)}
+                            className="w-5 h-5 bg-green-200 rounded-full flex items-center justify-center hover:bg-green-300 transition-all duration-200 hover:scale-110 text-green-700 hover:text-green-800"
+                          >
+                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Message & Media Row */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Message Content - Premium Glassmorphism */}
+              <div className="backdrop-blur-xl bg-white/20 border border-white/30 rounded-3xl p-8 shadow-2xl">
+                <label className="block text-lg font-semibold text-gray-800 mb-4">
+                  Message *
+                </label>
+                <div className="space-y-6">
+                  <textarea
+                    required
+                    value={formData.message}
+                    onChange={(e) => setFormData({...formData, message: e.target.value})}
+                    rows="6"
+                    className="w-full px-6 py-4 border border-white/40 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-500/30 focus:border-blue-500 bg-white/60 backdrop-blur-sm text-gray-800 font-medium resize-none transition-all duration-300 hover:bg-white/80"
+                    placeholder="Type your message here..."
+                  />
+                  
+                  {/* Message Templates */}
+                  <div className="border-t border-white/30 pt-6">
+                    <MessageTemplates
+                      onTemplateSelect={(content) => setFormData({...formData, message: content})}
+                      currentMessage={formData.message}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Media Upload - Premium Glassmorphism */}
+              <div className="backdrop-blur-xl bg-white/20 border border-white/30 rounded-3xl p-8 shadow-2xl">
+                <label className="block text-lg font-semibold text-gray-800 mb-4">
+                  Media (Optional)
+                </label>
+                <div className="space-y-4">
+                  <div className="flex-1">
+                    <MediaUpload
+                      onMediaSelect={(url) => setFormData({...formData, mediaUrl: url})}
+                      currentMediaUrl={formData.mediaUrl}
+                    />
+                  </div>
+                  {formData.mediaUrl && (
+                    <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl">
+                      <div className="flex items-center space-x-3">
+                        <span className="text-blue-600 font-medium">Selected:</span>
+                        <span className="text-blue-800 font-semibold">{formData.mediaUrl}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Contact/Group/Campaign Selection */}
+            {messageType === 'contacts' && (
+              <div className="backdrop-blur-xl bg-white/20 border border-white/30 rounded-3xl p-8 shadow-2xl">
+                <label className="block text-lg font-semibold text-gray-800 mb-4">
+                  Select Contacts *
+                </label>
+                <select
+                  multiple
+                  required
+                  value={formData.contactIds}
+                  onChange={(e) => setFormData({
+                    ...formData, 
+                    contactIds: Array.from(e.target.selectedOptions, option => parseInt(option.value))
+                  })}
+                  className="w-full px-6 py-4 border border-white/40 rounded-2xl focus:outline-none focus:ring-4 focus:ring-purple-500/30 focus:border-purple-500 bg-white/60 backdrop-blur-sm text-gray-800 font-medium"
+                  size="4"
+                >
+                  {contacts.map(contact => (
+                    <option key={contact.id} value={contact.id}>
+                      {contact.name} ({contact.phone})
+                    </option>
+                  ))}
+                </select>
+                <p className="text-sm text-gray-600 mt-3 font-medium">Hold Ctrl/Cmd to select multiple</p>
               </div>
             )}
-          </div>
-        )}
 
-        {messageType === 'contacts' && (
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Select Contacts *
-            </label>
-            <select
-              multiple
-              required
-              value={formData.contactIds}
-              onChange={(e) => setFormData({
-                ...formData, 
-                contactIds: Array.from(e.target.selectedOptions, option => parseInt(option.value))
-              })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              size="4"
-            >
-              {contacts.map(contact => (
-                <option key={contact.id} value={contact.id}>
-                  {contact.name} ({contact.phone})
-                </option>
-              ))}
-            </select>
-            <p className="text-xs text-gray-500 mt-1">Hold Ctrl/Cmd to select multiple</p>
-          </div>
-        )}
-
-        {messageType === 'group' && (
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Select Groups *
-            </label>
-            <select
-              multiple
-              required
-              value={formData.groupIds}
-              onChange={(e) => setFormData({
-                ...formData, 
-                groupIds: Array.from(e.target.selectedOptions, option => parseInt(option.value))
-              })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              size="4"
-            >
-              {groups.map(group => (
-                <option key={group.id} value={group.id}>
-                  {group.name} ({group.Contacts ? group.Contacts.length : 0} contacts)
-                </option>
-              ))}
-            </select>
-            <p className="text-xs text-gray-500 mt-1">Hold Ctrl/Cmd to select multiple</p>
-          </div>
-        )}
-
-        {messageType === 'campaign' && (
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Select Campaign *
-            </label>
-            <select
-              required
-              value={formData.campaignId}
-              onChange={(e) => setFormData({...formData, campaignId: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Select a campaign</option>
-              {campaigns.filter(c => c.status === 'draft' || c.status === 'scheduled').map(campaign => (
-                <option key={campaign.id} value={campaign.id}>
-                  {campaign.name} ({campaign.totalRecipients} recipients)
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {/* Submit Button */}
-        <div className="flex gap-3 pt-4">
-          <button
-            type="button"
-            onClick={resetForm}
-            className="px-4 py-2 text-gray-700 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
-          >
-            Reset
-          </button>
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
-          >
-            {loading ? 'Sending...' : 'Send Message'}
-          </button>
-        </div>
-      </form>
-
-      {/* Results Display */}
-      {results && (
-        <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-          <h4 className="font-medium text-gray-900 mb-2">Message Results</h4>
-          <div className="text-sm text-gray-600 mb-3">
-            {results.message}
-          </div>
-          <div className="grid grid-cols-3 gap-4 text-center">
-            <div className="bg-white p-3 rounded-lg">
-              <div className="text-2xl font-bold text-gray-900">{results.summary.total}</div>
-              <div className="text-xs text-gray-500">Total</div>
-            </div>
-            <div className="bg-white p-3 rounded-lg">
-              <div className="text-2xl font-bold text-green-600">{results.summary.successful}</div>
-              <div className="text-xs text-gray-500">Successful</div>
-            </div>
-            <div className="bg-white p-3 rounded-lg">
-              <div className="text-2xl font-bold text-red-600">{results.summary.failed}</div>
-              <div className="text-xs text-gray-500">Failed</div>
-            </div>
-          </div>
-          
-          {results.results && results.results.length > 0 && (
-            <details className="mt-3">
-              <summary className="cursor-pointer text-sm text-blue-600 hover:text-blue-800">
-                View detailed results
-              </summary>
-              <div className="mt-2 max-h-40 overflow-y-auto">
-                {results.results.map((result, index) => (
-                  <div key={index} className="text-xs p-2 bg-white rounded border mb-1">
-                    <div className="flex justify-between items-center">
-                      <span>{result.phone || result.name || 'Unknown'}</span>
-                      <span className={`px-2 py-1 rounded text-xs ${
-                        result.success 
-                          ? 'bg-green-100 text-green-800' 
-                          : 'bg-red-100 text-red-800'
-                      }`}>
-                        {result.success ? '✓' : '✗'}
-                      </span>
-                    </div>
-                    {!result.success && (
-                      <div className="text-red-600 mt-1">{result.error}</div>
-                    )}
-                  </div>
-                ))}
+            {messageType === 'group' && (
+              <div className="backdrop-blur-xl bg-white/20 border border-white/30 rounded-3xl p-8 shadow-2xl">
+                <label className="block text-lg font-semibold text-gray-800 mb-4">
+                  Select Groups *
+                </label>
+                <select
+                  multiple
+                  required
+                  value={formData.groupIds}
+                  onChange={(e) => setFormData({
+                    ...formData, 
+                    groupIds: Array.from(e.target.selectedOptions, option => parseInt(option.value))
+                  })}
+                  className="w-full px-6 py-4 border border-white/40 rounded-2xl focus:outline-none focus:ring-4 focus:ring-indigo-500/30 focus:border-indigo-500 bg-white/60 backdrop-blur-sm text-gray-800 font-medium"
+                  size="4"
+                >
+                  {groups.map(group => (
+                    <option key={group.id} value={group.id}>
+                      {group.name} ({group.contactCount !== undefined ? group.contactCount : (group.Contacts ? group.Contacts.length : 0)} contacts)
+                    </option>
+                  ))}
+                </select>
+                <p className="text-sm text-gray-600 mt-3 font-medium">Hold Ctrl/Cmd to select multiple</p>
               </div>
-            </details>
+            )}
+
+            {messageType === 'campaign' && (
+              <div className="backdrop-blur-xl bg-white/20 border border-white/30 rounded-3xl p-8 shadow-2xl">
+                <label className="block text-lg font-semibold text-gray-800 mb-4">
+                  Select Campaign *
+                </label>
+                <select
+                  required
+                  value={formData.campaignId}
+                  onChange={(e) => setFormData({...formData, campaignId: e.target.value})}
+                  className="w-full px-6 py-4 border border-white/40 rounded-2xl focus:outline-none focus:ring-4 focus:ring-pink-500/30 focus:border-pink-500 bg-white/60 backdrop-blur-sm text-gray-800 font-medium"
+                >
+                  <option value="">Select a campaign</option>
+                  {campaigns.filter(c => c.status === 'draft' || c.status === 'scheduled').map(campaign => (
+                    <option key={campaign.id} value={campaign.id}>
+                      {campaign.name} ({campaign.totalRecipients} recipients)
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {/* Submit Buttons - Premium Glassmorphism */}
+            <div className="backdrop-blur-xl bg-white/20 border border-white/30 rounded-3xl p-8 shadow-2xl">
+              <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="w-full sm:w-auto px-12 py-4 text-gray-700 border border-white/40 rounded-2xl hover:bg-white/40 transition-all duration-300 font-semibold shadow-lg hover:shadow-xl transform hover:scale-105 bg-white/60 backdrop-blur-sm"
+                >
+                  Reset
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full sm:w-auto px-12 py-4 bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 text-white rounded-2xl hover:from-blue-700 hover:via-purple-700 hover:to-indigo-700 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed transition-all duration-300 font-bold shadow-xl hover:shadow-2xl transform hover:scale-105 disabled:transform-none"
+                >
+                  {loading ? (
+                    <div className="flex items-center justify-center space-x-3">
+                      <div className="w-6 h-6 border-3 border-white border-t-transparent rounded-full animate-spin"></div>
+                      <span>Sending...</span>
+                    </div>
+                  ) : (
+                    'Send Message'
+                  )}
+                </button>
+              </div>
+            </div>
+          </form>
+
+          {/* Results Display - Premium Glassmorphism */}
+          {results && (
+            <div className="backdrop-blur-xl bg-white/20 border border-white/30 rounded-3xl p-8 shadow-2xl">
+              <h4 className="text-2xl font-bold text-gray-800 mb-6 flex items-center space-x-3">
+                <span className="text-green-500 text-3xl">✓</span>
+                <span>Message Results</span>
+              </h4>
+              <div className="text-lg text-gray-700 mb-6 font-medium">
+                {results.message}
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                <div className="backdrop-blur-sm bg-white/40 p-6 rounded-2xl border border-white/30 shadow-lg">
+                  <div className="text-4xl font-bold text-gray-800 mb-2">{results.summary.total}</div>
+                  <div className="text-gray-600 font-semibold">Total</div>
+                </div>
+                <div className="backdrop-blur-sm bg-white/40 p-6 rounded-2xl border border-white/30 shadow-lg">
+                  <div className="text-4xl font-bold text-green-600 mb-2">{results.summary.successful}</div>
+                  <div className="text-gray-600 font-semibold">Successful</div>
+                </div>
+                <div className="backdrop-blur-sm bg-white/40 p-6 rounded-2xl border border-white/30 shadow-lg">
+                  <div className="text-4xl font-bold text-red-600 mb-2">{results.summary.failed}</div>
+                  <div className="text-gray-600 font-semibold">Failed</div>
+                </div>
+              </div>
+              
+              {results.results && results.results.length > 0 && (
+                <details className="mt-8">
+                  <summary className="cursor-pointer text-lg text-blue-600 hover:text-blue-800 font-bold text-center">
+                    View detailed results
+                  </summary>
+                  <div className="mt-6 max-h-60 overflow-y-auto space-y-3">
+                    {results.results.map((result, index) => (
+                      <div key={index} className="p-4 bg-white/40 backdrop-blur-sm rounded-2xl border border-white/30 shadow-md">
+                        <div className="flex justify-between items-center">
+                          <span className="font-semibold text-gray-800">{result.phone || result.name || 'Unknown'}</span>
+                          <span className={`px-4 py-2 rounded-full text-sm font-bold ${
+                            result.success 
+                              ? 'bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 border border-green-200' 
+                              : 'bg-gradient-to-r from-red-100 to-pink-100 text-red-800 border border-red-200'
+                          }`}>
+                            {result.success ? '✓ Delivered' : '✗ Failed'}
+                          </span>
+                        </div>
+                        {!result.success && (
+                          <div className="text-red-600 mt-3 text-sm font-medium">{result.error}</div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              )}
+            </div>
           )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

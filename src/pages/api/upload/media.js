@@ -23,6 +23,12 @@ export default async function handler(req, res) {
   }
 
   try {
+    // Ensure upload directory exists
+    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+    if (!fs.existsSync(uploadDir)) {
+      fs.mkdirSync(uploadDir, { recursive: true });
+    }
+
     const form = formidable({
       uploadDir: path.join(process.cwd(), 'public', 'uploads'),
       keepExtensions: true,
@@ -40,53 +46,55 @@ export default async function handler(req, res) {
       }
     });
 
-    // Ensure upload directory exists
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
+    // Convert formidable to promise-based
+    const parseForm = () => {
+      return new Promise((resolve, reject) => {
+        form.parse(req, (err, fields, files) => {
+          if (err) {
+            reject(err);
+          } else {
+            resolve({ fields, files });
+          }
+        });
+      });
+    };
+
+    const { fields, files } = await parseForm();
+
+    if (!files.file || files.file.length === 0) {
+      return res.status(400).json({ error: 'No file uploaded' });
     }
 
-    form.parse(req, async (err, fields, files) => {
-      if (err) {
-        console.error('Form parsing error:', err);
-        return res.status(500).json({ error: 'Failed to parse form data' });
-      }
+    const file = files.file[0];
+    
+    // Generate unique filename
+    const timestamp = Date.now();
+    const originalName = file.originalFilename;
+    const extension = path.extname(originalName);
+    const newFilename = `${timestamp}_${originalName}`;
+    const newPath = path.join(uploadDir, newFilename);
 
-      if (!files.file || files.file.length === 0) {
-        return res.status(400).json({ error: 'No file uploaded' });
-      }
-
-      const file = files.file[0];
+    try {
+      // Move file to final location
+      fs.renameSync(file.filepath, newPath);
       
-      // Generate unique filename
-      const timestamp = Date.now();
-      const originalName = file.originalFilename;
-      const extension = path.extname(originalName);
-      const newFilename = `${timestamp}_${originalName}`;
-      const newPath = path.join(uploadDir, newFilename);
-
-      try {
-        // Move file to final location
-        fs.renameSync(file.filepath, newPath);
-        
-        // Return the public URL
-        const publicUrl = `/uploads/${newFilename}`;
-        
-        res.status(200).json({
-          success: true,
-          url: publicUrl,
-          filename: newFilename,
-          originalName: originalName,
-          size: file.size,
-          mimetype: file.mimetype
-        });
-      } catch (moveError) {
-        console.error('Error moving file:', moveError);
-        res.status(500).json({ error: 'Failed to save file' });
-      }
-    });
+      // Return the public URL
+      const publicUrl = `/uploads/${newFilename}`;
+      
+      return res.status(200).json({
+        success: true,
+        url: publicUrl,
+        filename: newFilename,
+        originalName: originalName,
+        size: file.size,
+        mimetype: file.mimetype
+      });
+    } catch (moveError) {
+      console.error('Error moving file:', moveError);
+      return res.status(500).json({ error: 'Failed to save file' });
+    }
   } catch (error) {
     console.error('Upload error:', error);
-    res.status(500).json({ error: 'Upload failed' });
+    return res.status(500).json({ error: 'Upload failed' });
   }
 }

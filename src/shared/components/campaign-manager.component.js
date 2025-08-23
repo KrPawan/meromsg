@@ -31,13 +31,16 @@ export default function CampaignManager({ onStatsUpdate }) {
       const [campaignsRes, contactsRes, groupsRes, devicesRes] = await Promise.all([
         fetch('/api/whatsapp/campaigns'),
         fetch('/api/whatsapp/contacts'),
-        fetch('/api/whatsapp/groups'),
+        fetch('/api/whatsapp/groups?withContacts=true'),
         fetch('/api/whatsapp/devices')
       ]);
 
       if (campaignsRes.ok) setCampaigns(await campaignsRes.json());
       if (contactsRes.ok) setContacts(await contactsRes.json());
-      if (groupsRes.ok) setGroups(await groupsRes.json());
+      if (groupsRes.ok) {
+        const groupsData = await groupsRes.json();
+        setGroups(groupsData);
+      }
       if (devicesRes.ok) setDevices(await devicesRes.json());
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -464,11 +467,14 @@ export default function CampaignManager({ onStatsUpdate }) {
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                       size="4"
                     >
-                      {groups.map(group => (
-                        <option key={group.id} value={group.id}>
-                          {group.name} ({group.Contacts ? group.Contacts.length : 0} contacts)
-                        </option>
-                      ))}
+                      {groups.map(group => {
+                        const contactCount = group.Contacts ? group.Contacts.length : 0;
+                        return (
+                          <option key={group.id} value={group.id}>
+                            {group.name} ({contactCount} contacts)
+                          </option>
+                        );
+                      })}
                     </select>
                   </div>
                 </div>

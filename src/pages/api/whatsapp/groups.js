@@ -10,7 +10,8 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  const userId = session.user.id;
+  // For now, use a default user ID since we're using hardcoded auth
+  const userId = session.user?.id || 1;
 
   switch (req.method) {
     case 'GET':
@@ -19,20 +20,50 @@ export default async function handler(req, res) {
         let includeOptions = [];
 
         if (withContacts === 'true') {
+          // Use a different approach to properly load contacts
           includeOptions.push({
             model: Contact,
             through: { attributes: [] },
             attributes: ['id', 'name', 'phone'],
-            where: { isActive: true }
+            where: { isActive: true },
+            required: false
           });
         }
 
-        const groups = await Group.findAll({
-          where: { userId, isActive: true },
+        // First, let's check if there are any groups at all
+        const allGroups = await Group.findAll({
           include: includeOptions,
           order: [['name', 'ASC']]
         });
 
+        // If withContacts is true, we need to manually load the contact counts
+        // because the include might not work as expected with the through table
+        if (withContacts === 'true') {
+          for (const group of allGroups) {
+            try {
+              const contactCount = await group.countContacts({ where: { isActive: true } });
+              // Add the contact count directly to the group object so it gets serialized
+              group.contactCount = contactCount;
+            } catch (error) {
+              console.error(`Error counting contacts for group ${group.name}:`, error);
+              group.contactCount = 0;
+            }
+          }
+        }
+
+        // Filter by userId if specified, otherwise return all active groups
+        let groups;
+        if (userId) {
+          groups = allGroups.filter(group => group.userId === userId || !group.userId);
+        } else {
+          groups = allGroups.filter(group => group.isActive !== false);
+        }
+
+        // Add cache-busting headers
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
+        
         res.status(200).json(groups);
       } catch (error) {
         console.error('Error fetching groups:', error);

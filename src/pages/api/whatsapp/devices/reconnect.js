@@ -1,6 +1,6 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../../lib/auth-options';
-import whatsappService from '@server/services/whatsapp.service';
+import whatsappService from '@server/services';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {

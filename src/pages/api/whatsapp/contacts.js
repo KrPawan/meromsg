@@ -10,13 +10,19 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  const userId = session.user.id;
+  // For now, use a default user ID since we're using hardcoded auth
+  const userId = session.user?.id || 1;
 
   switch (req.method) {
     case 'GET':
       try {
         const { groupId, search } = req.query;
-        let whereClause = { userId, isActive: true };
+        let whereClause = { isActive: true };
+
+        // Only filter by userId if it's specified and not the default
+        if (userId && userId !== 1) {
+          whereClause.userId = userId;
+        }
 
         if (groupId) {
           const contactIds = await ContactGroup.findAll({
@@ -38,6 +44,7 @@ export default async function handler(req, res) {
           };
         }
 
+        // Get contacts with groups
         const contacts = await Contact.findAll({
           where: whereClause,
           include: [{
@@ -47,6 +54,8 @@ export default async function handler(req, res) {
           }],
           order: [['name', 'ASC']]
         });
+        
+        console.log('Contacts API - Found contacts:', contacts.length);
 
         res.status(200).json(contacts);
       } catch (error) {

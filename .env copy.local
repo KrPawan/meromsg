@@ -10,7 +10,7 @@ NEXTAUTH_SECRET=your_nextauth_secret_key_here
 NEXTAUTH_URL=http://localhost:3000
 
 # WhatsApp Web.js Configuration
-PUPPETEER_EXECUTABLE_PATH=/usr/bin/google-chrome
+PUPPETEER_EXECUTABLE_PATH=C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe
 
 # Optional: Customize these settings
 NODE_ENV=development

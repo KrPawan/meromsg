@@ -33,41 +33,27 @@ class WhatsAppService {
       const platform = os.platform();
       console.log(`Detected platform: ${platform}`);
       
-      // Puppeteer configuration for cross-platform compatibility
+      // Configure Puppeteer options based on platform
       const puppeteerOptions = {
         headless: true,
         args: [
           '--no-sandbox',
           '--disable-setuid-sandbox',
           '--disable-dev-shm-usage',
-          '--disable-accelerated-2d-canvas',
-          '--no-first-run',
-          '--no-zygote',
           '--disable-gpu',
-          '--disable-web-security',
-          '--disable-features=VizDisplayCompositor',
+          '--no-first-run',
           '--disable-extensions',
           '--disable-plugins',
-          '--disable-images',
-          '--disable-javascript',
           '--disable-background-timer-throttling',
           '--disable-backgrounding-occluded-windows',
-          '--disable-renderer-backgrounding',
-          '--disable-field-trial-config',
-          '--disable-ipc-flooding-protection',
-          '--memory-pressure-off',
-          '--max_old_space_size=4096'
+          '--disable-renderer-backgrounding'
         ],
-        timeout: 30000, // 30 second timeout
+        timeout: 30000,
         protocolTimeout: 30000
       };
 
-      // Platform-specific configuration
+      // Platform-specific Chrome executable path detection
       if (platform === 'win32') {
-        // Windows configuration
-        console.log('Configuring Puppeteer for Windows...');
-        
-        // Try to find Chrome in common Windows locations
         const possibleChromePaths = [
           process.env.PUPPETEER_EXECUTABLE_PATH,
           'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
@@ -75,30 +61,22 @@ class WhatsAppService {
           process.env.LOCALAPPDATA + '\\Google\\Chrome\\Application\\chrome.exe'
         ].filter(Boolean);
 
-        for (const path of possibleChromePaths) {
+        for (const chromePath of possibleChromePaths) {
           try {
-            if (fs.existsSync(path)) {
-              puppeteerOptions.executablePath = path;
-              console.log(`Using Chrome at: ${path}`);
+            if (fs.existsSync(chromePath)) {
+              puppeteerOptions.executablePath = chromePath;
+              console.log(`Using Chrome at: ${chromePath}`);
               break;
             }
           } catch (error) {
-            console.log(`Path not accessible: ${path}`);
+            console.log(`Path not accessible: ${chromePath}`);
           }
         }
-
-        if (!puppeteerOptions.executablePath) {
-          console.log('Chrome not found in common locations, using system default');
-        }
       } else if (platform === 'linux') {
-        // Linux configuration
-        console.log('Configuring Puppeteer for Linux...');
         if (process.env.PUPPETEER_EXECUTABLE_PATH) {
           puppeteerOptions.executablePath = process.env.PUPPETEER_EXECUTABLE_PATH;
         }
       } else if (platform === 'darwin') {
-        // macOS configuration
-        console.log('Configuring Puppeteer for macOS...');
         if (process.env.PUPPETEER_EXECUTABLE_PATH) {
           puppeteerOptions.executablePath = process.env.PUPPETEER_EXECUTABLE_PATH;
         }
@@ -261,7 +239,7 @@ class WhatsAppService {
           await this.autoReconnectDevice(device.deviceId);
           
           // Wait a bit between reconnections to avoid overwhelming the system
-          await new Promise(resolve => setTimeout(resolve, 2000));
+          await new Promise(resolve => setTimeout(resolve, 500)); // Reduced from 2 seconds to 500ms
           
         } catch (error) {
           console.error(`❌ Failed to auto-reconnect device ${device.deviceName}:`, error.message);
@@ -295,18 +273,18 @@ class WhatsAppService {
     try {
       console.log('🚀 Starting WhatsApp service with auto-reconnection...');
       
-      // Wait a bit for the system to fully start
-      await new Promise(resolve => setTimeout(resolve, 3000));
+      // Reduced delay for faster startup
+      await new Promise(resolve => setTimeout(resolve, 500));
       
       // Start auto-reconnection for all devices
       await this.autoReconnectAllDevices();
       
-      // Set up periodic reconnection check (every 5 minutes)
+      // Set up periodic reconnection check (every 2 minutes instead of 5)
       setInterval(async () => {
         if (this.autoReconnectEnabled) {
           await this.checkAndReconnectDisconnectedDevices();
         }
-      }, 5 * 60 * 1000); // 5 minutes
+      }, 2 * 60 * 1000); // 2 minutes instead of 5 minutes
       
     } catch (error) {
       console.error('❌ Error starting auto-reconnection:', error);
@@ -326,7 +304,7 @@ class WhatsAppService {
         for (const device of disconnectedDevices) {
           try {
             await this.autoReconnectDevice(device.deviceId);
-            await new Promise(resolve => setTimeout(resolve, 1000)); // Wait 1 second between attempts
+            await new Promise(resolve => setTimeout(resolve, 200)); // Reduced from 1 second to 200ms
           } catch (error) {
             console.error(`❌ Failed to reconnect device ${device.deviceName}:`, error.message);
           }
@@ -534,55 +512,80 @@ class WhatsAppService {
     }
   }
 
-  // Send message to a single phone number
+  // Send a message to a single recipient
   async sendMessage(deviceId, phoneNumber, message, mediaUrl = null) {
     try {
+      console.log(`Attempting to send message to ${phoneNumber} using device ${deviceId}`);
+      console.log(`Message: ${message}`);
+      console.log(`Media URL: ${mediaUrl}`);
+      
       const client = this.clients.get(deviceId);
       if (!client) {
+        console.error(`No client found for device ${deviceId}`);
         throw new Error('Device not connected');
+      }
+
+      // Check if client is actually ready
+      const clientState = await client.getState();
+      console.log(`Client state: ${clientState}`);
+      
+      if (clientState !== 'CONNECTED') {
+        console.error(`Client not in connected state: ${clientState}`);
+        throw new Error(`WhatsApp client is not ready. Current state: ${clientState}`);
       }
 
       const formattedPhone = this.formatPhoneNumber(phoneNumber);
       const chatId = `${formattedPhone}@c.us`;
+      
+      console.log(`Formatted phone: ${formattedPhone}`);
+      console.log(`Chat ID: ${chatId}`);
 
       let result;
       if (mediaUrl) {
-        // Validate and convert media URL
-        const fullMediaUrl = this.validateMediaUrl(mediaUrl);
-        console.log(`Sending media message with URL: ${fullMediaUrl}`);
+        console.log(`Sending media message with URL: ${mediaUrl}`);
         
         try {
-          const media = MessageMedia.fromUrl(fullMediaUrl);
-          result = await client.sendMessage(chatId, media, { caption: message });
-        } catch (mediaError) {
-          console.error('Error creating media message:', mediaError);
+          // Validate and convert media URL
+          const fullMediaUrl = this.validateMediaUrl(mediaUrl);
+          console.log(`Validated media URL: ${fullMediaUrl}`);
           
-          // Provide more specific error messages
-          if (mediaError.message.includes('Invalid URL')) {
-            throw new Error('Media file URL is invalid. Please try uploading the file again.');
-          } else if (mediaError.message.includes('ENOTFOUND')) {
-            throw new Error('Media file not accessible. Please check if the file exists.');
-          } else if (mediaError.message.includes('timeout')) {
-            throw new Error('Media file download timed out. Please try with a smaller file.');
-          } else {
-            throw new Error(`Failed to process media: ${mediaError.message}`);
-          }
+          // Use local file path instead of URL for better reliability
+          const localPath = path.join(process.cwd(), 'public', mediaUrl);
+          console.log(`Using local file path: ${localPath}`);
+          
+          // Create media object from local file
+          const media = MessageMedia.fromFilePath(localPath);
+          console.log(`Media object created successfully:`, {
+            mimetype: media.mimetype,
+            data: media.data ? `${media.data.substring(0, 50)}...` : 'No data',
+            filename: media.filename
+          });
+          
+          result = await client.sendMessage(chatId, media, { caption: message });
+          console.log(`Media message sent successfully with ID: ${result.id._serialized}`);
+        } catch (mediaError) {
+          console.error('Error creating or sending media message:', mediaError);
+          
+          // If fromFilePath fails, try with just the text message
+          console.log('Falling back to text message only...');
+          result = await client.sendMessage(chatId, `${message}\n\n[Media attachment failed to send: ${mediaUrl}]`);
+          console.log(`Text message sent as fallback with ID: ${result.id._serialized}`);
         }
       } else {
+        console.log(`Sending text message`);
         result = await client.sendMessage(chatId, message);
+        console.log(`Text message sent successfully with ID: ${result.id._serialized}`);
       }
 
       return {
         success: true,
         messageId: result.id._serialized,
-        timestamp: result.timestamp
+        timestamp: new Date()
       };
+
     } catch (error) {
-      console.error('Error sending message:', error);
-      return {
-        success: false,
-        error: error.message
-      };
+      console.error(`Error sending message to ${phoneNumber}:`, error);
+      throw error;
     }
   }
 
@@ -647,11 +650,13 @@ class WhatsAppService {
                 const fullMediaUrl = this.validateMediaUrl(mediaUrl);
                 console.log(`Sending bulk media message with URL: ${fullMediaUrl}`);
                 
-                try {
-                  const media = MessageMedia.fromUrl(fullMediaUrl);
-                  result = await client.sendMessage(chatId, media, { caption: message });
-                } catch (mediaError) {
-                  console.error('Error creating bulk media message:', mediaError);
+                            try {
+              // Use local file path instead of URL for better reliability
+              const localPath = path.join(process.cwd(), 'public', mediaUrl);
+              const media = MessageMedia.fromFilePath(localPath);
+              result = await client.sendMessage(chatId, media, { caption: message });
+            } catch (mediaError) {
+              console.error('Error creating bulk media message:', mediaError);
                   
                   // Provide more specific error messages
                   if (mediaError.message.includes('Invalid URL')) {
@@ -850,23 +855,13 @@ class WhatsAppService {
             '--no-sandbox',
             '--disable-setuid-sandbox',
             '--disable-dev-shm-usage',
-            '--disable-accelerated-2d-canvas',
-            '--no-first-run',
-            '--no-zygote',
             '--disable-gpu',
-            '--disable-web-security',
-            '--disable-features=VizDisplayCompositor',
+            '--no-first-run',
             '--disable-extensions',
             '--disable-plugins',
-            '--disable-images',
-            '--disable-javascript',
             '--disable-background-timer-throttling',
             '--disable-backgrounding-occluded-windows',
-            '--disable-renderer-backgrounding',
-            '--disable-field-trial-config',
-            '--disable-ipc-flooding-protection',
-            '--memory-pressure-off',
-            '--max_old_space_size=4096'
+            '--disable-renderer-backgrounding'
           ],
           timeout: 30000,
           protocolTimeout: 30000
@@ -894,17 +889,11 @@ class WhatsAppService {
               console.log(`Path not accessible: ${path}`);
             }
           }
-
-          if (!puppeteerOptions.executablePath) {
-            console.log('Chrome not found in common locations during reconnect, using system default');
-          }
         } else if (platform === 'linux') {
-          console.log('Configuring Puppeteer for Linux during reconnect...');
           if (process.env.PUPPETEER_EXECUTABLE_PATH) {
             puppeteerOptions.executablePath = process.env.PUPPETEER_EXECUTABLE_PATH;
           }
         } else if (platform === 'darwin') {
-          console.log('Configuring Puppeteer for macOS during reconnect...');
           if (process.env.PUPPETEER_EXECUTABLE_PATH) {
             puppeteerOptions.executablePath = process.env.PUPPETEER_EXECUTABLE_PATH;
           }
@@ -980,11 +969,24 @@ class WhatsAppService {
   }
 
   // Check if device has active client connection
-  hasActiveClient(deviceId) {
-    const hasClient = this.clients.has(deviceId);
-    console.log(`Device ${deviceId} has active client: ${hasClient}`);
-    console.log(`Active clients: ${Array.from(this.clients.keys())}`);
-    return hasClient;
+  async hasActiveClient(deviceId) {
+    if (!this.clients.has(deviceId)) {
+      console.log(`Device ${deviceId} has no client`);
+      return false;
+    }
+    
+    try {
+      const client = this.clients.get(deviceId);
+      const state = await client.getState();
+      const isConnected = state === 'CONNECTED';
+      console.log(`Device ${deviceId} has client: true, state: ${state}, connected: ${isConnected}`);
+      console.log(`Active clients: ${Array.from(this.clients.keys())}`);
+      return isConnected;
+    } catch (error) {
+      console.error(`Error checking client state for ${deviceId}:`, error);
+      console.log(`Active clients: ${Array.from(this.clients.keys())}`);
+      return false;
+    }
   }
 
   // Get client info
@@ -1018,4 +1020,4 @@ class WhatsAppService {
   }
 }
 
-export default new WhatsAppService();
+export default WhatsAppService;

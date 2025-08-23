@@ -12,6 +12,8 @@ export default function WhatsAppDevices({ onStatsUpdate }) {
   const [showBulkDeleteModal, setShowBulkDeleteModal] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [autoReconnectEnabled, setAutoReconnectEnabled] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
 
   // Auto-refresh devices every 3 seconds to catch QR code updates
   useEffect(() => {
@@ -273,19 +275,19 @@ export default function WhatsAppDevices({ onStatsUpdate }) {
   const getStatusColor = (status) => {
     switch (status) {
       case 'connected':
-        return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
       case 'connecting':
-        return 'bg-amber-100 text-amber-800 border-amber-200';
+        return 'bg-amber-50 text-amber-700 border-amber-200';
       case 'reconnecting':
-        return 'bg-blue-100 text-blue-800 border-blue-200';
+        return 'bg-blue-50 text-blue-700 border-blue-200';
       case 'qr_ready':
-        return 'bg-indigo-100 text-indigo-800 border-indigo-200';
+        return 'bg-indigo-50 text-indigo-700 border-indigo-200';
       case 'disconnected':
-        return 'bg-gray-100 text-gray-800 border-gray-200';
+        return 'bg-slate-50 text-slate-700 border-slate-200';
       case 'error':
-        return 'bg-red-100 text-red-800 border-red-200';
+        return 'bg-red-50 text-red-700 border-red-200';
       default:
-        return 'bg-gray-100 text-gray-800 border-gray-200';
+        return 'bg-slate-50 text-slate-700 border-slate-200';
     }
   };
 
@@ -308,12 +310,20 @@ export default function WhatsAppDevices({ onStatsUpdate }) {
     }
   };
 
+  // Filter devices based on search and status
+  const filteredDevices = devices.filter(device => {
+    const matchesSearch = device.deviceName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (device.phoneNumber && device.phoneNumber.includes(searchTerm));
+    const matchesStatus = statusFilter === 'all' || device.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
   if (loading) {
     return (
       <div className="min-h-[400px] flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading WhatsApp devices...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+          <p className="text-gray-600 font-medium">Loading WhatsApp devices...</p>
         </div>
       </div>
     );
@@ -322,186 +332,189 @@ export default function WhatsAppDevices({ onStatsUpdate }) {
   return (
     <div className="space-y-6">
       {/* Header Section */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-green-400 to-blue-500 rounded-xl flex items-center justify-center">
-                <span className="text-white text-xl">📱</span>
-              </div>
-              WhatsApp Devices
-            </h2>
-            <p className="text-gray-600 mt-1">Manage your linked WhatsApp accounts and monitor connection status</p>
-          </div>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <button
-              onClick={() => setShowAddModal(true)}
-              disabled={devices.length >= 5}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-medium rounded-xl hover:from-blue-700 hover:to-blue-800 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
-            >
-              <span className="text-lg">+</span>
-              {devices.length >= 5 ? 'Max Devices Reached' : 'Add Device'}
-            </button>
-            <button
-              onClick={toggleAutoReconnect}
-              className={`inline-flex items-center gap-2 px-4 py-3 font-medium rounded-xl transition-all duration-200 ${
-                autoReconnectEnabled
-                  ? 'bg-green-100 text-green-700 hover:bg-green-200'
-                  : 'bg-red-100 text-red-700 hover:bg-red-200'
-              }`}
-              title={autoReconnectEnabled ? 'Auto-reconnection is enabled' : 'Auto-reconnection is disabled'}
-            >
-              {autoReconnectEnabled ? '🔄 Auto-Reconnect ON' : '⏸️ Auto-Reconnect OFF'}
-            </button>
-            <button
-              onClick={getDebugInfo}
-              className="inline-flex items-center gap-2 px-4 py-3 bg-gray-100 text-gray-700 font-medium rounded-xl hover:bg-gray-200 transition-all duration-200"
-              title="Get debug information for troubleshooting"
-            >
-              🐛 Debug
-            </button>
-          </div>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-800">WhatsApp Devices</h1>
+          <p className="text-gray-600">Manage your linked WhatsApp accounts</p>
         </div>
-      </div>
-
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600">Total Devices</p>
-              <p className="text-2xl font-bold text-gray-900">{devices.length}</p>
-            </div>
-            <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-              <span className="text-blue-600 text-lg">📱</span>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600">Connected</p>
-              <p className="text-2xl font-bold text-emerald-600">{devices.filter(d => d.status === 'connected').length}</p>
-            </div>
-            <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center">
-              <span className="text-emerald-600 text-lg">🟢</span>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600">Pending</p>
-              <p className="text-2xl font-bold text-amber-600">{devices.filter(d => d.status === 'qr_ready' || d.status === 'connecting').length}</p>
-            </div>
-            <div className="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
-              <span className="text-amber-600 text-lg">🟡</span>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600">Disconnected</p>
-              <p className="text-2xl font-bold text-gray-600">{devices.filter(d => d.status === 'disconnected' || d.status === 'error').length}</p>
-            </div>
-            <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
-              <span className="text-gray-600 text-lg">⚫</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Empty State */}
-      {devices.length === 0 ? (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center">
-          <div className="w-24 h-24 bg-gradient-to-br from-green-100 to-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <span className="text-4xl">📱</span>
-          </div>
-          <h3 className="text-xl font-semibold text-gray-900 mb-3">No devices connected</h3>
-          <p className="text-gray-600 mb-6 max-w-md mx-auto">Link your first WhatsApp device to start sending messages. You can connect up to 5 devices to manage multiple WhatsApp accounts.</p>
+        <div className="flex items-center space-x-4">
           <button
             onClick={() => setShowAddModal(true)}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-medium rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+            disabled={devices.length >= 5}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
           >
             <span className="text-lg">+</span>
-            Add Your First Device
+            {devices.length >= 5 ? 'Max Devices Reached' : 'Add Device'}
+          </button>
+          <button
+            onClick={toggleAutoReconnect}
+            className={`px-4 py-2 rounded-lg transition-colors ${
+              autoReconnectEnabled
+                ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border border-emerald-300'
+                : 'bg-red-100 text-red-700 hover:bg-red-200 border border-red-300'
+            }`}
+            title={autoReconnectEnabled ? 'Auto-reconnection is enabled' : 'Auto-reconnection is disabled'}
+          >
+            {autoReconnectEnabled ? '🔄 Auto-Reconnect ON' : '⏸️ Auto-Reconnect OFF'}
+          </button>
+          <button
+            onClick={getDebugInfo}
+            className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+            title="Get debug information for troubleshooting"
+          >
+            🐛 Debug
           </button>
         </div>
-      ) : (
-        <>
-          {/* Bulk Actions */}
-          {devices.length > 1 && (
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div className="flex items-center space-x-4">
-                  <label className="flex items-center space-x-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={selectedDevices.size === devices.length}
-                      onChange={selectedDevices.size === devices.length ? clearSelection : selectAllDevices}
-                      className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                    />
-                    <span className="text-sm font-medium text-gray-700">
-                      {selectedDevices.size === devices.length ? 'Deselect All' : 'Select All'}
-                    </span>
-                  </label>
-                  {selectedDevices.size > 0 && (
-                    <span className="text-sm text-gray-600 bg-gray-100 px-3 py-1 rounded-full">
-                      {selectedDevices.size} device(s) selected
-                    </span>
-                  )}
-                </div>
-                {selectedDevices.size > 0 && (
-                  <button
-                    onClick={() => setShowBulkDeleteModal(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-all duration-200 text-sm font-medium"
-                  >
-                    🗑️ Delete Selected ({selectedDevices.size})
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
+      </div>
 
-          {/* Devices Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-            {devices.map((device) => (
-              <div key={device.deviceId} className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-all duration-200">
+      {/* Search and Filter */}
+      <div className="bg-white rounded-xl shadow-sm p-6">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-lg font-semibold text-gray-800">Connected Devices</h2>
+          <div className="flex items-center space-x-4">
+            <div className="relative">
+              <span className="text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2">🔍</span>
+              <input 
+                type="text" 
+                placeholder="Search devices..." 
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+              />
+            </div>
+            <select 
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500"
+            >
+              <option value="all">All Status</option>
+              <option value="connected">Connected</option>
+              <option value="qr_ready">Pending QR</option>
+              <option value="connecting">Connecting</option>
+              <option value="disconnected">Disconnected</option>
+              <option value="error">Error</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Bulk Actions */}
+        {devices.length > 1 && (
+          <div className="flex items-center justify-between mb-6 p-4 bg-gray-50 rounded-lg">
+            <div className="flex items-center space-x-4">
+              <label className="flex items-center space-x-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={selectedDevices.size === devices.length}
+                  onChange={selectedDevices.size === devices.length ? clearSelection : selectAllDevices}
+                  className="w-5 h-5 rounded border-gray-300 text-green-600 focus:ring-green-500"
+                />
+                <span className="text-sm font-semibold text-gray-700">
+                  {selectedDevices.size === devices.length ? 'Deselect All' : 'Select All'}
+                </span>
+              </label>
+              {selectedDevices.size > 0 && (
+                <span className="text-sm text-gray-600 bg-white px-4 py-2 rounded-full font-medium">
+                  {selectedDevices.size} device(s) selected
+                </span>
+              )}
+            </div>
+            {selectedDevices.size > 0 && (
+              <button
+                onClick={() => setShowBulkDeleteModal(true)}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-semibold"
+              >
+                🗑️ Delete Selected ({selectedDevices.size})
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Devices Grid */}
+        {filteredDevices.length === 0 ? (
+          <div className="text-center py-12">
+            <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <span className="text-4xl">📱</span>
+            </div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">No devices found</h3>
+            <p className="text-gray-600">
+              {searchTerm || statusFilter !== 'all' 
+                ? 'Try adjusting your search or filter criteria'
+                : 'Add your first WhatsApp device to get started'
+              }
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredDevices.map((device) => (
+              <div key={device.deviceId} className="device-card bg-gray-50 rounded-lg p-4 border border-gray-200 relative hover:shadow-md transition-all duration-200">
                 {/* Device Header */}
-                <div className="flex items-start justify-between mb-4">
+                <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center space-x-3">
                     <label className="flex items-center">
                       <input
                         type="checkbox"
                         checked={selectedDevices.has(device.deviceId)}
                         onChange={() => toggleDeviceSelection(device.deviceId)}
-                        className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 mr-2"
+                        className="w-4 h-4 rounded border-gray-300 text-green-600 focus:ring-green-500 mr-2"
                       />
                     </label>
-                    <div className="w-12 h-12 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-xl flex items-center justify-center">
-                      <span className="text-2xl">📱</span>
+                    <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                      <span className="text-blue-600 text-lg">📱</span>
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900 text-lg">{device.deviceName}</h3>
-                      <p className="text-sm text-gray-500">{device.phoneNumber || 'Not connected'}</p>
+                      <h3 className="font-medium text-gray-800">{device.deviceName}</h3>
+                      <p className="text-xs text-gray-500">ID: {device.deviceId.slice(0, 8)}...</p>
                     </div>
                   </div>
-                  <span className={`px-3 py-1 text-xs font-medium rounded-full border ${getStatusColor(device.status)}`}>
-                    {getStatusIcon(device.status)} {device.status}
-                  </span>
+                  <span className={`status-dot ${
+                    device.status === 'connected' ? 'bg-green-500' :
+                    device.status === 'qr_ready' ? 'bg-yellow-500' :
+                    device.status === 'error' ? 'bg-red-500' :
+                    'bg-gray-500'
+                  }`}></span>
+                </div>
+                
+                {/* Device Information */}
+                <div className="space-y-2 text-sm text-gray-600 mb-4">
+                  <div className="flex justify-between">
+                    <span className="font-medium">Status:</span>
+                    <span className={`${
+                      device.status === 'connected' ? 'text-green-600' :
+                      device.status === 'qr_ready' ? 'text-yellow-600' :
+                      device.status === 'error' ? 'text-red-600' :
+                      'text-gray-600'
+                    }`}>
+                      {device.status}
+                    </span>
+                  </div>
+                  {device.phoneNumber && (
+                    <div className="flex justify-between">
+                      <span className="font-medium">Phone:</span>
+                      <span className="text-gray-800">{device.phoneNumber}</span>
+                    </div>
+                  )}
+                  {device.lastSeen && (
+                    <div className="flex justify-between">
+                      <span className="font-medium">Last seen:</span>
+                      <span className="text-gray-800">{new Date(device.lastSeen).toLocaleString()}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between">
+                    <span className="font-medium">Created:</span>
+                    <span className="text-gray-800">{new Date(device.createdAt).toLocaleDateString()}</span>
+                  </div>
                 </div>
 
-                {/* QR Code Display - Enhanced with better visibility */}
+                {/* QR Code Display */}
                 {device.qrCode && (
-                  <div className="mb-6 p-4 bg-gradient-to-br from-indigo-50 to-blue-50 rounded-xl border border-indigo-200">
+                  <div className="mb-4 p-4 bg-gradient-to-br from-indigo-50 to-blue-50 rounded-lg border border-indigo-200">
                     <div className="text-center">
                       <p className="text-sm font-medium text-indigo-700 mb-3">📱 Scan QR Code to Connect</p>
-                      <div className="bg-white p-3 rounded-lg inline-block shadow-sm">
+                      <div className="bg-white p-2 rounded-lg inline-block shadow-sm">
                         <img 
                           src={device.qrCode} 
                           alt="QR Code for WhatsApp connection" 
-                          className="w-40 h-40 mx-auto" 
+                          className="w-32 h-32 mx-auto" 
                           style={{ imageRendering: 'crisp-edges' }}
                         />
                       </div>
@@ -510,30 +523,12 @@ export default function WhatsAppDevices({ onStatsUpdate }) {
                   </div>
                 )}
 
-                {/* Device Information */}
-                <div className="space-y-2 text-sm text-gray-600 mb-6">
-                  <div className="flex items-center justify-between">
-                    <span className="font-medium">Device ID:</span>
-                    <span className="font-mono text-xs bg-gray-100 px-2 py-1 rounded">{device.deviceId.slice(0, 8)}...</span>
-                  </div>
-                  {device.lastSeen && (
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium">Last seen:</span>
-                      <span className="text-xs">{new Date(device.lastSeen).toLocaleString()}</span>
-                    </div>
-                  )}
-                  <div className="flex items-center justify-between">
-                    <span className="font-medium">Created:</span>
-                    <span className="text-xs">{new Date(device.createdAt).toLocaleDateString()}</span>
-                  </div>
-                </div>
-
                 {/* Action Buttons */}
                 <div className="flex flex-col gap-2">
                   {(device.status === 'connected' || device.status === 'qr_ready') && (
                     <button
                       onClick={() => disconnectDevice(device.deviceId)}
-                      className="w-full px-4 py-2 text-sm text-orange-600 border border-orange-300 rounded-lg hover:bg-orange-50 transition-all duration-200 font-medium"
+                      className="w-full px-3 py-2 text-sm text-orange-600 border border-orange-300 rounded-lg hover:bg-orange-50 transition-colors font-medium"
                       title="Disconnect from WhatsApp (keeps device data)"
                     >
                       {device.status === 'connected' ? '🔌 Disconnect' : '❌ Cancel Setup'}
@@ -542,7 +537,7 @@ export default function WhatsAppDevices({ onStatsUpdate }) {
                   {device.status === 'connected' && (
                     <button
                       onClick={() => reconnectDevice(device.deviceId)}
-                      className="w-full px-4 py-2 text-sm text-blue-600 border border-blue-300 rounded-lg hover:bg-blue-50 transition-all duration-200 font-medium"
+                      className="w-full px-3 py-2 text-sm text-blue-600 border border-blue-300 rounded-lg hover:bg-blue-50 transition-colors font-medium"
                       title="Reconnect device if messages are not sending"
                     >
                       🔄 Reconnect
@@ -550,35 +545,60 @@ export default function WhatsAppDevices({ onStatsUpdate }) {
                   )}
                   <button
                     onClick={() => confirmDelete(device)}
-                    className="w-full px-4 py-2 text-sm text-red-600 border border-red-300 rounded-lg hover:bg-red-50 transition-all duration-200 font-medium"
+                    className="w-full px-3 py-2 text-sm text-red-600 border border-red-300 rounded-lg hover:bg-red-50 transition-colors font-medium"
                     title="Permanently delete this device and all its data"
                   >
                     🗑️ Delete Account
                   </button>
                 </div>
+
+                {/* Hover Actions */}
+                <div className="device-actions absolute top-3 right-3 flex space-x-1">
+                  <button 
+                    onClick={() => reconnectDevice(device.deviceId)}
+                    className="p-1 bg-white rounded shadow-sm hover:bg-gray-100"
+                    title="Reconnect"
+                  >
+                    <span className="text-blue-600 text-xs">🔄</span>
+                  </button>
+                  <button 
+                    onClick={() => getDebugInfo()}
+                    className="p-1 bg-white rounded shadow-sm hover:bg-gray-100"
+                    title="Debug"
+                  >
+                    <span className="text-yellow-600 text-xs">🔧</span>
+                  </button>
+                  <button 
+                    onClick={() => confirmDelete(device)}
+                    className="p-1 bg-white rounded shadow-sm hover:bg-gray-100"
+                    title="Delete"
+                  >
+                    <span className="text-red-600 text-xs">🗑️</span>
+                  </button>
+                </div>
               </div>
             ))}
           </div>
-        </>
-      )}
+        )}
+      </div>
 
-      {/* Add Device Modal - Enhanced */}
+      {/* Add Device Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 transform transition-all">
-            <div className="p-6">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-xl flex items-center justify-center">
-                  <span className="text-2xl">📱</span>
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg mx-4 transform transition-all">
+            <div className="p-8">
+              <div className="flex items-center gap-4 mb-8">
+                <div className="w-16 h-16 bg-gradient-to-br from-blue-100 via-indigo-100 to-purple-100 rounded-2xl flex items-center justify-center">
+                  <span className="text-3xl">📱</span>
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-gray-900">Add WhatsApp Device</h3>
-                  <p className="text-sm text-gray-600">Link a new WhatsApp account</p>
+                  <h3 className="text-2xl font-bold text-gray-900">Add WhatsApp Device</h3>
+                  <p className="text-gray-600">Link a new WhatsApp account</p>
                 </div>
               </div>
               
-              <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+              <div className="mb-8">
+                <label className="block text-sm font-semibold text-gray-700 mb-3">
                   Device Name
                 </label>
                 <input
@@ -586,27 +606,27 @@ export default function WhatsAppDevices({ onStatsUpdate }) {
                   value={newDeviceName}
                   onChange={(e) => setNewDeviceName(e.target.value)}
                   placeholder="e.g., My Phone, Work Phone, Business Account"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                  className="w-full px-6 py-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200 text-lg"
                   onKeyPress={(e) => e.key === 'Enter' && addDevice()}
                 />
-                <p className="text-xs text-gray-500 mt-2">Choose a descriptive name to identify this device</p>
+                <p className="text-sm text-gray-500 mt-3">Choose a descriptive name to identify this device</p>
               </div>
               
-              <div className="flex gap-3">
+              <div className="flex gap-4">
                 <button
                   onClick={() => setShowAddModal(false)}
-                  className="flex-1 px-4 py-3 text-gray-700 border border-gray-300 rounded-xl hover:bg-gray-50 transition-all duration-200 font-medium"
+                  className="flex-1 px-6 py-4 text-gray-700 border border-gray-300 rounded-xl hover:bg-gray-50 transition-all duration-200 font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={addDevice}
                   disabled={!newDeviceName.trim() || addingDevice}
-                  className="flex-1 px-4 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl hover:from-blue-700 hover:to-blue-800 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed transition-all duration-200 font-medium shadow-lg"
+                  className="flex-1 px-6 py-4 bg-green-500 text-white rounded-xl hover:bg-green-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-all duration-200 font-semibold shadow-lg"
                 >
                   {addingDevice ? (
                     <span className="flex items-center gap-2">
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
                       Adding...
                     </span>
                   ) : (
@@ -619,30 +639,30 @@ export default function WhatsAppDevices({ onStatsUpdate }) {
         </div>
       )}
 
-      {/* Delete Confirmation Modal - Enhanced */}
+      {/* Delete Confirmation Modal */}
       {showDeleteModal && deviceToDelete && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 transform transition-all">
-            <div className="p-6">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center">
-                  <span className="text-2xl">⚠️</span>
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg mx-4 transform transition-all">
+            <div className="p-8">
+              <div className="flex items-center gap-4 mb-8">
+                <div className="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center">
+                  <span className="text-3xl">⚠️</span>
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-gray-900">Delete WhatsApp Account</h3>
-                  <p className="text-sm text-gray-600">This action cannot be undone</p>
+                  <h3 className="text-2xl font-bold text-gray-900">Delete WhatsApp Account</h3>
+                  <p className="text-gray-600">This action cannot be undone</p>
                 </div>
               </div>
               
-              <div className="mb-6">
-                <p className="text-gray-700 mb-4">
+              <div className="mb-8">
+                <p className="text-gray-700 mb-6 text-lg">
                   Are you sure you want to delete <strong className="text-red-600">"{deviceToDelete.deviceName}"</strong>?
                 </p>
-                <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-                  <p className="text-sm text-red-700 font-medium mb-2">
+                <div className="bg-red-50 border border-red-200 rounded-2xl p-6">
+                  <p className="text-sm text-red-700 font-semibold mb-3">
                     This will permanently:
                   </p>
-                  <ul className="text-sm text-red-600 space-y-1">
+                  <ul className="text-sm text-red-600 space-y-2">
                     <li>• Remove the device from your account</li>
                     <li>• Delete all associated data and settings</li>
                     <li>• Disconnect from WhatsApp Web</li>
@@ -651,19 +671,19 @@ export default function WhatsAppDevices({ onStatsUpdate }) {
                 </div>
               </div>
               
-              <div className="flex gap-3">
+              <div className="flex gap-4">
                 <button
                   onClick={() => {
                     setShowDeleteModal(false);
                     setDeviceToDelete(null);
                   }}
-                  className="flex-1 px-4 py-3 text-gray-700 border border-gray-300 rounded-xl hover:bg-gray-50 transition-all duration-200 font-medium"
+                  className="flex-1 px-6 py-4 text-gray-700 border border-gray-300 rounded-xl hover:bg-gray-50 transition-all duration-200 font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleDeleteConfirm}
-                  className="flex-1 px-4 py-3 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-all duration-200 font-medium shadow-lg"
+                  className="flex-1 px-6 py-4 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-all duration-200 font-semibold shadow-lg"
                 >
                   Yes, Delete Account
                 </button>
@@ -673,30 +693,30 @@ export default function WhatsAppDevices({ onStatsUpdate }) {
         </div>
       )}
 
-      {/* Bulk Delete Confirmation Modal - Enhanced */}
+      {/* Bulk Delete Confirmation Modal */}
       {showBulkDeleteModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 transform transition-all">
-            <div className="p-6">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center">
-                  <span className="text-2xl">⚠️</span>
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg mx-4 transform transition-all">
+            <div className="p-8">
+              <div className="flex items-center gap-4 mb-8">
+                <div className="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center">
+                  <span className="text-3xl">⚠️</span>
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-gray-900">Delete Multiple Accounts</h3>
-                  <p className="text-sm text-gray-600">This action cannot be undone</p>
+                  <h3 className="text-2xl font-bold text-gray-900">Delete Multiple Accounts</h3>
+                  <p className="text-gray-600">This action cannot be undone</p>
                 </div>
               </div>
               
-              <div className="mb-6">
-                <p className="text-gray-700 mb-4">
+              <div className="mb-8">
+                <p className="text-gray-700 mb-6 text-lg">
                   Are you sure you want to delete <strong className="text-red-600">{selectedDevices.size} WhatsApp account(s)</strong>?
                 </p>
-                <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-                  <p className="text-sm text-red-700 font-medium mb-2">
+                <div className="bg-red-50 border border-red-200 rounded-2xl p-6">
+                  <p className="text-sm text-red-700 font-semibold mb-3">
                     This will permanently:
                   </p>
-                  <ul className="text-sm text-red-600 space-y-1">
+                  <ul className="text-sm text-red-600 space-y-2">
                     <li>• Remove {selectedDevices.size} device(s) from your account</li>
                     <li>• Delete all associated data and settings</li>
                     <li>• Disconnect from WhatsApp Web</li>
@@ -705,16 +725,16 @@ export default function WhatsAppDevices({ onStatsUpdate }) {
                 </div>
               </div>
               
-              <div className="flex gap-3">
+              <div className="flex gap-4">
                 <button
                   onClick={() => setShowBulkDeleteModal(false)}
-                  className="flex-1 px-4 py-3 text-gray-700 border border-gray-300 rounded-xl hover:bg-gray-50 transition-all duration-200 font-medium"
+                  className="flex-1 px-6 py-4 text-gray-700 border border-gray-300 rounded-xl hover:bg-gray-50 transition-all duration-200 font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleBulkDelete}
-                  className="flex-1 px-4 py-3 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-all duration-200 font-medium shadow-lg"
+                  className="flex-1 px-6 py-4 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-all duration-200 font-semibold shadow-lg"
                 >
                   Yes, Delete {selectedDevices.size} Account(s)
                 </button>
@@ -726,9 +746,9 @@ export default function WhatsAppDevices({ onStatsUpdate }) {
 
       {/* Refresh Indicator */}
       {refreshing && (
-        <div className="fixed bottom-4 right-4 bg-blue-600 text-white px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
-          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-          <span className="text-sm">Refreshing...</span>
+        <div className="fixed bottom-6 right-6 bg-green-600 text-white px-6 py-3 rounded-full shadow-lg flex items-center gap-3">
+          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+          <span className="text-sm font-medium">Refreshing...</span>
         </div>
       )}
     </div>

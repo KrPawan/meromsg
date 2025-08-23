@@ -12,10 +12,14 @@
 
 # testing
 /coverage
+/.wwebjs_cache
+/.wwebjs_auth
 
 # next.js
 /.next/
 /out/
+/dist
+
 
 # production
 /build

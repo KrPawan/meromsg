@@ -1,6 +1,6 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../lib/auth-options';
-import whatsappService from '@server/services/whatsapp.service';
+import whatsappService from '@server/services';
 import { WhatsAppDevice } from '@server/models';
 
 export default async function handler(req, res) {
@@ -26,14 +26,14 @@ export default async function handler(req, res) {
     });
 
     // Check connection status for each device
-    const deviceStatuses = devices.map(device => ({
+    const deviceStatuses = await Promise.all(devices.map(async (device) => ({
       deviceId: device.deviceId,
       deviceName: device.deviceName,
       databaseStatus: device.status,
-      hasActiveClient: whatsappService.hasActiveClient(device.deviceId),
+      hasActiveClient: await whatsappService.hasActiveClient(device.deviceId),
       phoneNumber: device.phoneNumber,
       lastSeen: device.lastSeen
-    }));
+    })));
 
     res.status(200).json({
       serviceDebug,

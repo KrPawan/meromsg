@@ -162,7 +162,7 @@ export default function GroupsManager({ onStatsUpdate }) {
                   <div>
                     <h3 className="font-semibold text-gray-900">{group.name}</h3>
                     <p className="text-sm text-gray-500">
-                      {group.Contacts ? group.Contacts.length : 0} contacts
+                      {group.contactCount !== undefined ? group.contactCount : (group.Contacts ? group.Contacts.length : 0)} contacts
                     </p>
                   </div>
                 </div>

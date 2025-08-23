@@ -1,7 +1,7 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../lib/auth-options';
-import whatsappService from '@server/services/whatsapp.service';
-import { Contact, Group, ContactGroup, MessageCampaign, CampaignRecipient } from '@server/models';
+import whatsappService from '@server/services';
+import { Contact, Group, MessageCampaign, CampaignRecipient } from '@server/models';
 
 export default async function handler(req, res) {
   const session = await getServerSession(req, res, authOptions);
@@ -27,24 +27,55 @@ export default async function handler(req, res) {
       campaignId 
     } = req.body;
 
+    console.log('Send API called with:', {
+      type,
+      deviceId,
+      message: message?.substring(0, 50) + '...',
+      mediaUrl,
+      phoneNumbers,
+      contactIds,
+      groupIds,
+      campaignId
+    });
+
     if (!deviceId || !message) {
       return res.status(400).json({ error: 'Device ID and message are required' });
     }
 
     // Check if device has active client connection
-    if (!whatsappService.hasActiveClient(deviceId)) {
+    if (!(await whatsappService.hasActiveClient(deviceId))) {
+      console.log(`Device ${deviceId} has no active client, attempting reconnection...`);
       // Try to reconnect the device
       try {
         const reconnected = await whatsappService.reconnectDevice(deviceId);
         if (!reconnected) {
           return res.status(400).json({ error: 'WhatsApp device is not connected. Please check the device status and reconnect if needed.' });
         }
-        // Wait a moment for the client to initialize
-        await new Promise(resolve => setTimeout(resolve, 2000));
+        
+        // Wait longer for the client to properly initialize and connect
+        console.log('Waiting for client to connect...');
+        let attempts = 0;
+        const maxAttempts = 30; // 30 seconds max wait
+        
+        while (attempts < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          attempts++;
+          
+          if (await whatsappService.hasActiveClient(deviceId)) {
+            console.log(`Client connected after ${attempts} seconds`);
+            break;
+          }
+          
+          if (attempts >= maxAttempts) {
+            return res.status(400).json({ error: 'Device reconnection timed out. Please try again.' });
+          }
+        }
       } catch (error) {
         console.error('Reconnection failed:', error);
         return res.status(400).json({ error: 'WhatsApp device reconnection failed. Please check the device status and reconnect manually.' });
       }
+    } else {
+      console.log(`Device ${deviceId} has active client connection`);
     }
 
     let results = [];
@@ -56,11 +87,23 @@ export default async function handler(req, res) {
           return res.status(400).json({ error: 'Phone numbers are required for individual messages' });
         }
 
+        console.log(`Sending individual messages to ${phoneNumbers.length} phone numbers`);
+        if (mediaUrl) {
+          console.log(`Media URL provided: ${mediaUrl}`);
+        }
+
         for (const phone of phoneNumbers) {
           try {
+            console.log(`Sending message to ${phone}...`);
             const result = await whatsappService.sendMessage(deviceId, phone, message, mediaUrl);
-            results.push({ phone, ...result });
+            console.log(`Message sent successfully to ${phone}:`, result);
+            results.push({ 
+              phone, 
+              success: true, 
+              messageId: result?.messageId || result 
+            });
           } catch (error) {
+            console.error(`Failed to send message to ${phone}:`, error);
             results.push({ phone, success: false, error: error.message });
           }
         }
@@ -84,7 +127,8 @@ export default async function handler(req, res) {
               contactId: contact.id, 
               name: contact.name, 
               phone: contact.phone, 
-              ...result 
+              success: true,
+              messageId: result?.messageId || result
             });
           } catch (error) {
             results.push({ 
@@ -104,31 +148,39 @@ export default async function handler(req, res) {
           return res.status(400).json({ error: 'Group IDs are required for group messages' });
         }
 
-        const groupContacts = await ContactGroup.findAll({
-          where: { groupId: groupIds },
-          include: [{
-            model: Contact,
+        // Get groups with their contacts using the proper association
+        const groups = await Group.findAll({
+          include: [{ 
+            model: Contact, 
+            through: { attributes: [] },
             where: { isActive: true },
             attributes: ['id', 'name', 'phone']
-          }]
+          }],
+          where: { id: groupIds }
         });
 
-        for (const gc of groupContacts) {
+        // Extract all contacts from the groups
+        const groupContacts = groups.flatMap(g => g.Contacts || []);
+
+        if (groupContacts.length === 0) {
+          return res.status(400).json({ error: 'No active contacts found in the specified groups' });
+        }
+
+        for (const contact of groupContacts) {
           try {
-            const result = await whatsappService.sendMessage(deviceId, gc.Contact.phone, message, mediaUrl);
+            const result = await whatsappService.sendMessage(deviceId, contact.phone, message, mediaUrl);
             results.push({ 
-              contactId: gc.Contact.id, 
-              name: gc.Contact.name, 
-              phone: gc.Contact.phone, 
-              groupId: gc.groupId,
-              ...result 
+              contactId: contact.id, 
+              name: contact.name, 
+              phone: contact.phone, 
+              success: true,
+              messageId: result?.messageId || result
             });
           } catch (error) {
             results.push({ 
-              contactId: gc.Contact.id, 
-              name: gc.Contact.name, 
-              phone: gc.Contact.phone, 
-              groupId: gc.groupId,
+              contactId: contact.id, 
+              name: contact.name, 
+              phone: contact.phone, 
               success: false, 
               error: error.message 
             });

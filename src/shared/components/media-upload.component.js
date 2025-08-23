@@ -7,6 +7,12 @@ export default function MediaUpload({ onMediaSelect, currentMediaUrl = '' }) {
   const handleFileUpload = async (file) => {
     if (!file) return;
 
+    console.log('Starting file upload:', {
+      name: file.name,
+      size: file.size,
+      type: file.type
+    });
+
     // Check file size (max 16MB for WhatsApp)
     const maxSize = 16 * 1024 * 1024; // 16MB
     if (file.size > maxSize) {
@@ -32,21 +38,29 @@ export default function MediaUpload({ onMediaSelect, currentMediaUrl = '' }) {
       const formData = new FormData();
       formData.append('file', file);
       
+      console.log('Sending upload request to /api/upload/media');
+      
       const response = await fetch('/api/upload/media', {
         method: 'POST',
         body: formData,
       });
       
+      console.log('Upload response status:', response.status);
+      console.log('Upload response headers:', response.headers);
+      
       if (response.ok) {
         const result = await response.json();
+        console.log('Upload successful:', result);
         onMediaSelect(result.url);
+        alert(`File uploaded successfully! URL: ${result.url}`);
       } else {
         const error = await response.json();
+        console.error('Upload failed with error:', error);
         throw new Error(error.error || 'Upload failed');
       }
     } catch (error) {
       console.error('Upload failed:', error);
-      alert('Upload failed. Please try again.');
+      alert(`Upload failed: ${error.message}`);
     } finally {
       setUploading(false);
     }

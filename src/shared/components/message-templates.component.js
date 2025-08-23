@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 
 export default function MessageTemplates({ onTemplateSelect, currentMessage = '' }) {
   const [templates, setTemplates] = useState([]);
@@ -9,78 +9,139 @@ export default function MessageTemplates({ onTemplateSelect, currentMessage = ''
     content: '',
     category: 'general'
   });
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [loading, setLoading] = useState(false);
+
+  // Load templates from database
+  const loadTemplates = useCallback(async () => {
+    try {
+      setLoading(true);
+      const response = await fetch('/api/whatsapp/templates');
+      if (response.ok) {
+        const data = await response.json();
+        setTemplates(data);
+      } else {
+        console.error('Failed to load templates:', response.statusText);
+        // Fallback to default templates if API fails
+        setTemplates(getDefaultTemplates());
+      }
+    } catch (error) {
+      console.error('Error loading templates:', error);
+      // Fallback to default templates if API fails
+      setTemplates(getDefaultTemplates());
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Get default templates for fallback
+  const getDefaultTemplates = () => [
+    {
+      id: 1,
+      name: 'Welcome Message',
+      content: 'Hello! Welcome to our service. How can we help you today?',
+      category: 'welcome'
+    },
+    {
+      id: 2,
+      name: 'Appointment Reminder',
+      content: 'Hi! This is a friendly reminder about your appointment tomorrow at {time}. Please confirm your attendance.',
+      category: 'reminder'
+    },
+    {
+      id: 3,
+      name: 'Thank You',
+      content: 'Thank you for choosing our service! We appreciate your business.',
+      category: 'gratitude'
+    },
+    {
+      id: 4,
+      name: 'Follow Up',
+      content: 'Hi! We wanted to follow up on your recent experience with us. How was everything?',
+      category: 'followup'
+    }
+  ];
 
   useEffect(() => {
     loadTemplates();
-  }, []);
+  }, [loadTemplates]);
 
-  const loadTemplates = () => {
-    const savedTemplates = localStorage.getItem('whatsapp-templates');
-    if (savedTemplates) {
-      setTemplates(JSON.parse(savedTemplates));
-    } else {
-      // Default templates
-      const defaultTemplates = [
-        {
-          id: 1,
-          name: 'Welcome Message',
-          content: 'Hello! Welcome to our service. How can we help you today?',
-          category: 'welcome'
-        },
-        {
-          id: 2,
-          name: 'Appointment Reminder',
-          content: 'Hi! This is a friendly reminder about your appointment tomorrow at {time}. Please confirm your attendance.',
-          category: 'reminder'
-        },
-        {
-          id: 3,
-          name: 'Thank You',
-          content: 'Thank you for choosing our service! We appreciate your business.',
-          category: 'gratitude'
-        },
-        {
-          id: 4,
-          name: 'Follow Up',
-          content: 'Hi! We wanted to follow up on your recent experience with us. How was everything?',
-          category: 'followup'
-        }
-      ];
-      setTemplates(defaultTemplates);
-      localStorage.setItem('whatsapp-templates', JSON.stringify(defaultTemplates));
-    }
-  };
-
-  const saveTemplate = () => {
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
     if (!formData.name || !formData.content) {
-      alert('Please fill in all fields');
+      alert('Name and content are required');
       return;
     }
 
-    let updatedTemplates;
-    if (editingTemplate) {
-      updatedTemplates = templates.map(t => 
-        t.id === editingTemplate.id ? { ...formData, id: t.id } : t
-      );
-    } else {
-      const newTemplate = {
-        ...formData,
-        id: Date.now()
-      };
-      updatedTemplates = [newTemplate, ...templates];
-    }
+    try {
+      setLoading(true);
+      
+      if (editingTemplate) {
+        const response = await fetch('/api/whatsapp/templates', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...formData, id: editingTemplate.id })
+        });
 
-    setTemplates(updatedTemplates);
-    localStorage.setItem('whatsapp-templates', JSON.stringify(updatedTemplates));
-    resetForm();
+        if (response.ok) {
+          const updatedTemplate = await response.json();
+          setTemplates(templates.map(t => t.id === updatedTemplate.id ? updatedTemplate : t));
+          resetForm();
+          alert('Template updated successfully!');
+        } else {
+          const error = await response.json();
+          alert(error.error || 'Failed to update template');
+        }
+      } else {
+        const response = await fetch('/api/whatsapp/templates', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData)
+        });
+
+        if (response.ok) {
+          const newTemplate = await response.json();
+          setTemplates([newTemplate, ...templates]);
+          resetForm();
+          alert('Template created successfully!');
+        } else {
+          const error = await response.json();
+          alert(error.error || 'Failed to create template');
+        }
+      }
+    } catch (error) {
+      console.error('Error saving template:', error);
+      alert('Failed to save template. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const deleteTemplate = (id) => {
+  const deleteTemplate = async (id) => {
     if (!confirm('Are you sure you want to delete this template?')) return;
-    
-    const updatedTemplates = templates.filter(t => t.id !== id);
-    setTemplates(updatedTemplates);
-    localStorage.setItem('whatsapp-templates', JSON.stringify(updatedTemplates));
+
+    try {
+      setLoading(true);
+      const response = await fetch('/api/whatsapp/templates', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+
+      if (response.ok) {
+        setTemplates(templates.filter(t => t.id !== id));
+        alert('Template deleted successfully!');
+      } else {
+        const error = await response.json();
+        alert(error.error || 'Failed to delete template');
+      }
+    } catch (error) {
+      console.error('Error deleting template:', error);
+      alert('Failed to delete template. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const editTemplate = (template) => {
@@ -103,11 +164,12 @@ export default function MessageTemplates({ onTemplateSelect, currentMessage = ''
     setShowAddModal(false);
   };
 
-  const useTemplate = (template) => {
+  const selectTemplate = (template) => {
     onTemplateSelect(template.content);
   };
 
   const categories = [
+    { value: 'all', label: 'All Templates', icon: '📋' },
     { value: 'general', label: 'General', icon: '💬' },
     { value: 'welcome', label: 'Welcome', icon: '👋' },
     { value: 'reminder', label: 'Reminder', icon: '⏰' },
@@ -118,31 +180,23 @@ export default function MessageTemplates({ onTemplateSelect, currentMessage = ''
   ];
 
   const filteredTemplates = templates.filter(t => 
-    formData.category === 'all' || t.category === formData.category
+    selectedCategory === 'all' || t.category === selectedCategory
   );
 
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex justify-between items-center">
-        <h4 className="text-sm font-medium text-gray-700">Message Templates</h4>
-        <button
-          onClick={() => setShowAddModal(true)}
-          className="text-xs text-blue-600 hover:text-blue-800 font-medium"
-        >
-          + Add Template
-        </button>
-      </div>
+     
 
       {/* Category Filter */}
       <div className="flex space-x-2 overflow-x-auto pb-2">
         {categories.map(category => (
           <button
             key={category.value}
-            onClick={() => setFormData({ ...formData, category: category.value })}
+            onClick={() => setSelectedCategory(category.value)}
             className={`flex items-center space-x-1 px-3 py-1 rounded-full text-xs whitespace-nowrap transition-colors ${
-              formData.category === category.value
-                ? 'bg-blue-100 text-blue-700'
+              selectedCategory === category.value
+                ? 'bg-blue-100 text-blue-700 border border-blue-200'
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
           >
@@ -152,38 +206,53 @@ export default function MessageTemplates({ onTemplateSelect, currentMessage = ''
         ))}
       </div>
 
+      {/* Loading State */}
+      {loading && (
+        <div className="text-center py-4">
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="text-xs text-gray-500 mt-2">Loading templates...</p>
+        </div>
+      )}
+
       {/* Templates List */}
       <div className="space-y-2 max-h-40 overflow-y-auto">
-        {filteredTemplates.length === 0 ? (
-          <p className="text-xs text-gray-500 text-center py-4">No templates found</p>
+        {!loading && filteredTemplates.length === 0 ? (
+          <p className="text-xs text-gray-500 text-center py-4">
+            {selectedCategory === 'all' ? 'No templates found' : `No templates in ${selectedCategory} category`}
+          </p>
         ) : (
           filteredTemplates.map(template => (
-            <div key={template.id} className="bg-gray-50 rounded-lg p-3">
+            <div key={template.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
               <div className="flex items-start justify-between">
                 <div className="flex-1 min-w-0">
-                  <h5 className="text-sm font-medium text-gray-900 truncate">
-                    {template.name}
-                  </h5>
+                  <div className="flex items-center gap-2">
+                    <h5 className="text-sm font-medium text-gray-900 truncate">
+                      {template.name}
+                    </h5>
+                    <span className="text-xs px-2 py-1 bg-gray-200 text-gray-700 rounded-full">
+                      {template.category}
+                    </span>
+                  </div>
                   <p className="text-xs text-gray-600 mt-1 line-clamp-2">
                     {template.content}
                   </p>
                 </div>
                 <div className="flex items-center space-x-1 ml-2">
                   <button
-                    onClick={() => useTemplate(template)}
-                    className="text-xs text-blue-600 hover:text-blue-800 font-medium"
+                    onClick={() => selectTemplate(template)}
+                    className="text-xs text-blue-600 hover:text-blue-800 font-medium bg-blue-50 px-2 py-1 rounded hover:bg-blue-100 transition-colors"
                   >
                     Use
                   </button>
                   <button
                     onClick={() => editTemplate(template)}
-                    className="text-xs text-gray-600 hover:text-gray-800"
+                    className="text-xs text-gray-600 hover:text-gray-800 bg-gray-50 px-2 py-1 rounded hover:bg-gray-100 transition-colors"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => deleteTemplate(template.id)}
-                    className="text-xs text-red-600 hover:text-red-800"
+                    className="text-xs text-red-600 hover:text-red-800 bg-red-50 px-2 py-1 rounded hover:bg-red-100 transition-colors"
                   >
                     Delete
                   </button>
@@ -197,12 +266,12 @@ export default function MessageTemplates({ onTemplateSelect, currentMessage = ''
       {/* Add/Edit Template Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
               {editingTemplate ? 'Edit Template' : 'Add New Template'}
             </h3>
             
-            <form onSubmit={(e) => { e.preventDefault(); saveTemplate(); }} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Template Name *
@@ -226,7 +295,7 @@ export default function MessageTemplates({ onTemplateSelect, currentMessage = ''
                   onChange={(e) => setFormData({...formData, category: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  {categories.map(category => (
+                  {categories.filter(c => c.value !== 'all').map(category => (
                     <option key={category.value} value={category.value}>
                       {category.icon} {category.label}
                     </option>
@@ -261,9 +330,10 @@ export default function MessageTemplates({ onTemplateSelect, currentMessage = ''
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                  disabled={loading}
+                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
                 >
-                  {editingTemplate ? 'Update' : 'Save'} Template
+                  {loading ? 'Saving...' : (editingTemplate ? 'Update' : 'Save')} Template
                 </button>
               </div>
             </form>

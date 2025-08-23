@@ -1,8 +1,8 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../lib/auth-options';
-import whatsappService from '@server/services/whatsapp.service';
-import whatsappMockService from '@server/services/whatsapp-mock.service';
+import { whatsappService, whatsappMockService } from '@server/services';
 import { WhatsAppDevice } from '@server/models';
+import { MessageCampaign } from '@server/models';
 
 export default async function handler(req, res) {
   const session = await getServerSession(req, res, authOptions);
@@ -96,6 +96,17 @@ export default async function handler(req, res) {
             console.log('Mock service disconnect also failed, continuing with deletion');
           }
         }
+
+        // Update any campaigns that reference this device to mark them as cancelled
+        await MessageCampaign.update(
+          { 
+            status: 'cancelled',
+            errorMessage: 'Device was deleted'
+          },
+          { 
+            where: { deviceId, userId }
+          }
+        );
 
         // Now delete the device record from database
         const deletedCount = await WhatsAppDevice.destroy({
