@@ -176,19 +176,19 @@ export default function CampaignManager({ onStatsUpdate }) {
   const getStatusColor = (status) => {
     switch (status) {
       case 'draft':
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200';
       case 'scheduled':
-        return 'bg-blue-100 text-blue-800';
+        return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200';
       case 'running':
-        return 'bg-yellow-100 text-yellow-800';
+        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200';
       case 'completed':
-        return 'bg-green-100 text-green-800';
+        return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
       case 'paused':
-        return 'bg-orange-100 text-orange-800';
+        return 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200';
       case 'cancelled':
-        return 'bg-red-100 text-red-800';
+        return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200';
     }
   };
 
@@ -214,114 +214,178 @@ export default function CampaignManager({ onStatsUpdate }) {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900">Message Campaigns</h2>
-          <p className="text-gray-600">Create and manage bulk messaging campaigns</p>
+    <div className="space-y-4 sm:space-y-6">
+      {/* Header Section */}
+      <div className="text-center space-y-3 sm:space-y-4">
+        <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-green-500 via-emerald-500 to-teal-500 rounded-2xl shadow-lg">
+          <span className="text-xl sm:text-2xl">📢</span>
         </div>
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-green-600 via-emerald-600 to-teal-600 bg-clip-text text-transparent">
+            Message Campaigns
+          </h1>
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mt-2 px-4">
+            Create and manage bulk messaging campaigns with ease
+          </p>
+        </div>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="glass p-3 sm:p-6 rounded-2xl text-center">
+          <div className="text-xl sm:text-3xl font-bold text-green-600 dark:text-green-400">{campaigns.length}</div>
+          <div className="text-xs sm:text-base text-gray-600 dark:text-gray-400">Total Campaigns</div>
+        </div>
+        <div className="glass p-3 sm:p-6 rounded-2xl text-center">
+          <div className="text-xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400">
+            {campaigns.filter(c => c.status === 'completed').length}
+          </div>
+          <div className="text-xs sm:text-base text-gray-600 dark:text-gray-400">Completed</div>
+        </div>
+        <div className="glass p-3 sm:p-6 rounded-2xl text-center">
+          <div className="text-xl sm:text-3xl font-bold text-yellow-600 dark:text-yellow-400">
+            {campaigns.filter(c => c.status === 'running').length}
+          </div>
+          <div className="text-xs sm:text-base text-gray-600 dark:text-gray-400">Running</div>
+        </div>
+        <div className="glass p-3 sm:p-6 rounded-2xl text-center">
+          <div className="text-xl sm:text-3xl font-bold text-red-600 dark:text-red-400">
+            {campaigns.filter(c => c.status === 'cancelled').length}
+          </div>
+          <div className="text-xs sm:text-base text-gray-600 dark:text-gray-400">Cancelled</div>
+        </div>
+      </div>
+
+      {/* Action Button */}
+      <div className="text-center">
         <button
           onClick={() => setShowAddModal(true)}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          className="px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-green-600 via-emerald-600 to-teal-600 text-white rounded-2xl hover:from-green-700 hover:via-emerald-700 hover:to-teal-700 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl active:scale-95"
         >
-          New Campaign
+          <span className="text-base sm:text-lg font-semibold">+ Create New Campaign</span>
         </button>
       </div>
 
+      {/* Campaigns List */}
       {campaigns.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-          <div className="text-6xl mb-4">📢</div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No campaigns created</h3>
-          <p className="text-gray-500 mb-4">Create your first campaign to start sending bulk messages</p>
+        <div className="glass text-center py-16 rounded-2xl">
+          <div className="text-8xl mb-6">📢</div>
+          <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">No campaigns created yet</h3>
+          <p className="text-gray-600 dark:text-gray-400 mb-8 text-lg">
+            Start your first campaign to reach multiple contacts at once
+          </p>
           <button
             onClick={() => setShowAddModal(true)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl hover:from-green-700 hover:to-emerald-700 transition-all duration-300 transform hover:scale-105"
           >
             Create Your First Campaign
           </button>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3 sm:space-y-4">
           {campaigns.map((campaign) => (
-            <div key={campaign.id} className="bg-white rounded-lg border border-gray-200 p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <span className="text-blue-600 text-xl">📢</span>
+            <div key={campaign.id} className="glass p-4 sm:p-6 rounded-2xl hover:shadow-lg transition-all duration-300">
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-4 sm:mb-6 space-y-3 sm:space-y-0">
+                <div className="flex items-center space-x-3 sm:space-x-4 min-w-0 flex-1">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
+                    <span className="text-lg sm:text-xl">📢</span>
                   </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-900">{campaign.name}</h3>
-                    <p className="text-sm text-gray-500">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white truncate">{campaign.name} 
+                    {campaign.scheduledAt && (() => {
+                      const scheduledDate = new Date(campaign.scheduledAt);
+                      const now = new Date();
+                      const isFuture = scheduledDate > now;
+                      const dateColor = isFuture
+                        ? "text-green-600 dark:text-green-400"
+                        : "text-gray-500 dark:text-gray-400";
+                      return (
+                        <span className={`text-xs pl-3 sm:text-sm ${dateColor}`}>
+                          <span className="inline-flex items-center">
+                            <svg className="w-4 h-4 mr-1 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                              <rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" strokeWidth="2" fill="none"/>
+                              <line x1="16" y1="2" x2="16" y2="6" stroke="currentColor" strokeWidth="2"/>
+                              <line x1="8" y1="2" x2="8" y2="6" stroke="currentColor" strokeWidth="2"/>
+                              <line x1="3" y1="10" x2="21" y2="10" stroke="currentColor" strokeWidth="2"/>
+                            </svg>
+                            {scheduledDate.toLocaleString()}
+                          </span>
+                        </span>
+                      );
+                    })()}
+                    </h3>
+                    <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
                       {campaign.type} • {campaign.totalRecipients} recipients
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(campaign.status)}`}>
+                <div className="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-3">
+                  <span className={`px-3 py-2 text-xs sm:text-sm font-medium rounded-full ${getStatusColor(campaign.status)} text-center`}>
                     {getStatusIcon(campaign.status)} {campaign.status}
                   </span>
-                  {campaign.status === 'draft' && (
+                  <div className="flex space-x-2">
+                    {campaign.status === 'draft' && (
+                      <button
+                        onClick={() => sendCampaignNow(campaign.id)}
+                        className="px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-colors font-medium active:scale-95"
+                      >
+                        Send Now
+                      </button>
+                    )}
                     <button
-                      onClick={() => sendCampaignNow(campaign.id)}
-                      className="px-2 py-1 text-xs text-green-600 hover:bg-green-50 rounded-md transition-colors"
+                      onClick={() => editCampaign(campaign)}
+                      className="px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 rounded-lg transition-colors font-medium active:scale-95"
                     >
-                      Send Now
+                      Edit
                     </button>
-                  )}
-                  <button
-                    onClick={() => editCampaign(campaign)}
-                    className="px-2 py-1 text-xs text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => deleteCampaign(campaign.id)}
-                    className="px-2 py-1 text-xs text-red-600 hover:bg-red-50 rounded-md transition-colors"
-                  >
-                    Delete
-                  </button>
+                    <button
+                      onClick={() => deleteCampaign(campaign.id)}
+                      className="px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors font-medium active:scale-95"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              <div className="mb-4">
-                <p className="text-sm text-gray-700">{campaign.message}</p>
+              <div className="mb-4 sm:mb-6">
+                <p className="text-sm sm:text-lg text-gray-700 dark:text-gray-300">{campaign.message}</p>
                 {campaign.mediaUrl && (
-                  <p className="text-sm text-gray-500 mt-1">Media: {campaign.mediaUrl}</p>
+                  <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-2 truncate">Media: {campaign.mediaUrl}</p>
                 )}
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm text-gray-600">
-                <div>
-                  <span className="font-medium">Device:</span>
-                  <p>{devices.find(d => d.deviceId === campaign.deviceId)?.deviceName || 'Unknown'}</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-6 text-xs sm:text-sm">
+                <div className="text-center">
+                  <span className="font-semibold text-gray-700 dark:text-gray-300">Device</span>
+                  <p className="text-gray-600 dark:text-gray-400 mt-1">
+                    {devices.find(d => d.deviceId === campaign.deviceId)?.deviceName || 'Unknown'}
+                  </p>
                 </div>
-                <div>
-                  <span className="font-medium">Sent:</span>
-                  <p>{campaign.sentCount} / {campaign.totalRecipients}</p>
+                <div className="text-center">
+                  <span className="font-semibold text-gray-700 dark:text-gray-300">Sent</span>
+                  <p className="text-gray-600 dark:text-gray-400 mt-1">
+                    {campaign.sentCount} / {campaign.totalRecipients}
+                  </p>
                 </div>
-                <div>
-                  <span className="font-medium">Failed:</span>
-                  <p>{campaign.failedCount}</p>
+                <div className="text-center">
+                  <span className="font-semibold text-gray-700 dark:text-gray-300">Failed</span>
+                  <p className="text-gray-600 dark:text-gray-400 mt-1">{campaign.failedCount}</p>
                 </div>
-                <div>
-                  <span className="font-medium">Created:</span>
-                  <p>{new Date(campaign.createdAt).toLocaleDateString()}</p>
+                <div className="text-center">
+                  <span className="font-semibold text-gray-700 dark:text-gray-300">Created</span>
+                  <p className="text-gray-600 dark:text-gray-400 mt-1">
+                    {new Date(campaign.createdAt).toLocaleDateString()}
+                  </p>
                 </div>
               </div>
 
-              {campaign.scheduledAt && (
-                <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-                  <p className="text-sm text-blue-700">
-                    📅 Scheduled for: {new Date(campaign.scheduledAt).toLocaleString()}
-                  </p>
-                </div>
-              )}
             </div>
           ))}
         </div>
@@ -329,16 +393,21 @@ export default function CampaignManager({ onStatsUpdate }) {
 
       {/* Add/Edit Campaign Modal */}
       {(showAddModal || showEditModal) && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              {editingCampaign ? 'Edit Campaign' : 'Create New Campaign'}
-            </h3>
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="glass p-8 rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div className="text-center mb-8">
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
+                {editingCampaign ? 'Edit Campaign' : 'Create New Campaign'}
+              </h3>
+              <p className="text-gray-600 dark:text-gray-400 mt-2">
+                {editingCampaign ? 'Update your campaign details' : 'Set up a new bulk messaging campaign'}
+              </p>
+            </div>
             
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     Campaign Name *
                   </label>
                   <input
@@ -346,18 +415,19 @@ export default function CampaignManager({ onStatsUpdate }) {
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({...formData, name: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-white"
+                    placeholder="Enter campaign name..."
                   />
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     Message Type *
                   </label>
                   <select
                     value={formData.type}
                     onChange={(e) => setFormData({...formData, type: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-white"
                   >
                     <option value="text">Text Message</option>
                     <option value="media">Media Message</option>
@@ -367,7 +437,7 @@ export default function CampaignManager({ onStatsUpdate }) {
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                   Message *
                 </label>
                 <textarea
@@ -375,14 +445,14 @@ export default function CampaignManager({ onStatsUpdate }) {
                   value={formData.message}
                   onChange={(e) => setFormData({...formData, message: e.target.value})}
                   rows="4"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-white"
                   placeholder="Enter your message here..."
                 />
               </div>
               
               {formData.type === 'media' && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     Media
                   </label>
                   <MediaUpload
@@ -392,16 +462,16 @@ export default function CampaignManager({ onStatsUpdate }) {
                 </div>
               )}
               
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     WhatsApp Device *
                   </label>
                   <select
                     required
                     value={formData.deviceId}
                     onChange={(e) => setFormData({...formData, deviceId: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-white"
                   >
                     <option value="">Select a device</option>
                     {devices.filter(d => d.status === 'connected').map(device => (
@@ -411,32 +481,32 @@ export default function CampaignManager({ onStatsUpdate }) {
                     ))}
                   </select>
                   {devices.filter(d => d.status === 'connected').length === 0 && (
-                    <p className="text-xs text-red-600 mt-1">
+                    <p className="text-sm text-red-600 dark:text-red-400 mt-2">
                       ⚠️ No connected devices found. Please go to "WhatsApp Devices" tab to connect a device first.
                     </p>
                   )}
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     Schedule (Optional)
                   </label>
                   <input
                     type="datetime-local"
                     value={formData.scheduledAt}
                     onChange={(e) => setFormData({...formData, scheduledAt: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-white"
                   />
                 </div>
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">
                   Select Recipients
                 </label>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-xs font-medium text-gray-600 mb-1">Individual Contacts</label>
+                    <label className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Individual Contacts</label>
                     <select
                       multiple
                       value={formData.contactIds}
@@ -444,7 +514,7 @@ export default function CampaignManager({ onStatsUpdate }) {
                         ...formData, 
                         contactIds: Array.from(e.target.selectedOptions, option => parseInt(option.value))
                       })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-white"
                       size="4"
                     >
                       {contacts.map(contact => (
@@ -456,7 +526,7 @@ export default function CampaignManager({ onStatsUpdate }) {
                   </div>
                   
                   <div>
-                    <label className="block text-xs font-medium text-gray-600 mb-1">Contact Groups</label>
+                    <label className="block text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Contact Groups</label>
                     <select
                       multiple
                       value={formData.groupIds}
@@ -464,7 +534,7 @@ export default function CampaignManager({ onStatsUpdate }) {
                         ...formData, 
                         groupIds: Array.from(e.target.selectedOptions, option => parseInt(option.value))
                       })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-white"
                       size="4"
                     >
                       {groups.map(group => {
@@ -478,16 +548,16 @@ export default function CampaignManager({ onStatsUpdate }) {
                     </select>
                   </div>
                 </div>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-3 text-center">
                   Hold Ctrl/Cmd to select multiple. At least one contact or group must be selected.
                 </p>
               </div>
               
-              <div className="flex space-x-3 pt-4">
+              <div className="flex space-x-4 pt-6">
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="flex-1 px-4 py-2 text-gray-700 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
+                  className="flex-1 px-6 py-3 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                 >
                   Cancel
                 </button>
@@ -495,9 +565,9 @@ export default function CampaignManager({ onStatsUpdate }) {
                   type="submit"
                   disabled={!formData.name || !formData.message || !formData.deviceId || 
                            (formData.contactIds.length === 0 && formData.groupIds.length === 0)}
-                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+                  className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl hover:from-blue-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed transition-all duration-300 transform hover:scale-105"
                 >
-                  {editingCampaign ? 'Update' : 'Create'} Campaign
+                  {editingCampaign ? 'Update Campaign' : 'Create Campaign'}
                 </button>
               </div>
             </form>

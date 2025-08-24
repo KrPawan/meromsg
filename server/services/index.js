@@ -1,31 +1,53 @@
 import WhatsAppService from './whatsapp.service.js';
-import WhatsAppMockService from './whatsapp-mock.service.js';
-import CampaignScheduler from './campaign-scheduler.service.js';
+import campaignSchedulerService from './campaign-scheduler.service.js';
 
-// Create a single instance of WhatsApp service
+// Create WhatsApp service instance
 const whatsappService = new WhatsAppService();
 
-// Initialize auto-reconnection on startup (but don't block the export)
-setTimeout(async () => {
+// Initialize WhatsApp service with auto-reconnect on startup
+let isInitialized = false;
+
+export async function initializeServices() {
+  if (isInitialized) {
+    
+    return;
+  }
+
   try {
-    console.log('🚀 Starting WhatsApp service with auto-reconnection...');
+
+    
+    // Start WhatsApp service with auto-reconnect
     await whatsappService.startAutoReconnection();
-    console.log('✅ WhatsApp service auto-reconnection started successfully');
+    
+    // Start campaign scheduler
+    await campaignSchedulerService.start();
+    
+    isInitialized = true;
+    
+    
+    // Set up graceful shutdown
+    process.on('SIGINT', async () => {
+      await whatsappService.shutdown();
+      await campaignSchedulerService.shutdown();
+      process.exit(0);
+    });
+    
+    process.on('SIGTERM', async () => {
+      await whatsappService.shutdown();
+      await campaignSchedulerService.shutdown();
+      process.exit(0);
+    });
+    
   } catch (error) {
-    console.error('❌ Failed to start WhatsApp auto-reconnection:', error);
+    console.error('❌ Failed to initialize services:', error);
+    throw error;
   }
-}, 1000); // Reduced from 5 seconds to 1 second
+}
 
-// Start the campaign scheduler
-setTimeout(async () => {
-  try {
-    console.log('🚀 Starting campaign scheduler...');
-    CampaignScheduler.start();
-    console.log('✅ Campaign scheduler started successfully');
-  } catch (error) {
-    console.error('❌ Failed to start campaign scheduler:', error);
-  }
-}, 2000); // Start after WhatsApp service
+// Export services
+export { whatsappService, campaignSchedulerService };
 
-export { whatsappService, whatsappMockService, CampaignScheduler };
-export default whatsappService;
+// Auto-initialize services when this module is imported
+if (typeof window === 'undefined') { // Only run on server-side
+  initializeServices().catch(console.error);
+}

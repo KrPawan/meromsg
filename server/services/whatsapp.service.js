@@ -31,7 +31,7 @@ class WhatsAppService {
 
       // Detect operating system and configure Puppeteer accordingly
       const platform = os.platform();
-      console.log(`Detected platform: ${platform}`);
+  
       
       // Configure Puppeteer options based on platform
       const puppeteerOptions = {
@@ -82,7 +82,7 @@ class WhatsAppService {
         }
       }
 
-      console.log('Final Puppeteer options:', JSON.stringify(puppeteerOptions, null, 2));
+
 
       // Initialize WhatsApp client
       const client = new Client({
@@ -93,7 +93,7 @@ class WhatsAppService {
       // Set up event listeners
       client.on('qr', async (qr) => {
         try {
-          console.log(`QR Code generated for device: ${deviceName}`);
+
           const qrCodeDataUrl = await qrcode.toDataURL(qr);
           await WhatsAppDevice.update(
             { 
@@ -110,7 +110,7 @@ class WhatsAppService {
 
       client.on('ready', async () => {
         try {
-          console.log(`Device ${deviceName} is now ready!`);
+
           const info = await client.info;
           await WhatsAppDevice.update(
             { 
@@ -129,7 +129,7 @@ class WhatsAppService {
 
       client.on('disconnected', async (reason) => {
         try {
-          console.log(`Device ${deviceName} disconnected: ${reason}`);
+
           await WhatsAppDevice.update(
             { 
               status: 'disconnected',
@@ -146,7 +146,7 @@ class WhatsAppService {
 
       client.on('auth_failure', async (msg) => {
         try {
-          console.log(`Device ${deviceName} authentication failed: ${msg}`);
+
           await WhatsAppDevice.update(
             { 
               status: 'error',
@@ -211,7 +211,7 @@ class WhatsAppService {
   // Auto-reconnect all devices on startup
   async autoReconnectAllDevices() {
     try {
-      console.log('🔄 Starting auto-reconnection for all devices...');
+
       
       // Get all devices that were previously connected
       const devices = await WhatsAppDevice.findAll({
@@ -220,17 +220,17 @@ class WhatsAppService {
         }
       });
 
-      console.log(`Found ${devices.length} devices to auto-reconnect`);
+
 
       for (const device of devices) {
         try {
-          console.log(`🔄 Attempting to auto-reconnect device: ${device.deviceName}`);
+
           
           // Check if device already has an active client
           if (this.clients.has(device.deviceId)) {
             const existingClient = this.clients.get(device.deviceId);
             if (existingClient && existingClient.pupPage && !existingClient.pupPage.isClosed()) {
-              console.log(`✅ Device ${device.deviceName} already has active connection`);
+
               continue;
             }
           }
@@ -246,7 +246,7 @@ class WhatsAppService {
         }
       }
 
-      console.log('✅ Auto-reconnection process completed');
+
     } catch (error) {
       console.error('❌ Error during auto-reconnection:', error);
     }
@@ -255,7 +255,7 @@ class WhatsAppService {
   // Enable or disable auto-reconnection
   setAutoReconnectEnabled(enabled) {
     this.autoReconnectEnabled = enabled;
-    console.log(`🔄 Auto-reconnection ${enabled ? 'enabled' : 'disabled'}`);
+
   }
 
   // Get auto-reconnection status
@@ -266,28 +266,85 @@ class WhatsAppService {
   // Start auto-reconnection process (call this on service startup)
   async startAutoReconnection() {
     if (!this.autoReconnectEnabled) {
-      console.log('⚠️ Auto-reconnection is disabled');
+
       return;
     }
 
     try {
-      console.log('🚀 Starting WhatsApp service with auto-reconnection...');
+
       
-      // Reduced delay for faster startup
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
-      // Start auto-reconnection for all devices
+      // Start auto-reconnection for all devices immediately
       await this.autoReconnectAllDevices();
       
-      // Set up periodic reconnection check (every 2 minutes instead of 5)
+      // Set up more frequent reconnection checks (every 1 minute instead of 2)
       setInterval(async () => {
         if (this.autoReconnectEnabled) {
           await this.checkAndReconnectDisconnectedDevices();
         }
-      }, 2 * 60 * 1000); // 2 minutes instead of 5 minutes
+      }, 1 * 60 * 1000); // 1 minute instead of 2 minutes
+      
+      // Set up heartbeat check every 30 seconds to detect disconnections faster
+      setInterval(async () => {
+        if (this.autoReconnectEnabled) {
+          await this.heartbeatCheck();
+        }
+      }, 30 * 1000); // 30 seconds
+      
+      // Set up daily reconnection for all devices (handles 24-hour expiration)
+      setInterval(async () => {
+        if (this.autoReconnectEnabled) {
+
+          await this.autoReconnectAllDevices();
+        }
+      }, 24 * 60 * 60 * 1000); // 24 hours
       
     } catch (error) {
       console.error('❌ Error starting auto-reconnection:', error);
+    }
+  }
+
+  // Heartbeat check to detect disconnections faster
+  async heartbeatCheck() {
+    try {
+      for (const [deviceId, client] of this.clients.entries()) {
+        try {
+          // Check if client is still responsive
+          const state = await client.getState();
+          if (state !== 'CONNECTED') {
+
+            await this.handleDeviceDisconnection(deviceId, 'Heartbeat check failed');
+          }
+        } catch (error) {
+
+          await this.handleDeviceDisconnection(deviceId, 'Heartbeat error');
+        }
+      }
+    } catch (error) {
+      console.error('❌ Error during heartbeat check:', error);
+    }
+  }
+
+  // Handle device disconnection
+  async handleDeviceDisconnection(deviceId, reason) {
+    try {
+      const device = await WhatsAppDevice.findOne({ where: { deviceId } });
+      if (device) {
+        await device.update({
+          status: 'disconnected',
+          lastSeen: new Date()
+        });
+        this.deviceStatuses.set(deviceId, 'disconnected');
+        this.clients.delete(deviceId);
+        
+
+        
+        // Attempt immediate reconnection
+        setTimeout(async () => {
+          await this.autoReconnectDevice(deviceId);
+        }, 5000); // Wait 5 seconds before reconnecting
+      }
+    } catch (error) {
+      console.error('❌ Error handling device disconnection:', error);
     }
   }
 
@@ -299,7 +356,7 @@ class WhatsAppService {
       });
 
       if (disconnectedDevices.length > 0) {
-        console.log(`🔄 Found ${disconnectedDevices.length} disconnected devices, attempting reconnection...`);
+
         
         for (const device of disconnectedDevices) {
           try {
@@ -329,11 +386,11 @@ class WhatsAppService {
       // Check if we've exceeded max reconnection attempts
       const attempts = this.reconnectAttempts.get(deviceId) || 0;
       if (attempts >= this.maxReconnectAttempts) {
-        console.log(`⚠️ Max reconnection attempts reached for device: ${device.deviceName}`);
+
         return false;
       }
 
-      console.log(`🔄 Auto-reconnecting device: ${device.deviceName} (attempt ${attempts + 1})`);
+
       
       // Update status to reconnecting
       await device.update({ status: 'reconnecting' });
@@ -371,7 +428,7 @@ class WhatsAppService {
 
       // Platform-specific Chrome detection
       if (platform === 'win32') {
-        console.log('Configuring Puppeteer for Windows during auto-reconnect...');
+
         
         const possibleChromePaths = [
           process.env.PUPPETEER_EXECUTABLE_PATH,
@@ -410,7 +467,7 @@ class WhatsAppService {
       // Set up event listeners
       client.on('qr', async (qr) => {
         try {
-          console.log(`QR Code generated for auto-reconnect device: ${device.deviceName}`);
+
           const qrCodeDataUrl = await qrcode.toDataURL(qr);
           await device.update({ 
             qrCode: qrCodeDataUrl, 
@@ -424,7 +481,7 @@ class WhatsAppService {
 
       client.on('ready', async () => {
         try {
-          console.log(`✅ Device ${device.deviceName} auto-reconnected successfully!`);
+
           const info = await client.info;
           await device.update({
             status: 'connected',
@@ -447,7 +504,7 @@ class WhatsAppService {
 
       client.on('disconnected', async (error) => {
         try {
-          console.log(`Device ${device.deviceName} disconnected during auto-reconnect: ${error}`);
+
           await device.update({
             status: 'disconnected',
             lastSeen: new Date()
@@ -466,7 +523,7 @@ class WhatsAppService {
 
       client.on('auth_failure', async (msg) => {
         try {
-          console.log(`Device ${device.deviceName} authentication failed during auto-reconnect: ${msg}`);
+
           await device.update({
             status: 'error',
             lastSeen: new Date()
@@ -515,9 +572,7 @@ class WhatsAppService {
   // Send a message to a single recipient
   async sendMessage(deviceId, phoneNumber, message, mediaUrl = null) {
     try {
-      console.log(`Attempting to send message to ${phoneNumber} using device ${deviceId}`);
-      console.log(`Message: ${message}`);
-      console.log(`Media URL: ${mediaUrl}`);
+
       
       const client = this.clients.get(deviceId);
       if (!client) {
@@ -527,7 +582,7 @@ class WhatsAppService {
 
       // Check if client is actually ready
       const clientState = await client.getState();
-      console.log(`Client state: ${clientState}`);
+      
       
       if (clientState !== 'CONNECTED') {
         console.error(`Client not in connected state: ${clientState}`);
@@ -537,44 +592,38 @@ class WhatsAppService {
       const formattedPhone = this.formatPhoneNumber(phoneNumber);
       const chatId = `${formattedPhone}@c.us`;
       
-      console.log(`Formatted phone: ${formattedPhone}`);
-      console.log(`Chat ID: ${chatId}`);
+      
 
       let result;
       if (mediaUrl) {
-        console.log(`Sending media message with URL: ${mediaUrl}`);
+
         
         try {
           // Validate and convert media URL
           const fullMediaUrl = this.validateMediaUrl(mediaUrl);
-          console.log(`Validated media URL: ${fullMediaUrl}`);
+
           
           // Use local file path instead of URL for better reliability
           const localPath = path.join(process.cwd(), 'public', mediaUrl);
-          console.log(`Using local file path: ${localPath}`);
+
           
           // Create media object from local file
           const media = MessageMedia.fromFilePath(localPath);
-          console.log(`Media object created successfully:`, {
-            mimetype: media.mimetype,
-            data: media.data ? `${media.data.substring(0, 50)}...` : 'No data',
-            filename: media.filename
-          });
+
           
           result = await client.sendMessage(chatId, media, { caption: message });
-          console.log(`Media message sent successfully with ID: ${result.id._serialized}`);
+
         } catch (mediaError) {
           console.error('Error creating or sending media message:', mediaError);
           
           // If fromFilePath fails, try with just the text message
-          console.log('Falling back to text message only...');
           result = await client.sendMessage(chatId, `${message}\n\n[Media attachment failed to send: ${mediaUrl}]`);
-          console.log(`Text message sent as fallback with ID: ${result.id._serialized}`);
+
         }
       } else {
-        console.log(`Sending text message`);
+
         result = await client.sendMessage(chatId, message);
-        console.log(`Text message sent successfully with ID: ${result.id._serialized}`);
+        
       }
 
       return {
@@ -610,8 +659,7 @@ class WhatsAppService {
         retryDelay: 5000                 // 5 seconds before retry
       };
 
-      console.log(`Starting bulk message campaign: ${contacts.length} contacts`);
-      console.log(`Rate limiting: ${config.batchSize} messages per batch, ${config.delayBetweenMessages}ms between messages`);
+
 
       // Check daily/hourly limits before starting
       const today = new Date();
@@ -631,7 +679,7 @@ class WhatsAppService {
 
       for (let i = 0; i < contacts.length; i += config.batchSize) {
         const batch = contacts.slice(i, i + config.batchSize);
-        console.log(`Processing batch ${Math.floor(i/config.batchSize) + 1}/${Math.ceil(contacts.length/config.batchSize)}`);
+
         
         // Process batch sequentially to maintain proper delays
         for (let j = 0; j < batch.length; j++) {
@@ -648,7 +696,7 @@ class WhatsAppService {
               if (mediaUrl) {
                 // Validate and convert media URL
                 const fullMediaUrl = this.validateMediaUrl(mediaUrl);
-                console.log(`Sending bulk media message with URL: ${fullMediaUrl}`);
+
                 
                             try {
               // Use local file path instead of URL for better reliability
@@ -697,11 +745,11 @@ class WhatsAppService {
               });
 
               success = true;
-              console.log(`✓ Message sent to ${contact.phone} (attempt ${retryCount + 1})`);
+
 
             } catch (error) {
               retryCount++;
-              console.log(`✗ Failed to send to ${contact.phone} (attempt ${retryCount}/${config.retryAttempts + 1}): ${error.message}`);
+
               
               if (retryCount > config.retryAttempts) {
                 // Final failure - update status
@@ -741,7 +789,7 @@ class WhatsAppService {
 
         // Delay between batches
         if (i + config.batchSize < contacts.length) {
-          console.log(`Waiting ${config.delayBetweenBatches}ms before next batch...`);
+
           await new Promise(resolve => setTimeout(resolve, config.delayBetweenBatches));
         }
       }
@@ -749,7 +797,7 @@ class WhatsAppService {
       const successCount = results.filter(r => r.status === 'sent').length;
       const failureCount = results.filter(r => r.status === 'failed').length;
       
-      console.log(`Campaign completed: ${successCount} successful, ${failureCount} failed`);
+
       return results;
 
     } catch (error) {
@@ -818,7 +866,7 @@ class WhatsAppService {
           throw new Error(`Unsupported file type: ${fileExtension}`);
         }
         
-        console.log(`Local media file verified: ${localPath} (${fileSizeInMB.toFixed(2)}MB, ${fileExtension})`);
+
       }
       
       return fullMediaUrl;
@@ -841,7 +889,7 @@ class WhatsAppService {
 
       // If device status is connected but no client exists, try to reconnect
       if (device.status === 'connected' && !this.clients.has(deviceId)) {
-        console.log(`Attempting to reconnect device: ${device.deviceName}`);
+
         
         // Update status to reconnecting
         await device.update({ status: 'reconnecting' });
@@ -869,7 +917,7 @@ class WhatsAppService {
 
         // Platform-specific Chrome detection
         if (platform === 'win32') {
-          console.log('Configuring Puppeteer for Windows during reconnect...');
+
           
           const possibleChromePaths = [
             process.env.PUPPETEER_EXECUTABLE_PATH,
@@ -882,11 +930,11 @@ class WhatsAppService {
             try {
               if (fs.existsSync(path)) {
                 puppeteerOptions.executablePath = path;
-                console.log(`Using Chrome at: ${path}`);
+
                 break;
               }
             } catch (error) {
-              console.log(`Path not accessible: ${path}`);
+              // Path not accessible
             }
           }
         } else if (platform === 'linux') {
@@ -899,7 +947,7 @@ class WhatsAppService {
           }
         }
 
-        console.log('Puppeteer options for reconnect:', JSON.stringify(puppeteerOptions, null, 2));
+
 
         // Try to reinitialize the client
         const client = new Client({
@@ -909,7 +957,7 @@ class WhatsAppService {
 
         // Set up event listeners
         client.on('ready', async () => {
-          console.log(`Device ${device.deviceName} reconnected successfully!`);
+
           await device.update({ 
             status: 'connected',
             lastSeen: new Date()
@@ -918,7 +966,7 @@ class WhatsAppService {
         });
 
         client.on('disconnected', async (reason) => {
-          console.log(`Device ${device.deviceName} disconnected during reconnect: ${reason}`);
+
           await device.update({ 
             status: 'disconnected',
             lastSeen: new Date()
@@ -971,7 +1019,7 @@ class WhatsAppService {
   // Check if device has active client connection
   async hasActiveClient(deviceId) {
     if (!this.clients.has(deviceId)) {
-      console.log(`Device ${deviceId} has no client`);
+
       return false;
     }
     
@@ -979,12 +1027,11 @@ class WhatsAppService {
       const client = this.clients.get(deviceId);
       const state = await client.getState();
       const isConnected = state === 'CONNECTED';
-      console.log(`Device ${deviceId} has client: true, state: ${state}, connected: ${isConnected}`);
-      console.log(`Active clients: ${Array.from(this.clients.keys())}`);
+
       return isConnected;
     } catch (error) {
       console.error(`Error checking client state for ${deviceId}:`, error);
-      console.log(`Active clients: ${Array.from(this.clients.keys())}`);
+
       return false;
     }
   }
@@ -1009,14 +1056,35 @@ class WhatsAppService {
     }
   }
 
-  // Get debug info for all devices
-  getDebugInfo() {
-    return {
-      activeClients: Array.from(this.clients.keys()),
-      deviceStatuses: Object.fromEntries(this.deviceStatuses),
-      totalClients: this.clients.size,
-      totalStatuses: this.deviceStatuses.size
-    };
+
+
+  // Shutdown all WhatsApp clients gracefully
+  async shutdown() {
+    try {
+
+      
+      // Disable auto-reconnection
+      this.autoReconnectEnabled = false;
+      
+      // Close all active clients
+      for (const [deviceId, client] of this.clients.entries()) {
+        try {
+
+          await client.destroy();
+        } catch (error) {
+          console.error(`❌ Error closing client ${deviceId}:`, error);
+        }
+      }
+      
+      // Clear all maps
+      this.clients.clear();
+      this.deviceStatuses.clear();
+      this.reconnectAttempts.clear();
+      
+
+    } catch (error) {
+      console.error('❌ Error during WhatsApp service shutdown:', error);
+    }
   }
 }
 

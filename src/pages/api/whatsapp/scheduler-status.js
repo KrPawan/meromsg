@@ -1,6 +1,6 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../lib/auth-options';
-import { CampaignScheduler } from '@server/services';
+import { campaignSchedulerService } from '@server/services';
 
 export default async function handler(req, res) {
   const session = await getServerSession(req, res, authOptions);
@@ -11,7 +11,7 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
-      const status = CampaignScheduler.getStatus();
+      const status = campaignSchedulerService.getStatus();
       res.status(200).json(status);
     } else {
       res.status(405).json({ error: 'Method not allowed' });

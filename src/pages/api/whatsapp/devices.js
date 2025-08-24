@@ -1,6 +1,6 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../lib/auth-options';
-import { whatsappService, whatsappMockService } from '@server/services';
+import { whatsappService } from '@server/services';
 import { WhatsAppDevice } from '@server/models';
 import { MessageCampaign } from '@server/models';
 
@@ -47,22 +47,22 @@ export default async function handler(req, res) {
         const useMockOnly = process.env.NODE_ENV === 'development' && process.env.USE_MOCK_WHATSAPP === 'true';
         
         if (useMockOnly) {
-          console.log('Development mode: Using mock service directly');
-          result = await whatsappMockService.initializeDevice(userId, deviceName);
+    
+          result = await whatsappService.initializeDevice(userId, deviceName);
         } else {
           try {
             // Try to use the real WhatsApp service first
-            console.log('Attempting to use real WhatsApp service...');
+
             result = await whatsappService.initializeDevice(userId, deviceName);
-            console.log('Real WhatsApp service succeeded');
+            
           } catch (error) {
-            console.log('Real WhatsApp service failed, falling back to mock service:', error.message);
+            
             
             // Fallback to mock service for development/testing
             try {
-              console.log('Initializing mock WhatsApp service...');
-              result = await whatsappMockService.initializeDevice(userId, deviceName);
-              console.log('Mock service initialized successfully');
+  
+              result = await whatsappService.initializeDevice(userId, deviceName);
+
             } catch (mockError) {
               console.error('Mock service also failed:', mockError);
               throw new Error('Failed to initialize device with both real and mock services');
@@ -89,11 +89,11 @@ export default async function handler(req, res) {
         try {
           await whatsappService.disconnectDevice(deviceId);
         } catch (error) {
-          console.log('Real service disconnect failed, trying mock service');
+          
           try {
-            await whatsappMockService.disconnectDevice(deviceId);
+            await whatsappService.disconnectDevice(deviceId);
           } catch (mockError) {
-            console.log('Mock service disconnect also failed, continuing with deletion');
+
           }
         }
 

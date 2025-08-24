@@ -4,17 +4,17 @@ import os from 'os';
 import fs from 'fs';
 import path from 'path';
 
-console.log('🔍 Chrome Installation Checker for Windows\n');
+
 
 const platform = os.platform();
-console.log(`Platform: ${platform}`);
+
 
 if (platform !== 'win32') {
-  console.log('This script is designed for Windows. Your platform is:', platform);
+  
   process.exit(0);
 }
 
-console.log('\n📁 Checking common Chrome installation paths...\n');
+
 
 const possibleChromePaths = [
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',

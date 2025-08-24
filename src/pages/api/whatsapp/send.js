@@ -1,6 +1,6 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../lib/auth-options';
-import whatsappService from '@server/services';
+import { whatsappService } from '@server/services';
 import { Contact, Group, MessageCampaign, CampaignRecipient } from '@server/models';
 
 export default async function handler(req, res) {
@@ -27,16 +27,7 @@ export default async function handler(req, res) {
       campaignId 
     } = req.body;
 
-    console.log('Send API called with:', {
-      type,
-      deviceId,
-      message: message?.substring(0, 50) + '...',
-      mediaUrl,
-      phoneNumbers,
-      contactIds,
-      groupIds,
-      campaignId
-    });
+
 
     if (!deviceId || !message) {
       return res.status(400).json({ error: 'Device ID and message are required' });
@@ -44,7 +35,7 @@ export default async function handler(req, res) {
 
     // Check if device has active client connection
     if (!(await whatsappService.hasActiveClient(deviceId))) {
-      console.log(`Device ${deviceId} has no active client, attempting reconnection...`);
+
       // Try to reconnect the device
       try {
         const reconnected = await whatsappService.reconnectDevice(deviceId);
@@ -53,7 +44,7 @@ export default async function handler(req, res) {
         }
         
         // Wait longer for the client to properly initialize and connect
-        console.log('Waiting for client to connect...');
+
         let attempts = 0;
         const maxAttempts = 30; // 30 seconds max wait
         
@@ -62,7 +53,7 @@ export default async function handler(req, res) {
           attempts++;
           
           if (await whatsappService.hasActiveClient(deviceId)) {
-            console.log(`Client connected after ${attempts} seconds`);
+
             break;
           }
           
@@ -75,7 +66,7 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'WhatsApp device reconnection failed. Please check the device status and reconnect manually.' });
       }
     } else {
-      console.log(`Device ${deviceId} has active client connection`);
+
     }
 
     let results = [];
@@ -87,16 +78,13 @@ export default async function handler(req, res) {
           return res.status(400).json({ error: 'Phone numbers are required for individual messages' });
         }
 
-        console.log(`Sending individual messages to ${phoneNumbers.length} phone numbers`);
-        if (mediaUrl) {
-          console.log(`Media URL provided: ${mediaUrl}`);
-        }
+
 
         for (const phone of phoneNumbers) {
           try {
-            console.log(`Sending message to ${phone}...`);
+
             const result = await whatsappService.sendMessage(deviceId, phone, message, mediaUrl);
-            console.log(`Message sent successfully to ${phone}:`, result);
+
             results.push({ 
               phone, 
               success: true, 

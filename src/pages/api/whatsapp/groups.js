@@ -45,7 +45,7 @@ export default async function handler(req, res) {
               // Add the contact count directly to the group object so it gets serialized
               group.contactCount = contactCount;
             } catch (error) {
-              console.error(`Error counting contacts for group ${group.name}:`, error);
+      
               group.contactCount = 0;
             }
           }

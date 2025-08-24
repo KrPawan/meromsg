@@ -27,7 +27,7 @@ const sequelize = new Sequelize(
 const testConnection = async () => {
   try {
     await sequelize.authenticate();
-    console.log('Database connection established successfully.');
+    
   } catch (error) {
     console.error('Unable to connect to the database:', error);
   }
@@ -38,7 +38,7 @@ const initDatabase = async () => {
   try {
     // Use alter: true to safely modify existing tables without losing data
     await sequelize.sync({ alter: true, force: false });
-    console.log('Database synchronized successfully.');
+    
   } catch (error) {
     console.error('Error synchronizing database:', error);
   }

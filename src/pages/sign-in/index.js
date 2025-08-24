@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { signIn, getSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useEffect } from 'react';
+import Image from 'next/image';
 
 export default function SignIn() {
   const [email, setEmail] = useState('');
@@ -44,75 +45,107 @@ export default function SignIn() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
-        <div>
-          <div className="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-green-100">
-            <span className="text-2xl">📱</span>
+    <div className="min-h-screen flex items-center justify-center relative px-4 sm:px-6">
+      {/* Background Image */}
+      <div className="fixed inset-0 bg-cover bg-center bg-no-repeat animate-subtle-zoom" style={{ backgroundImage: 'url(/images/background.png)' }}>
+        <div className="absolute inset-0 bg-black/20 dark:bg-black/40"></div>
+        {/* Mobile overlay for better readability */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent md:hidden"></div>
+      </div>
+
+      <div className="relative z-10 w-full max-w-sm sm:max-w-md">
+        {/* Logo */}
+        <div className="text-center mb-6 sm:mb-8">
+          <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 from-green-500 via-emerald-500 to-teal-500 rounded-3xl shadow-2xl mb-4 sm:mb-6 animate-pulse">
+            <Image
+              src="/images/nidhimsg-logo.png"
+              alt="Nidhi Msg Logo"
+              width={100}
+              height={100}
+              className="rounded-xl w-full h-full object-cover"
+            />
           </div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            WhatsApp Bulk Messenger
-          </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
-            Sign in to your account
+          <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-green-600 via-emerald-600 to-teal-600 bg-clip-text text-transparent animate-fade-in drop-shadow-lg">
+            NidhiMsg
+          </h1>
+          <p className="text-gray-800 dark:text-gray-200 mt-2 text-base sm:text-lg animate-fade-in-delay font-medium drop-shadow-md">
+            Professional messaging platform
           </p>
         </div>
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          <div className="rounded-md shadow-sm -space-y-px">
+
+        {/* Sign In Form */}
+        <div className="glass p-6 sm:p-8 rounded-3xl shadow-2xl border border-white/30 dark:border-gray-700/50 backdrop-blur-md bg-white/90 dark:bg-gray-800/90">
+          <h2 className="text-xl sm:text-2xl font-bold text-center text-gray-900 dark:text-white mb-4 sm:mb-6">
+            Welcome Back
+          </h2>
+          
+          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
             <div>
-              <label htmlFor="email" className="sr-only">
-                Email address
+              <label className="block text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2 drop-shadow-sm">
+                Email Address
               </label>
               <input
-                id="email"
-                name="email"
                 type="email"
-                autoComplete="email"
-                required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-green-500 focus:border-green-500 focus:z-10 sm:text-sm"
-                placeholder="Email address"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                required
+                className="w-full px-3 sm:px-4 py-3 sm:py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200 bg-white/95 dark:bg-gray-700/95 text-gray-900 dark:text-white hover:border-green-300 dark:hover:border-green-500 shadow-lg text-base"
+                placeholder="Enter your email"
               />
             </div>
+            
             <div>
-              <label htmlFor="password" className="sr-only">
+              <label className="block text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2 drop-shadow-sm">
                 Password
               </label>
               <input
-                id="password"
-                name="password"
                 type="password"
-                autoComplete="current-password"
-                required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-green-500 focus:border-green-500 focus:z-10 sm:text-sm"
-                placeholder="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                required
+                className="w-full px-3 sm:px-4 py-3 sm:py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200 bg-white/95 dark:bg-gray-700/95 text-gray-900 dark:text-white hover:border-green-300 dark:hover:border-green-500 shadow-lg text-base"
+                placeholder="Enter your password"
               />
             </div>
-          </div>
 
-          {error && (
-            <div className="text-red-600 text-sm text-center">{error}</div>
-          )}
-
-          <div>
+            {error && (
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3 text-center">
+                <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+              </div>
+            )}
+            
             <button
               type="submit"
               disabled={loading}
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:bg-gray-400"
+              className="w-full bg-gradient-to-r from-green-600 via-emerald-600 to-teal-600 text-white font-semibold py-3 sm:py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 text-base"
             >
-              {loading ? 'Signing in...' : 'Sign in'}
+              {loading ? (
+                <div className="flex items-center justify-center">
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                  Signing in...
+                </div>
+              ) : (
+                'Sign In'
+              )}
             </button>
+          </form>
+          
+          <div className="mt-6 text-center">
+            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
+              Don't have an account?{' '}
+              <span className="text-green-600 dark:text-green-400 font-medium">
+                Contact administrator
+              </span>
+            </p>
           </div>
+        </div>
 
-          <div className="text-center text-sm text-gray-600">
-            <p>Demo Credentials:</p>
-            <p>Email: admin@whatsapp.com</p>
-            <p>Password: admin123</p>
-          </div>
-        </form>
+        {/* Mobile Tips */}
+        <div className="mt-6 text-center lg:hidden">
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            💡 Tip: Use landscape mode for better experience on mobile
+          </p>
+        </div>
       </div>
     </div>
   );

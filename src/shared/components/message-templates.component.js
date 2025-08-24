@@ -209,13 +209,13 @@ export default function MessageTemplates({ onTemplateSelect, currentMessage = ''
       {/* Loading State */}
       {loading && (
         <div className="text-center py-4">
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto"></div>
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-green-600 mx-auto"></div>
           <p className="text-xs text-gray-500 mt-2">Loading templates...</p>
         </div>
       )}
 
       {/* Templates List */}
-      <div className="space-y-2 max-h-40 overflow-y-auto">
+      <div className="space-y-2 max-h-96 overflow-y-auto">
         {!loading && filteredTemplates.length === 0 ? (
           <p className="text-xs text-gray-500 text-center py-4">
             {selectedCategory === 'all' ? 'No templates found' : `No templates in ${selectedCategory} category`}
@@ -240,7 +240,7 @@ export default function MessageTemplates({ onTemplateSelect, currentMessage = ''
                 <div className="flex items-center space-x-1 ml-2">
                   <button
                     onClick={() => selectTemplate(template)}
-                    className="text-xs text-blue-600 hover:text-blue-800 font-medium bg-blue-50 px-2 py-1 rounded hover:bg-blue-100 transition-colors"
+                    className="text-xs text-green-600 hover:text-green-800 font-medium bg-green-50 px-2 py-1 rounded hover:bg-green-100 transition-colors"
                   >
                     Use
                   </button>
@@ -281,7 +281,7 @@ export default function MessageTemplates({ onTemplateSelect, currentMessage = ''
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({...formData, name: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                   placeholder="Enter template name"
                 />
               </div>
@@ -293,7 +293,7 @@ export default function MessageTemplates({ onTemplateSelect, currentMessage = ''
                 <select
                   value={formData.category}
                   onChange={(e) => setFormData({...formData, category: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                 >
                   {categories.filter(c => c.value !== 'all').map(category => (
                     <option key={category.value} value={category.value}>
@@ -312,7 +312,7 @@ export default function MessageTemplates({ onTemplateSelect, currentMessage = ''
                   value={formData.content}
                   onChange={(e) => setFormData({...formData, content: e.target.value})}
                   rows="4"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
                   placeholder="Enter your message template..."
                 />
                 <p className="text-xs text-gray-500 mt-1">
@@ -331,7 +331,7 @@ export default function MessageTemplates({ onTemplateSelect, currentMessage = ''
                 <button
                   type="submit"
                   disabled={loading}
-                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+                  className="flex-1 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
                 >
                   {loading ? 'Saving...' : (editingTemplate ? 'Update' : 'Save')} Template
                 </button>

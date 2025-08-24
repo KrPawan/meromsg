@@ -60,7 +60,7 @@ npm run dev
 ## Test the Setup
 
 1. **Access**: http://localhost:3000
-2. **Login**: admin@whatsapp.com / admin123
+2. **Login**: admin@example.com / admin123
 3. **Add Device**: Go to Devices tab → Add Device
 4. **Scan QR**: Use WhatsApp mobile app to scan QR code
 5. **Verify**: Device should show "connected" status
@@ -78,4 +78,8 @@ npm run dev
 ### "Device not connecting"
 - **Solution**: Ensure stable internet and WhatsApp mobile app active
 - **Check**: Browser console for detailed error messages
+
+---
+
+**NidhiMsg** - Professional WhatsApp Bulk Messaging Platform
 

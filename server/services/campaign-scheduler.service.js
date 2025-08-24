@@ -12,11 +12,11 @@ class CampaignScheduler {
   // Start the scheduler
   start() {
     if (this.isRunning) {
-      console.log('⚠️ Campaign scheduler is already running');
+
       return;
     }
 
-    console.log('🚀 Starting campaign scheduler...');
+    
     this.isRunning = true;
 
     // Check for scheduled campaigns every minute
@@ -35,14 +35,14 @@ class CampaignScheduler {
       this.schedulerInterval = null;
     }
     this.isRunning = false;
-    console.log('⏹️ Campaign scheduler stopped');
+    
   }
 
   // Check for campaigns that need to be sent
   async checkScheduledCampaigns() {
     try {
       const now = new Date();
-      console.log(`🕐 Campaign scheduler check at ${now.toISOString()}`);
+
 
       // Find campaigns that are scheduled and due to be sent
       const scheduledCampaigns = await MessageCampaign.findAll({
@@ -55,7 +55,7 @@ class CampaignScheduler {
       });
 
       if (scheduledCampaigns.length > 0) {
-        console.log(`📅 Found ${scheduledCampaigns.length} scheduled campaigns to process`);
+
         
         for (const campaign of scheduledCampaigns) {
           try {
@@ -65,7 +65,7 @@ class CampaignScheduler {
             });
 
             if (!device) {
-              console.log(`⚠️ Campaign ${campaign.name} references deleted device ${campaign.deviceId}, marking as cancelled`);
+  
               await campaign.update({ 
                 status: 'cancelled',
                 errorMessage: 'Device was deleted'
@@ -89,7 +89,7 @@ class CampaignScheduler {
   // Execute a scheduled campaign
   async executeScheduledCampaign(campaign) {
     try {
-      console.log(`🚀 Executing scheduled campaign: ${campaign.name} (ID: ${campaign.id})`);
+      
       
       // Update campaign status to running
       await campaign.update({ status: 'running' });
@@ -104,7 +104,7 @@ class CampaignScheduler {
       });
 
       if (recipients.length === 0) {
-        console.log(`⚠️ No recipients found for campaign ${campaign.id}`);
+        
         await campaign.update({ 
           status: 'completed',
           sentCount: 0,
@@ -113,7 +113,7 @@ class CampaignScheduler {
         return;
       }
 
-      console.log(`📤 Sending campaign to ${recipients.length} recipients`);
+      
 
       // Send messages to all recipients
       let successful = 0;
@@ -123,10 +123,10 @@ class CampaignScheduler {
         try {
           // Check if WhatsApp device is connected
           const deviceStatus = await whatsappService.getDeviceStatus(campaign.deviceId);
-          console.log(`🔍 Device ${campaign.deviceId} status: ${deviceStatus}`);
+
           
           if (deviceStatus !== 'connected') {
-            console.log(`⚠️ Device ${campaign.deviceId} is not connected (status: ${deviceStatus}), skipping recipient ${recipient.Contact.phone}`);
+            
             failed++;
             await recipient.update({ status: 'failed', errorMessage: `Device not connected (${deviceStatus})` });
             continue;
@@ -143,14 +143,14 @@ class CampaignScheduler {
           if (result.success) {
             successful++;
             await recipient.update({ status: 'sent', sentAt: new Date() });
-            console.log(`✅ Message sent to ${recipient.Contact.phone}`);
+
           } else {
             failed++;
             await recipient.update({ 
               status: 'failed', 
               errorMessage: result.error || 'Unknown error' 
             });
-            console.log(`❌ Failed to send message to ${recipient.Contact.phone}: ${result.error}`);
+
           }
 
           // Add delay between messages to avoid rate limiting
@@ -174,7 +174,7 @@ class CampaignScheduler {
         failedCount: failed
       });
 
-      console.log(`✅ Campaign ${campaign.name} completed: ${successful} sent, ${failed} failed`);
+      
 
     } catch (error) {
       console.error(`❌ Error executing campaign ${campaign.id}:`, error);
@@ -192,6 +192,13 @@ class CampaignScheduler {
       isRunning: this.isRunning,
       lastCheck: new Date().toISOString()
     };
+  }
+
+  // Shutdown the scheduler gracefully
+  shutdown() {
+    
+    this.stop();
+    
   }
 }
 

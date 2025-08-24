@@ -55,7 +55,7 @@ export default async function handler(req, res) {
           order: [['name', 'ASC']]
         });
         
-        console.log('Contacts API - Found contacts:', contacts.length);
+  
 
         res.status(200).json(contacts);
       } catch (error) {

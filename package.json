@@ -1,5 +1,5 @@
 {
-  "name": "bulkwhatsapp-messaging",
+  "name": "nidhimsg",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -14,7 +14,9 @@
     "migrate": "node server/artisan.js migrate",
     "migrate:status": "node server/artisan.js status",
     "migrate:reset": "node server/artisan.js reset",
-    "migrate:fresh": "node server/artisan.js fresh"
+    "migrate:fresh": "node server/artisan.js fresh",
+    "process-manager": "node server/process-manager.js",
+    "start:managed": "node server/process-manager.js"
   },
   "dependencies": {
     "dotenv": "^16.4.7",

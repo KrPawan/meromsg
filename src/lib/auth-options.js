@@ -13,7 +13,7 @@ export const authOptions = {
       async authorize(credentials, req) {
         // Simple authentication for demo purposes
         // In production, you should implement proper user authentication
-        if (credentials.email === "admin@whatsapp.com" && credentials.password === "admin123") {
+        if (credentials.email === "admin@example.com" && credentials.password === "admin123") {
           return {
             id: 1,
             name: "Admin User",

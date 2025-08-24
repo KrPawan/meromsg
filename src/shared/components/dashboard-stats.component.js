@@ -6,35 +6,35 @@ export default function DashboardStats({ stats }) {
       title: 'Total Contacts',
       value: stats.totalContacts,
       icon: '👥',
-      color: 'bg-blue-500',
+      color: 'bg-green-500',
       description: 'People in your contact list'
     },
     {
       title: 'Total Groups',
       value: stats.totalGroups,
       icon: '🏷️',
-      color: 'bg-green-500',
+      color: 'bg-emerald-500',
       description: 'Contact groups created'
     },
     {
       title: 'Linked Devices',
       value: stats.totalDevices,
       icon: '📱',
-      color: 'bg-purple-500',
+      color: 'bg-teal-500',
       description: 'WhatsApp devices connected'
     },
     {
       title: 'Total Campaigns',
       value: stats.totalCampaigns,
       icon: '📢',
-      color: 'bg-orange-500',
+      color: 'bg-lime-500',
       description: 'Message campaigns created'
     },
     {
       title: 'Messages Sent',
       value: stats.sentMessages,
       icon: '✅',
-      color: 'bg-emerald-500',
+      color: 'bg-green-600',
       description: 'Successfully delivered messages'
     },
     {
@@ -73,25 +73,25 @@ export default function DashboardStats({ stats }) {
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <button className="p-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg shadow-sm hover:shadow-md transition-all duration-200 transform hover:-translate-y-1">
+          <button className="p-4 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-lg shadow-sm hover:shadow-md transition-all duration-200 transform hover:-translate-y-1">
             <div className="text-2xl mb-2">📱</div>
             <div className="font-semibold">Add Device</div>
             <div className="text-sm opacity-90">Link WhatsApp</div>
           </button>
           
-          <button className="p-4 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-lg shadow-sm hover:shadow-md transition-all duration-200 transform hover:-translate-y-1">
+          <button className="p-4 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-lg shadow-sm hover:shadow-md transition-all duration-200 transform hover:-translate-y-1">
             <div className="text-2xl mb-2">👥</div>
             <div className="font-semibold">Add Contact</div>
             <div className="text-sm opacity-90">Import contacts</div>
           </button>
           
-          <button className="p-4 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-lg shadow-sm hover:shadow-md transition-all duration-200 transform hover:-translate-y-1">
+          <button className="p-4 bg-gradient-to-r from-teal-500 to-teal-600 text-white rounded-lg shadow-sm hover:shadow-md transition-all duration-200 transform hover:-translate-y-1">
             <div className="text-2xl mb-2">🏷️</div>
             <div className="font-semibold">Create Group</div>
             <div className="text-sm opacity-90">Organize contacts</div>
           </button>
           
-          <button className="p-4 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-lg shadow-sm hover:shadow-md transition-all duration-200 transform hover:-translate-y-1">
+          <button className="p-4 bg-gradient-to-r from-lime-500 to-lime-600 text-white rounded-lg shadow-sm hover:shadow-md transition-all duration-200 transform hover:-translate-y-1">
             <div className="text-2xl mb-2">📢</div>
             <div className="font-semibold">New Campaign</div>
             <div className="text-sm opacity-90">Send bulk messages</div>

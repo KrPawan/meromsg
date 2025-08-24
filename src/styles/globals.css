@@ -9,6 +9,39 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Shimmer animation for loading states */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* Custom CSS for enhanced dashboard */
+.card-hover {
+  transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Glass effect for components */
+.glass {
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* Dark mode glass effect */
+.dark .glass {
+  background: rgba(31, 41, 55, 0.25);
+  border: 1px solid rgba(75, 85, 99, 0.18);
+}
+
 /* Dashboard Card Styles */
 .card-hover {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -41,16 +74,81 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #f1f1f1;
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #c1c1c1;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #a8a8a8;
+}
+
+/* Dark mode scrollbar */
+.dark ::-webkit-scrollbar-track {
+  background: #374151;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #6b7280;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* Custom animations for sign-in page */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInDelay {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.8s ease-out forwards;
+}
+
+.animate-fade-in-delay {
+  animation: fadeInDelay 0.8s ease-out 0.3s forwards;
+  opacity: 0;
+}
+
+/* Subtle zoom animation for background */
+@keyframes subtleZoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+
+.animate-subtle-zoom {
+  animation: subtleZoom 20s ease-in-out infinite alternate;
+}
+
+/* Sidebar - Fixed positioning, no scrolling */
+.sidebar-nav {
+  overflow: hidden;
 }
 
 /* Smooth transitions */
@@ -80,6 +178,152 @@
 .card-shadow-hover:hover {
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 }
+
+/* Mobile-first responsive utilities */
+.mobile-container {
+  @apply px-4 sm:px-6 lg:px-8;
+}
+
+.mobile-text {
+  @apply text-sm sm:text-base lg:text-lg;
+}
+
+.mobile-heading {
+  @apply text-xl sm:text-2xl lg:text-3xl;
+}
+
+.mobile-padding {
+  @apply p-3 sm:p-4 lg:p-6;
+}
+
+.mobile-margin {
+  @apply m-3 sm:m-4 lg:m-6;
+}
+
+.mobile-gap {
+  @apply gap-3 sm:gap-4 lg:gap-6;
+}
+
+/* Touch-friendly button sizes */
+.touch-button {
+  @apply min-h-[44px] min-w-[44px];
+}
+
+/* Mobile grid utilities */
+.mobile-grid {
+  @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4;
+}
+
+.mobile-flex {
+  @apply flex flex-col sm:flex-row;
+}
+
+.mobile-space {
+  @apply space-y-3 sm:space-y-4 lg:space-y-6;
+}
+
+/* Mobile form improvements */
+.mobile-input {
+  @apply w-full px-3 sm:px-4 py-2.5 sm:py-3 text-base;
+}
+
+.mobile-button {
+  @apply px-3 sm:px-4 py-2.5 sm:py-3 text-sm sm:text-base font-medium;
+}
+
+/* Mobile modal improvements */
+.mobile-modal {
+  @apply p-3 sm:p-4 lg:p-6;
+}
+
+.mobile-modal-content {
+  @apply max-w-sm sm:max-w-md lg:max-w-lg;
+}
+
+/* Mobile table improvements */
+.mobile-table {
+  @apply overflow-x-auto;
+}
+
+.mobile-table-cell {
+  @apply px-3 sm:px-4 py-2 sm:py-3 text-sm;
+}
+
+/* Mobile card improvements */
+.mobile-card {
+  @apply p-3 sm:p-4 lg:p-6;
+}
+
+.mobile-card-header {
+  @apply mb-3 sm:mb-4 lg:mb-6;
+}
+
+/* Mobile navigation improvements */
+.mobile-nav-item {
+  @apply p-2 sm:p-3 text-sm sm:text-base;
+}
+
+.mobile-nav-icon {
+  @apply text-lg sm:text-xl;
+}
+
+/* Mobile status indicators */
+.mobile-status {
+  @apply text-xs sm:text-sm;
+}
+
+.mobile-badge {
+  @apply px-2 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm;
+}
+
+/* Mobile spacing utilities */
+.mobile-section {
+  @apply mb-4 sm:mb-6 lg:mb-8;
+}
+
+.mobile-divider {
+  @apply my-3 sm:my-4 lg:my-6;
+}
+
+/* Mobile typography scale */
+.mobile-text-xs { @apply text-xs sm:text-sm; }
+.mobile-text-sm { @apply text-sm sm:text-base; }
+.mobile-text-base { @apply text-base sm:text-lg; }
+.mobile-text-lg { @apply text-lg sm:text-xl; }
+.mobile-text-xl { @apply text-xl sm:text-2xl; }
+.mobile-text-2xl { @apply text-2xl sm:text-3xl; }
+
+/* Mobile spacing scale */
+.mobile-space-1 { @apply space-y-1 sm:space-y-2; }
+.mobile-space-2 { @apply space-y-2 sm:space-y-3; }
+.mobile-space-3 { @apply space-y-3 sm:space-y-4; }
+.mobile-space-4 { @apply space-y-4 sm:space-y-6; }
+.mobile-space-6 { @apply space-y-6 sm:space-y-8; }
+.mobile-space-8 { @apply space-y-8 sm:space-y-12; }
+
+/* Mobile padding scale */
+.mobile-p-1 { @apply p-1 sm:p-2; }
+.mobile-p-2 { @apply p-2 sm:p-3; }
+.mobile-p-3 { @apply p-3 sm:p-4; }
+.mobile-p-4 { @apply p-4 sm:p-6; }
+.mobile-p-6 { @apply p-6 sm:p-8; }
+.mobile-p-8 { @apply p-8 sm:p-12; }
+
+/* Mobile margin scale */
+.mobile-m-1 { @apply m-1 sm:m-2; }
+.mobile-m-2 { @apply m-2 sm:m-3; }
+.mobile-m-3 { @apply m-3 sm:m-4; }
+.mobile-m-4 { @apply m-4 sm:m-6; }
+.mobile-m-6 { @apply m-6 sm:m-8; }
+.mobile-m-8 { @apply m-8 sm:m-12; }
+
+/* Mobile gap scale */
+.mobile-gap-1 { @apply gap-1 sm:gap-2; }
+.mobile-gap-2 { @apply gap-2 sm:gap-3; }
+.mobile-gap-3 { @apply gap-3 sm:gap-4; }
+.mobile-gap-4 { @apply gap-4 sm:gap-6; }
+.mobile-gap-6 { @apply gap-6 sm:gap-8; }
+.mobile-gap-8 { @apply gap-8 sm:gap-12; }
 
 /* Optional: Customize global styles here */
 

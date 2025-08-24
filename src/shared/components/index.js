@@ -1,13 +1,13 @@
-export { default as BreadcrumbComponent, generateBreadcrumbs } from './breadcrumb.component.js';
-export { default as CustomDropdownComponent } from './custom-dropdown.component.js';
-export { default as DatePickerComponent } from "./date-picker.component";
-export { default as EnglishDatePickerComponent } from "./english-date-picker.component";
-export { default as EstimateBillReceiptsComponent } from "./estimate-bill-receipts.component";
-export { default as NepaliDatePickerComponent } from "./nepali-date-picker.component";
-export { default as SmartDatePickerComponent } from "./smart-date-picker.component";
-export { default as FeePaymentReceiptsComponent } from "./fee-payment-receipts.component";
-export { default as FeeStructureItemComponent, FeeStructureItemShimmer } from "./fee-structure-item.component";
-export { default as NoResultFoundComponent } from "./no-result-found.component";
-export { default as SubjectsComponent } from "./subjects.component";
-export { default as ThemeToggleComponent } from "./theme-toggler.component";
-export { default as TimeTableItemComponent, TimeTableItemShimmer } from "./time-table-item.component";
+// Dashboard Components
+export { default as WhatsAppDevices } from './whatsapp-devices.component.js';
+export { default as ContactsManager } from './contacts-manager.component.js';
+export { default as GroupsManager } from './groups-manager.component.js';
+export { default as CampaignManager } from './campaign-manager.component.js';
+export { default as DashboardStats } from './dashboard-stats.component.js';
+export { default as QuickMessage } from './quick-message.component.js';
+export { default as MessageTemplates } from './message-templates.component.js';
+export { default as TemplatesManager } from './templates-manager.component.js';
+export { default as MediaUpload } from './media-upload.component.js';
+
+// Shimmer/Loading Components
+export * from './shimmer.component.js';

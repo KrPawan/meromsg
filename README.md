@@ -1,4 +1,4 @@
-# 📱 WhatsApp Bulk Messenger
+# 📱 NidhiMsg - Professional WhatsApp Bulk Messaging Platform
 
 A comprehensive WhatsApp bulk messaging application built with Next.js, MySQL, and WhatsApp Web.js. Send personalized messages to multiple contacts and groups efficiently.
 
@@ -34,7 +34,7 @@ A comprehensive WhatsApp bulk messaging application built with Next.js, MySQL, a
 ### 1. Clone the Repository
 ```bash
 git clone <your-repo-url>
-cd whatsapp-bulk-messenger
+cd nidhimsg
 ```
 
 ### 2. Install Dependencies
@@ -83,7 +83,7 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 **Default Login Credentials:**
-- Email: `admin@whatsapp.com`
+- Email: `admin@example.com`
 - Password: `admin123`
 
 ## 🗄️ Database Management
@@ -112,7 +112,7 @@ npm run artisan
 ## 📁 Project Structure
 
 ```
-whatsms/
+nidhimsg/
 ├── server/
 │   ├── db-config/          # Database configuration
 │   ├── models/             # Sequelize models
@@ -229,3 +229,5 @@ For support and questions:
 ---
 
 **Built with ❤️ using Next.js and WhatsApp Web.js**
+
+**NidhiMsg** - Professional WhatsApp Bulk Messaging Platform

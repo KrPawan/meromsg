@@ -1,7 +1,7 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../lib/auth-options';
 import { MessageCampaign, CampaignRecipient, Contact, Group, ContactGroup } from '@server/models';
-import { whatsappService, whatsappMockService } from '@server/services';
+import { whatsappService } from '@server/services';
 
 export default async function handler(req, res) {
   const session = await getServerSession(req, res, authOptions);
@@ -39,7 +39,7 @@ export default async function handler(req, res) {
       try {
         const { name, message, type, mediaUrl, scheduledAt, deviceId, contactIds, groupIds } = req.body;
         
-        console.log('📝 Campaign creation request:', { name, message, type, deviceId, contactIds, groupIds });
+  
         
         if (!name || !message || !deviceId) {
           return res.status(400).json({ error: 'Name, message, and device ID are required' });
@@ -49,7 +49,7 @@ export default async function handler(req, res) {
         let contacts = [];
         
         if (groupIds && groupIds.length > 0) {
-          console.log('🔍 Getting contacts from groups:', groupIds);
+  
           // Get contacts from groups using the proper association
           const groups = await Group.findAll({
             where: { id: groupIds },
@@ -61,7 +61,7 @@ export default async function handler(req, res) {
             }]
           });
           
-          console.log('📋 Groups found:', groups.map(g => ({ id: g.id, name: g.name, contactsCount: g.Contacts ? g.Contacts.length : 0 })));
+          
           
           // Extract contacts from groups
           groups.forEach(group => {
@@ -72,7 +72,7 @@ export default async function handler(req, res) {
         }
 
         if (contactIds && contactIds.length > 0) {
-          console.log('👥 Getting individual contacts:', contactIds);
+          
           const individualContacts = await Contact.findAll({
             where: { id: contactIds, isActive: true },
             attributes: ['id', 'name', 'phone']
@@ -80,8 +80,7 @@ export default async function handler(req, res) {
           contacts.push(...individualContacts);
         }
 
-        console.log('📱 Total contacts found:', contacts.length);
-        console.log('📱 Contacts:', contacts.map(c => ({ id: c.id, name: c.name, phone: c.phone })));
+        
 
         // Remove duplicates
         const uniqueContacts = contacts.filter((contact, index, self) => 
@@ -92,7 +91,7 @@ export default async function handler(req, res) {
           return res.status(400).json({ error: 'No valid contacts found' });
         }
 
-        console.log('✅ Creating campaign with', uniqueContacts.length, 'recipients');
+        
 
         // Create campaign
         const campaign = await MessageCampaign.create({

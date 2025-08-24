@@ -27,7 +27,7 @@ class MigrationRunner {
         path: path.join(this.migrationsPath, file)
       }));
 
-      console.log(`Found ${this.migrations.length} migration files`);
+
     } catch (error) {
       console.error('Error loading migrations:', error);
       process.exit(1);
@@ -37,7 +37,7 @@ class MigrationRunner {
   // Run a single migration
   async runMigration(migration) {
     try {
-      console.log(`Running migration: ${migration.name}`);
+      
       
       const sql = fs.readFileSync(migration.path, 'utf8');
       const statements = sql.split(';').filter(stmt => stmt.trim());
@@ -48,7 +48,7 @@ class MigrationRunner {
         }
       }
       
-      console.log(`✅ Migration ${migration.name} completed successfully`);
+      
       return true;
     } catch (error) {
       console.error(`❌ Migration ${migration.name} failed:`, error.message);
@@ -58,7 +58,7 @@ class MigrationRunner {
 
   // Run all migrations
   async runAllMigrations() {
-    console.log('🚀 Starting database migrations...\n');
+    
     
     let successCount = 0;
     let failureCount = 0;
@@ -70,24 +70,22 @@ class MigrationRunner {
       } else {
         failureCount++;
       }
-      console.log(''); // Empty line for readability
+
     }
 
-    console.log('📊 Migration Summary:');
-    console.log(`✅ Successful: ${successCount}`);
-    console.log(`❌ Failed: ${failureCount}`);
+    
     
     if (failureCount > 0) {
-      console.log('\n⚠️  Some migrations failed. Please check the errors above.');
+      
       process.exit(1);
     } else {
-      console.log('\n🎉 All migrations completed successfully!');
+      
     }
   }
 
   // Show migration status
   showStatus() {
-    console.log('📋 Available Migrations:');
+    
     this.migrations.forEach((migration, index) => {
       console.log(`${index + 1}. ${migration.name}`);
     });
@@ -96,9 +94,9 @@ class MigrationRunner {
   // Reset database (drop all tables)
   async resetDatabase() {
     try {
-      console.log('🗑️  Resetting database...');
+
       await sequelize.drop();
-      console.log('✅ Database reset completed');
+      
     } catch (error) {
       console.error('❌ Database reset failed:', error.message);
       process.exit(1);
@@ -114,7 +112,7 @@ async function main() {
   try {
     // Test database connection first
     await sequelize.authenticate();
-    console.log('✅ Database connection established\n');
+    
 
     runner.loadMigrations();
 
@@ -133,7 +131,6 @@ async function main() {
       
       case 'fresh':
         await runner.resetDatabase();
-        console.log('');
         await runner.runAllMigrations();
         break;
       

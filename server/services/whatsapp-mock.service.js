@@ -20,7 +20,7 @@ class WhatsAppMockService {
         status: 'connecting'
       });
 
-      console.log(`Mock: Initializing WhatsApp device: ${deviceName}`);
+  
 
       // Generate QR code immediately (no delay)
       try {
