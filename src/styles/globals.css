@@ -9,6 +9,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Glass Morphism Effect */
+.glass {
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
 /* Dashboard Card Styles */
 .card-hover {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -33,6 +41,43 @@
 .device-actions {
   transition: opacity 0.2s ease;
   opacity: 0;
+}
+
+/* Layout Utilities */
+.layout-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  flex-shrink: 0;
+  width: 16rem; /* 256px */
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Ensure proper layout positioning */
+.layout-wrapper {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.layout-sidebar {
+  flex-shrink: 0;
+  width: 16rem;
+}
+
+.layout-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Custom scrollbar */
@@ -82,16 +127,6 @@
 }
 
 /* Optional: Customize global styles here */
-
-main {
-    padding-top: 60px;
-}
-
-@media (max-width: 640px) {
-    main {
-        padding-top: 100px;
-    }
-}
 
 #toast-success {
     z-index: 100;
