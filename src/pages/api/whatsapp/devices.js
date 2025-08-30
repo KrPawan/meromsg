@@ -16,8 +16,33 @@ export default async function handler(req, res) {
   switch (req.method) {
     case 'GET':
       try {
-        const devices = await whatsappService.getUserDevices(userId);
-        res.status(200).json(devices);
+        // Get devices from database
+        const dbDevices = await whatsappService.getUserDevices(userId);
+        
+        // Enhance devices with real-time connection status
+        const enhancedDevices = await Promise.all(dbDevices.map(async (device) => {
+          try {
+            // Check if device has active client connection
+            const hasActiveClient = await whatsappService.hasActiveClient(device.deviceId);
+            
+            // Return device with enhanced status
+            return {
+              ...device.toJSON(),
+              hasActiveClient,
+              // Use real-time status if available, fallback to database status
+              realStatus: hasActiveClient ? 'connected' : device.status
+            };
+          } catch (error) {
+            console.error(`Error checking device ${device.deviceId} status:`, error);
+            return {
+              ...device.toJSON(),
+              hasActiveClient: false,
+              realStatus: device.status
+            };
+          }
+        }));
+        
+        res.status(200).json(enhancedDevices);
       } catch (error) {
         console.error('Error fetching devices:', error);
         res.status(500).json({ error: 'Failed to fetch devices' });

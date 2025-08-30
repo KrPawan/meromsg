@@ -839,9 +839,14 @@ class WhatsAppService {
         throw new Error('Device not found');
       }
 
-      // If device status is connected but no client exists, try to reconnect
-      if (device.status === 'connected' && !this.clients.has(deviceId)) {
-        console.log(`Attempting to reconnect device: ${device.deviceName}`);
+      // Check if device actually has an active client connection
+      const hasActiveClient = await this.hasActiveClient(deviceId);
+      
+      // Allow reconnection if:
+      // 1. Device status is connected but no active client exists, OR
+      // 2. Device status is disconnected
+      if ((device.status === 'connected' && !hasActiveClient) || device.status === 'disconnected') {
+        console.log(`Attempting to reconnect device: ${device.deviceName} (Status: ${device.status}, Has Active Client: ${hasActiveClient})`);
         
         // Update status to reconnecting
         await device.update({ status: 'reconnecting' });
@@ -934,9 +939,14 @@ class WhatsAppService {
         await client.initialize();
         
         return true;
+      } else if (hasActiveClient) {
+        console.log(`Device ${device.deviceName} already has an active client connection`);
+        return false;
+      } else {
+        console.log(`Device ${device.deviceName} cannot be reconnected (Status: ${device.status})`);
+        return false;
       }
 
-      return false;
     } catch (error) {
       console.error('Error reconnecting device:', error);
       throw error;

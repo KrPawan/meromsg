@@ -150,7 +150,7 @@ export default function QuickMessage({ onMessageSent }) {
     setResults(null);
   };
 
-  const connectedDevices = devices.filter(d => d.status === 'connected');
+  const connectedDevices = devices.filter(d => d.realStatus === 'connected' || d.hasActiveClient === true);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 p-6">
@@ -239,11 +239,22 @@ export default function QuickMessage({ onMessageSent }) {
                 </select>
                 {connectedDevices.length === 0 && (
                   <div className="mt-4 p-4 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl">
-                    <div className="flex items-center space-x-3">
-                      <span className="text-amber-600 text-xl">⚠️</span>
-                      <p className="text-amber-800 font-medium">
-                        No connected devices found. Please go to "WhatsApp Devices" tab to connect a device first.
-                      </p>
+                    <div className="space-y-3">
+                      <div className="flex items-center space-x-3">
+                        <span className="text-amber-600 text-xl">⚠️</span>
+                        <p className="text-amber-800 font-medium">
+                          No connected devices found. Please go to "WhatsApp Devices" tab to connect a device first.
+                        </p>
+                      </div>
+                      <div className="text-sm text-amber-700 bg-amber-100/50 p-3 rounded-lg">
+                        <p className="font-medium mb-2">💡 Why this happens:</p>
+                        <ul className="list-disc list-inside space-y-1 text-xs">
+                          <li>Devices may show as "connected" in the database but lack active client connections</li>
+                          <li>WhatsApp Web sessions can expire or disconnect automatically</li>
+                          <li>Browser crashes or network issues can break active connections</li>
+                          <li>Check the "WhatsApp Devices" page for real-time connection status</li>
+                        </ul>
+                      </div>
                     </div>
                   </div>
                 )}

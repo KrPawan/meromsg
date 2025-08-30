@@ -367,6 +367,53 @@ export default function WhatsAppDevices({ onStatsUpdate }) {
         </div>
       </div>
 
+      {/* Status Summary */}
+      {devices.length > 0 && (
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-6">
+          <h3 className="text-lg font-semibold text-blue-800 mb-4">📊 Connection Status Summary</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-white rounded-lg p-4 border border-blue-200">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-blue-700">Database Status</span>
+                <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">
+                  {devices.filter(d => d.status === 'connected').length} connected
+                </span>
+              </div>
+              <p className="text-xs text-blue-600 mt-2">Status stored in database</p>
+            </div>
+            <div className="bg-white rounded-lg p-4 border border-blue-200">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-blue-700">Real-time Connection</span>
+                <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">
+                  {devices.filter(d => d.hasActiveClient === true).length} active
+                </span>
+              </div>
+              <p className="text-xs text-blue-600 mt-2">Actual client connection status</p>
+            </div>
+            <div className="bg-white rounded-lg p-4 border border-blue-200">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-blue-700">Quick Send Ready</span>
+                <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">
+                  {devices.filter(d => d.realStatus === 'connected' || d.hasActiveClient === true).length} ready
+                </span>
+              </div>
+              <p className="text-xs text-blue-600 mt-2">Devices available for messaging</p>
+            </div>
+          </div>
+          {devices.filter(d => d.status === 'connected' && d.hasActiveClient === false).length > 0 && (
+            <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+              <div className="flex items-center space-x-2">
+                <span className="text-amber-600">⚠️</span>
+                <p className="text-amber-800 text-sm">
+                  <strong>Note:</strong> Some devices show as "connected" in the database but don't have active client connections. 
+                  These devices won't be available in Quick Send until reconnected.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Search and Filter */}
       <div className="bg-white rounded-xl shadow-sm p-6">
         <div className="flex items-center justify-between mb-6">
@@ -467,7 +514,7 @@ export default function WhatsAppDevices({ onStatsUpdate }) {
                     </div>
                   </div>
                   <span className={`status-dot ${
-                    device.status === 'connected' ? 'bg-green-500' :
+                    device.hasActiveClient === true ? 'bg-green-500' :
                     device.status === 'qr_ready' ? 'bg-yellow-500' :
                     device.status === 'error' ? 'bg-red-500' :
                     'bg-gray-500'
@@ -487,6 +534,16 @@ export default function WhatsAppDevices({ onStatsUpdate }) {
                       {device.status}
                     </span>
                   </div>
+                  {device.hasActiveClient !== undefined && (
+                    <div className="flex justify-between">
+                      <span className="font-medium">Connection:</span>
+                      <span className={`${
+                        device.hasActiveClient ? 'text-green-600' : 'text-red-600'
+                      }`}>
+                        {device.hasActiveClient ? '🟢 Active Client' : '🔴 No Active Client'}
+                      </span>
+                    </div>
+                  )}
                   {device.phoneNumber && (
                     <div className="flex justify-between">
                       <span className="font-medium">Phone:</span>

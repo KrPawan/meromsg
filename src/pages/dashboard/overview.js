@@ -108,9 +108,9 @@ export default function Overview() {
   }
 
   // Calculate device status counts from real data
-  const connectedDevices = devices.filter(device => device.status === 'connected').length;
-  const pendingDevices = devices.filter(device => device.status === 'qr_ready' || device.status === 'connecting').length;
-  const disconnectedDevices = devices.filter(device => device.status === 'disconnected').length;
+  const connectedDevices = devices.filter(device => device.realStatus === 'connected' || device.hasActiveClient === true).length;
+  const pendingDevices = devices.filter(device => device.realStatus === 'qr_ready' || device.realStatus === 'connecting').length;
+  const disconnectedDevices = devices.filter(device => device.realStatus === 'disconnected').length;
 
   // Calculate success rate
   const successRate = stats.totalMessagesSent > 0 ? 
@@ -457,7 +457,7 @@ export default function Overview() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {devices.length > 0 ? (
             devices.map((device) => {
-              const statusInfo = getStatusInfo(device.status);
+              const statusInfo = getStatusInfo(device.realStatus);
               return (
                 <div key={device.deviceId} className="device-card glass bg-gray-50/50 backdrop-blur-sm rounded-xl p-6 border border-gray-200/30 relative hover:shadow-xl transition-all duration-300">
                   <div className="flex items-center justify-between mb-4">
@@ -530,7 +530,7 @@ export default function Overview() {
         <div className="space-y-4">
           {devices.length > 0 ? (
             devices.slice(0, 4).map((device) => {
-              const statusInfo = getStatusInfo(device.status);
+              const statusInfo = getStatusInfo(device.realStatus);
               const timeAgo = formatTimeAgo(device.lastSeen);
               
               return (
